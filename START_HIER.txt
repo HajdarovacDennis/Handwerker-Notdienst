@@ -1,0 +1,35 @@
+NOTDIENST 24 – NEUAUFBAU FÜR GITHUB PAGES
+
+WICHTIG:
+Alle vier HTML-Dateien müssen direkt im Hauptverzeichnis (Root) des GitHub-Repositorys liegen.
+Nicht in einem Unterordner ablegen.
+
+Dateien:
+- index.html       Startseite
+- Kunden.html      Kundenanfrage und 10-Minuten-Suche
+- Partner.html     Partner-Cockpit
+- Verwaltung.html  Demo-Verwaltung
+
+So veröffentlichst du es:
+1. Öffne dein Repository auf GitHub.
+2. Lade alle vier HTML-Dateien aus diesem Ordner hoch (Add file > Upload files).
+3. Achte darauf, dass GitHub sie direkt im Hauptverzeichnis anzeigt.
+4. Commit changes.
+5. Settings > Pages: Deploy from a branch, Branch main, Folder /(root), Save.
+6. Warte auf den grünen GitHub Pages Deployment-Haken.
+
+Website:
+https://hajdarovacdennis.github.io/Handwerker-Notdienst/
+
+TEST:
+- Startseite öffnen und „Notdienst anfordern“ klicken.
+- Für einen Test zuerst in Partner.html einen Betrieb anlegen, Gewerk und PLZ passend eintragen und „Jetzt verfügbar“ aktivieren.
+- Danach Kunden.html öffnen und Anfrage mit demselben Gewerk und derselben PLZ senden.
+- Partner.html offen lassen und den Auftrag annehmen.
+- Kunden-Seite zeigt den angenommenen Partner und die Bestätigung.
+
+EINSCHRÄNKUNGEN:
+Dies ist nur ein Frontend-Prototyp. Die Demo speichert Daten in localStorage dieses Browsers.
+Es gibt keine gemeinsame Server-Datenbank zwischen verschiedenen Geräten/Benutzern,
+keine echte atomare Auftragsvergabe, keine SMS/E-Mail und keine echte Zahlung.
+Für den Produktivbetrieb ist ein Backend mit Datenbank, Benutzerkonten und Zahlungsanbieter nötig.
