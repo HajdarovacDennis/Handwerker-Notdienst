@@ -1,9 +1,1344 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verwaltung – Notdienst 24</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f5f7fa;font:15px/1.5 Arial;color:#17212b}header{background:#17212b;color:white;padding:18px 5%;font-weight:bold}header a{color:white;text-decoration:none}.wrap{max-width:1100px;margin:30px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.stat,.panel{background:white;border:1px solid #e4e7ec;border-radius:10px;padding:20px;margin-bottom:18px}.stat strong{font-size:28px;display:block}.panel{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid #e4e7ec;vertical-align:top}button{background:#17212b;color:white;border:0;border-radius:6px;padding:9px 12px;cursor:pointer}.danger{background:#d71920}@media(max-width:650px){.stats{grid-template-columns:1fr}}</style></head><body><header><a href="index.html">NOTDIENST 24 · Verwaltung (Demo)</a></header><main class="wrap"><h1>Übersicht</h1><div class="stats"><div class="stat"><strong id="partners">0</strong>Partnerbetriebe</div><div class="stat"><strong id="open">0</strong>Offene Anfragen</div><div class="stat"><strong id="accepted">0</strong>Angenommene Anfragen</div></div><section class="panel"><h2>Partnerbetriebe</h2><div id="partnerTable"></div></section><section class="panel"><h2>Anfragen</h2><div id="requestTable"></div><p><button id="export">Demo-Daten als JSON exportieren</button> <button class="danger" id="reset">Alle Demo-Daten zurücksetzen</button></p></section></main>
+
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verwaltung – Notdienst 24</title>
+
+<style>
+:root{
+ --dark:#17212b;
+ --red:#d71920;
+ --muted:#667085;
+ --line:#e4e7ec;
+ --bg:#f5f7fa;
+ --green:#14804a
+}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--dark);
+ font:15px/1.5 Arial,Helvetica,sans-serif
+}
+
+[hidden]{display:none!important}
+
+header{
+ background:#fff;
+ border-bottom:1px solid var(--line);
+ padding:17px max(5vw,20px);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px
+}
+
+a{color:inherit;text-decoration:none}
+
+.logo{
+ font-size:23px;
+ font-weight:800;
+ letter-spacing:-.7px
+}
+
+.logo span{color:var(--red)}
+
+.wrap{
+ max-width:1240px;
+ margin:32px auto;
+ padding:0 20px
+}
+
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:21px;margin:0 0 12px}
+.muted{color:var(--muted);margin:0}
+
+.panel,.stat{
+ background:white;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:22px;
+ margin-bottom:18px
+}
+
+.login{
+ max-width:460px;
+ margin:55px auto;
+ box-shadow:0 8px 28px #17212b0c
+}
+
+.login label{
+ font-weight:bold;
+ display:block;
+ margin:16px 0 6px
+}
+
+input,select{
+ width:100%;
+ border:1px solid #cfd5df;
+ border-radius:7px;
+ padding:11px;
+ font:inherit;
+ background:white;
+ color:var(--dark)
+}
+
+button{
+ border:0;
+ border-radius:7px;
+ background:var(--dark);
+ color:white;
+ padding:11px 15px;
+ font:inherit;
+ font-weight:bold;
+ cursor:pointer
+}
+
+button:disabled{
+ opacity:.55;
+ cursor:not-allowed
+}
+
+button.primary{background:var(--red)}
+.login button{width:100%;margin-top:20px}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible{
+ outline:2px solid #4474ca;
+ outline-offset:3px
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:14px
+}
+
+.stat strong{
+ font-size:29px;
+ display:block;
+ line-height:1.2
+}
+
+.stat{margin:0}
+.stat span{color:var(--muted)}
+
+.topline{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:20px
+}
+
+.toolbar{
+ display:flex;
+ gap:10px;
+ align-items:center;
+ flex-wrap:wrap
+}
+
+.toolbar input{max-width:290px}
+.toolbar select{width:auto}
+.tablewrap{overflow:auto}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:790px
+}
+
+th,td{
+ text-align:left;
+ padding:13px 10px;
+ border-bottom:1px solid var(--line);
+ vertical-align:top;
+ overflow-wrap:anywhere
+}
+
+th{
+ font-size:13px;
+ color:var(--muted);
+ background:#f8fafc
+}
+
+td small{
+ display:block;
+ color:var(--muted)
+}
+
+td .description{
+ max-width:320px;
+ white-space:pre-wrap
+}
+
+.badge{
+ display:inline-block;
+ border-radius:20px;
+ padding:4px 9px;
+ font-size:12px;
+ font-weight:bold;
+ background:#eef0f3;
+ color:#475467
+}
+
+.badge.pending{
+ background:#fff1d2;
+ color:#854d0e
+}
+
+.badge.approved,.badge.online{
+ background:#e5f6ec;
+ color:#12613a
+}
+
+.message{
+ border:1px solid #e4e7ec;
+ border-radius:8px;
+ padding:11px 14px;
+ margin:12px 0;
+ background:#fff
+}
+
+.message.error{
+ background:#fff1f2;
+ color:#981b1b;
+ border-color:#fecaca
+}
+
+.message.success{
+ background:#e5f6ec;
+ color:#12613a;
+ border-color:#b9e8ca
+}
+
+.empty{
+ padding:24px;
+ color:var(--muted);
+ text-align:center
+}
+
+.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:12px
+}
+
+.section-title h2{margin:0}
+
+.session{
+ font-size:13px;
+ color:var(--muted);
+ overflow-wrap:anywhere
+}
+
+.subline{margin:12px 0 20px}
+
+@media(max-width:750px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .panel,.stat{padding:16px}
+ .wrap{padding:0 14px}
+ .logo{font-size:19px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a class="logo" href="index.html">
+  NOTDIENST <span>24</span>
+ </a>
+
+ <button type="button" id="logout" hidden>
+  Abmelden
+ </button>
+</header>
+
+<main class="wrap">
+
+<!-- ADMIN ANMELDUNG -->
+
+<section class="panel login" id="login">
+
+ <h1>Verwaltung</h1>
+
+ <p class="muted">
+  Melden Sie sich mit Ihrem Administrator-Konto an.
+ </p>
+
+ <div id="loginMessage"
+      class="message"
+      role="status"
+      hidden>
+ </div>
+
+ <form id="loginForm">
+
+  <label for="email">E-Mail-Adresse</label>
+
+  <input id="email"
+         type="email"
+         autocomplete="username"
+         required>
+
+  <label for="password">Passwort</label>
+
+  <input id="password"
+         type="password"
+         autocomplete="current-password"
+         required>
+
+  <button class="primary"
+          type="submit"
+          id="loginButton">
+   Anmelden
+  </button>
+
+ </form>
+
+</section>
+
+<!-- ADMIN DASHBOARD -->
+
+<section id="dashboard" hidden>
+
+ <div class="topline">
+
+  <div>
+   <h1>Verwaltung</h1>
+   <div id="account" class="session"></div>
+  </div>
+
+  <button id="refresh" type="button">
+   Aktualisieren
+  </button>
+
+ </div>
+
+ <div class="stats">
+
+  <div class="stat">
+   <strong id="totalPartners">–</strong>
+   <span>Partnerbetriebe</span>
+  </div>
+
+  <div class="stat">
+   <strong id="pendingPartners">–</strong>
+   <span>Warten auf Freischaltung</span>
+  </div>
+
+  <div class="stat">
+   <strong id="onlinePartners">–</strong>
+   <span>Freigeschaltet &amp; online</span>
+  </div>
+
+  <div class="stat">
+   <strong id="totalJobs">–</strong>
+   <span>Kundenanfragen</span>
+  </div>
+
+ </div>
+
+ <p id="updated"
+    class="muted subline"
+    aria-live="polite">
+ </p>
+
+ <div id="dashboardMessage"
+      class="message"
+      role="status"
+      hidden>
+ </div>
+
+ <!-- PARTNERBETRIEBE -->
+
+ <section class="panel">
+
+  <div class="section-title">
+
+   <h2>Partnerbetriebe</h2>
+
+   <div class="toolbar">
+
+    <input id="search"
+           type="search"
+           placeholder="Betrieb, Gewerk, PLZ …"
+           aria-label="Partner suchen">
+
+    <select id="filter"
+            aria-label="Partnerstatus filtern">
+
+     <option value="">Alle Status</option>
+     <option value="pending">Wartend</option>
+     <option value="approved">Freigeschaltet</option>
+     <option value="other">Sonstige</option>
+
+    </select>
+
+   </div>
+
+  </div>
+
+  <div class="tablewrap">
+
+   <table>
+
+    <thead>
+     <tr>
+      <th>Betrieb / Kontakt</th>
+      <th>Gewerk</th>
+      <th>PLZ</th>
+      <th>Registriert</th>
+      <th>Freischaltung</th>
+      <th>Verfügbarkeit</th>
+      <th>Aktion</th>
+     </tr>
+    </thead>
+
+    <tbody id="partnerRows"></tbody>
+
+   </table>
+
+  </div>
+
+ </section>
+
+ <!-- KUNDENANFRAGEN -->
+
+ <section class="panel">
+
+  <h2>Kundenanfragen</h2>
+
+  <div class="tablewrap">
+
+   <table>
+
+    <thead>
+     <tr>
+      <th>Erstellt</th>
+      <th>Gewerk / PLZ</th>
+      <th>Kunde</th>
+      <th>Beschreibung</th>
+      <th>Status</th>
+      <th>Partner</th>
+      <th>Vermittlungsgebühr</th>
+     </tr>
+    </thead>
+
+    <tbody id="jobRows"></tbody>
+
+   </table>
+
+  </div>
+
+ </section>
+
+</section>
+
+</main>
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const DB='nd24_demo_v2';function db(){try{return JSON.parse(localStorage.getItem(DB))||{partners:[],requests:[]}}catch(e){return {partners:[],requests:[]}}}
-function render(){let d=db();partners.textContent=d.partners.length;open.textContent=d.requests.filter(x=>x.status==='searching').length;accepted.textContent=d.requests.filter(x=>['accepted','confirmed'].includes(x.status)).length;partnerTable.innerHTML=d.partners.length?'<table><tr><th>Betrieb</th><th>Gewerk</th><th>PLZ</th><th>Verfügbarkeit</th></tr>'+d.partners.map(p=>'<tr><td>'+esc(p.business)+'</td><td>'+esc(p.trade)+'</td><td>'+esc(p.plz.join(', '))+'</td><td>'+(p.online?'Online':'Offline')+'</td></tr>').join('')+'</table>':'Noch keine Partner angelegt.';requestTable.innerHTML=d.requests.length?'<table><tr><th>Nr.</th><th>Gewerk / PLZ</th><th>Problem</th><th>Status</th></tr>'+d.requests.map(r=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(r.trade)+' / '+esc(r.plz)+'</td><td>'+esc(r.problem)+'</td><td>'+esc(r.status)+'</td></tr>').join('')+'</table>':'Noch keine Anfragen.'}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('export').onclick=()=>{let blob=new Blob([JSON.stringify(db(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='notdienst24-demo-daten.json';a.click();URL.revokeObjectURL(a.href)};
-document.getElementById('reset').onclick=()=>{if(confirm('Wirklich alle lokalen Demo-Daten löschen?')){localStorage.removeItem(DB);render()}};render();setInterval(render,2500)
-</script></body></html>
+
+'use strict';
+
+const SUPABASE_URL =
+ 'https://hrrerupphqqtmcnhazud.supabase.co';
+
+const SUPABASE_KEY =
+ 'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
+
+const $ = id => document.getElementById(id);
+
+let client;
+let admin = false;
+let busy = false;
+let generation = 0;
+let partners = [];
+let jobs = [];
+let timer = null;
+
+const dateFormat = new Intl.DateTimeFormat(
+ 'de-DE',
+ {
+  dateStyle:'short',
+  timeStyle:'short'
+ }
+);
+
+const moneyFormat = new Intl.NumberFormat(
+ 'de-DE',
+ {
+  style:'currency',
+  currency:'EUR'
+ }
+);
+
+
+// HILFSFUNKTIONEN
+
+function val(v){
+
+ return v == null || v === ''
+  ? '–'
+  : String(v);
+
+}
+
+function date(v){
+
+ if(!v) return '–';
+
+ const d = new Date(v);
+
+ return Number.isNaN(d.getTime())
+  ? '–'
+  : dateFormat.format(d);
+
+}
+
+function msg(id,text='',type=''){
+
+ const e = $(id);
+
+ e.textContent = text;
+
+ e.className =
+  'message' + (type ? ' ' + type : '');
+
+ e.hidden = !text;
+
+}
+
+function cell(row,text){
+
+ const c = document.createElement('td');
+
+ if(text !== undefined){
+  c.textContent = val(text);
+ }
+
+ row.append(c);
+
+ return c;
+
+}
+
+function line(parent,text,tag='div'){
+
+ const el = document.createElement(tag);
+
+ el.textContent = val(text);
+
+ parent.append(el);
+
+ return el;
+
+}
+
+function badge(parent,text,style=''){
+
+ const el = line(parent,text,'span');
+
+ el.className =
+  'badge' + (style ? ' ' + style : '');
+
+}
+
+function empty(body,cols,text){
+
+ const row = document.createElement('tr');
+
+ const c = cell(row,text);
+
+ c.colSpan = cols;
+ c.className = 'empty';
+
+ body.append(row);
+
+}
+
+function partnerStatus(p){
+
+ if(p.status === 'pending'){
+  return 'Wartend';
+ }
+
+ if(p.status === 'approved'){
+  return 'Freigeschaltet';
+ }
+
+ return val(p.status);
+
+}
+
+function controls(){
+
+ $('refresh').disabled = busy;
+
+ document.querySelectorAll(
+  '#partnerRows button'
+ ).forEach(b => b.disabled = busy);
+
+}
+
+
+// ANZEIGE ZURÜCKSETZEN
+
+function clearData(){
+
+ partners = [];
+ jobs = [];
+
+ $('partnerRows').replaceChildren();
+ $('jobRows').replaceChildren();
+
+ for(const id of [
+  'totalPartners',
+  'pendingPartners',
+  'onlinePartners',
+  'totalJobs'
+ ]){
+
+  $(id).textContent = '–';
+
+ }
+
+ $('updated').textContent = '';
+
+ msg('dashboardMessage');
+
+}
+
+function closeView(){
+
+ generation++;
+
+ admin = false;
+ busy = false;
+
+ clearInterval(timer);
+
+ timer = null;
+
+ clearData();
+
+ $('account').textContent = '';
+ $('dashboard').hidden = true;
+ $('logout').hidden = true;
+ $('login').hidden = false;
+ $('password').value = '';
+
+}
+
+
+// ADMINISTRATORRECHTE PRÜFEN
+
+async function isAdmin(){
+
+ const {data,error} = await client.rpc(
+  'nd24_is_admin'
+ );
+
+ if(error) throw error;
+
+ return data === true;
+
+}
+
+
+// DATEN AUS SUPABASE ABRUFEN
+
+async function allRows(table,columns){
+
+ const result = [];
+ const size = 200;
+
+ for(let offset=0;;offset+=size){
+
+  const {data,error} = await client
+   .from(table)
+   .select(columns)
+   .order('created_at',{ascending:false})
+   .order('id',{ascending:true})
+   .range(offset,offset+size-1);
+
+  if(error) throw error;
+
+  result.push(...(data || []));
+
+  if(!data || data.length < size){
+
+   return result;
+
+  }
+
+ }
+
+}
+
+
+// PARTNERBETRIEBE ANZEIGEN
+
+function renderPartners(){
+
+ const body = $('partnerRows');
+
+ body.replaceChildren();
+
+ const term = $('search')
+  .value
+  .trim()
+  .toLocaleLowerCase('de-DE');
+
+ const filter = $('filter').value;
+
+ const visible = partners.filter(p => {
+
+  const statusMatches =
+   !filter ||
+   (
+    filter === 'other'
+     ? !['pending','approved'].includes(p.status)
+     : p.status === filter
+   );
+
+  const searchMatches =
+   !term ||
+   [
+    p.betrieb_name,
+    p.email,
+    p.telefon,
+    p.gewerk,
+    p.plz
+   ].some(v =>
+    String(v ?? '')
+     .toLocaleLowerCase('de-DE')
+     .includes(term)
+   );
+
+  return statusMatches && searchMatches;
+
+ });
+
+ if(!visible.length){
+
+  empty(
+   body,
+   7,
+   'Keine passenden Partnerbetriebe.'
+  );
+
+  return;
+
+ }
+
+ for(const p of visible){
+
+  const row = document.createElement('tr');
+
+  const contact = cell(row);
+
+  line(contact,p.betrieb_name,'strong');
+  line(contact,p.email,'small');
+  line(contact,p.telefon,'small');
+
+  cell(row,p.gewerk);
+  cell(row,p.plz);
+  cell(row,date(p.created_at));
+
+  badge(
+   cell(row),
+   partnerStatus(p),
+   p.status === 'pending'
+    ? 'pending'
+    : p.status === 'approved'
+     ? 'approved'
+     : ''
+  );
+
+  badge(
+   cell(row),
+   p.online ? 'Online' : 'Offline',
+   p.online ? 'online' : ''
+  );
+
+  const action = cell(row);
+
+  if(p.status === 'pending'){
+
+   const b = document.createElement('button');
+
+   b.type = 'button';
+   b.className = 'primary';
+   b.textContent = 'Freischalten';
+   b.disabled = busy;
+
+   b.addEventListener(
+    'click',
+    () => approve(p)
+   );
+
+   action.append(b);
+
+  }else{
+
+   action.textContent = '–';
+
+  }
+
+  body.append(row);
+
+ }
+
+}
+
+
+// DASHBOARD UND AUFTRÄGE ANZEIGEN
+
+function render(){
+
+ $('totalPartners').textContent =
+  partners.length;
+
+ $('pendingPartners').textContent =
+  partners.filter(
+   p => p.status === 'pending'
+  ).length;
+
+ $('onlinePartners').textContent =
+  partners.filter(
+   p => p.status === 'approved' &&
+        p.online === true
+  ).length;
+
+ $('totalJobs').textContent =
+  jobs.length;
+
+ renderPartners();
+
+ const body = $('jobRows');
+
+ body.replaceChildren();
+
+ const names = new Map(
+  partners.map(
+   p => [p.id,p.betrieb_name]
+  )
+ );
+
+ for(const j of jobs){
+
+  const row = document.createElement('tr');
+
+  cell(row,date(j.created_at));
+
+  const trade = cell(row);
+
+  line(trade,j.gewerk,'strong');
+  line(trade,j.plz,'small');
+
+  cell(row,j.kunde_name);
+
+  const desc = cell(row);
+
+  line(desc,j.beschreibung).className =
+   'description';
+
+  badge(cell(row),val(j.status));
+
+  cell(
+   row,
+   j.partner_id
+    ? names.get(j.partner_id) || j.partner_id
+    : 'Nicht zugeordnet'
+  );
+
+  const fee = j.Vermittlungsgebuehr;
+
+  cell(
+   row,
+   fee != null &&
+   fee !== '' &&
+   Number.isFinite(Number(fee))
+    ? moneyFormat.format(Number(fee))
+    : '–'
+  );
+
+  body.append(row);
+
+ }
+
+ if(!jobs.length){
+
+  empty(
+   body,
+   7,
+   'Noch keine Kundenanfragen in Supabase.'
+  );
+
+ }
+
+}
+
+
+// DATENBANKSPALTEN
+
+const partnerColumns =
+ 'id,created_at,betrieb_name,email,telefon,gewerk,plz,online,status';
+
+const jobColumns =
+ 'id,created_at,kunde_name,plz,gewerk,beschreibung,status,partner_id,Vermittlungsgebuehr';
+
+
+// ABMELDUNG
+
+async function endSession(message){
+
+ closeView();
+
+ $('loginButton').disabled = true;
+
+ try{
+
+  const {error} = await client.auth.signOut({
+   scope:'local'
+  });
+
+  if(error) throw error;
+
+ }catch(e){
+
+  msg(
+   'loginMessage',
+   'Abmeldung konnte serverseitig nicht bestätigt werden. Bitte schließen Sie die Seite.',
+   'error'
+  );
+
+  return;
+
+ }finally{
+
+  $('loginButton').disabled = false;
+
+ }
+
+ msg(
+  'loginMessage',
+  message,
+  message ? 'error' : ''
+ );
+
+}
+
+
+// DATEN LADEN
+
+async function loadData(gen){
+
+ if(!(await isAdmin())){
+
+  if(gen === generation){
+
+   await endSession(
+    'Keine Administratorberechtigung.'
+   );
+
+  }
+
+  return false;
+
+ }
+
+ const [p,j] = await Promise.all([
+
+  allRows(
+   'partner',
+   partnerColumns
+  ),
+
+  allRows(
+   'jobs',
+   jobColumns
+  )
+
+ ]);
+
+ if(gen !== generation || !admin){
+
+  return false;
+
+ }
+
+ partners = p;
+ jobs = j;
+
+ render();
+
+ $('updated').textContent =
+  'Zuletzt aktualisiert: ' +
+  new Date().toLocaleTimeString('de-DE');
+
+ return true;
+
+}
+
+
+// AKTUALISIERUNG
+
+async function refresh(){
+
+ if(!admin || busy) return;
+
+ const gen = generation;
+
+ busy = true;
+
+ controls();
+
+ msg('dashboardMessage');
+
+ try{
+
+  await loadData(gen);
+
+ }catch(e){
+
+  if(gen === generation){
+
+   clearData();
+
+   msg(
+    'dashboardMessage',
+    'Daten konnten nicht geladen werden: ' +
+     e.message,
+    'error'
+   );
+
+  }
+
+ }finally{
+
+  if(gen === generation){
+
+   busy = false;
+
+   controls();
+
+  }
+
+ }
+
+}
+
+
+// PARTNER FREISCHALTEN
+
+async function approve(p){
+
+ if(
+  !admin ||
+  busy ||
+  p.status !== 'pending'
+ ){
+
+  return;
+
+ }
+
+ const confirmed = confirm(
+  'Partnerbetrieb „' +
+  val(p.betrieb_name) +
+  '“ wirklich freischalten?'
+ );
+
+ if(!confirmed) return;
+
+ const gen = generation;
+
+ busy = true;
+
+ controls();
+
+ msg('dashboardMessage');
+
+ try{
+
+  if(!(await isAdmin())){
+
+   if(gen === generation){
+
+    await endSession(
+     'Keine Administratorberechtigung.'
+    );
+
+   }
+
+   return;
+
+  }
+
+  if(gen !== generation || !admin){
+
+   return;
+
+  }
+
+  const {error} = await client.rpc(
+
+   'approve_partner',
+
+   {
+    p_partner_id:p.id
+   }
+
+  );
+
+  if(error) throw error;
+
+  if(gen !== generation || !admin){
+
+   return;
+
+  }
+
+  msg(
+   'dashboardMessage',
+   'Partnerbetrieb wurde freigeschaltet.',
+   'success'
+  );
+
+  try{
+
+   await loadData(gen);
+
+  }catch(e){
+
+   if(gen === generation){
+
+    clearData();
+
+    msg(
+     'dashboardMessage',
+     'Freischaltung erfolgreich, Übersicht konnte nicht aktualisiert werden: ' +
+      e.message,
+     'error'
+    );
+
+   }
+
+  }
+
+ }catch(e){
+
+  if(gen === generation){
+
+   msg(
+    'dashboardMessage',
+    'Freischaltung fehlgeschlagen: ' +
+     e.message,
+    'error'
+   );
+
+  }
+
+ }finally{
+
+  if(gen === generation){
+
+   busy = false;
+
+   controls();
+
+  }
+
+ }
+
+}
+
+
+// ADMIN ANMELDUNG
+
+async function login(e){
+
+ e.preventDefault();
+
+ $('loginButton').disabled = true;
+
+ msg('loginMessage');
+
+ try{
+
+  const {data,error} =
+   await client.auth.signInWithPassword({
+
+    email:$('email').value.trim(),
+
+    password:$('password').value
+
+   });
+
+  $('password').value = '';
+
+  if(error) throw error;
+
+  if(!(await isAdmin())){
+
+   await endSession(
+    'Dieses Benutzerkonto besitzt keine Administratorberechtigung.'
+   );
+
+   return;
+
+  }
+
+  generation++;
+
+  admin = true;
+
+  $('account').textContent =
+   data.user?.email || 'Administrator';
+
+  $('dashboard').hidden = false;
+  $('logout').hidden = false;
+  $('login').hidden = true;
+
+  await refresh();
+
+  if(admin){
+
+   timer = setInterval(() => {
+
+    if(!document.hidden){
+
+     refresh();
+
+    }
+
+   },30000);
+
+  }
+
+ }catch(e){
+
+  await endSession(
+   'Anmeldung fehlgeschlagen: ' +
+    e.message
+  );
+
+ }finally{
+
+  $('password').value = '';
+
+  $('loginButton').disabled = false;
+
+ }
+
+}
+
+
+// SUPABASE INITIALISIEREN
+
+try{
+
+ if(!window.supabase){
+
+  throw new Error(
+   'Supabase-Bibliothek konnte nicht geladen werden.'
+  );
+
+ }
+
+ // Separate temporäre Administrator-Sitzung.
+ // Die Partner-Anmeldung bleibt unabhängig.
+
+ client = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY,
+
+  {
+   auth:{
+    storageKey:'nd24-admin-auth',
+    persistSession:false,
+    autoRefreshToken:true,
+    detectSessionInUrl:false
+   }
+  }
+
+ );
+
+ $('loginForm').addEventListener(
+  'submit',
+  login
+ );
+
+ $('logout').addEventListener(
+  'click',
+  async () => {
+   await endSession('');
+  }
+ );
+
+ $('refresh').addEventListener(
+  'click',
+  refresh
+ );
+
+ $('search').addEventListener(
+  'input',
+  renderPartners
+ );
+
+ $('filter').addEventListener(
+  'change',
+  renderPartners
+ );
+
+ client.auth.onAuthStateChange(event => {
+
+  if(event === 'SIGNED_OUT' && admin){
+
+   closeView();
+
+   msg(
+    'loginMessage',
+    'Sitzung beendet. Bitte erneut anmelden.',
+    'error'
+   );
+
+  }
+
+ });
+
+}catch(e){
+
+ msg(
+  'loginMessage',
+  e.message,
+  'error'
+ );
+
+ $('loginButton').disabled = true;
+
+}
+
+</script>
+
+</body>
+</html>
