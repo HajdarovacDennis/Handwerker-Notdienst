@@ -2,15 +2,11 @@
 <!doctype html>
 <html lang="de">
 <head>
-
 <meta charset="utf-8">
-<meta name="viewport"
-      content="width=device-width,initial-scale=1">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Notdienst anfordern – Notdienst 24</title>
 
 <style>
-
 :root{
  --red:#d71920;
  --dark:#17212b;
@@ -21,7 +17,6 @@
 }
 
 *{box-sizing:border-box}
-
 [hidden]{display:none!important}
 
 body{
@@ -40,11 +35,10 @@ header{
 }
 
 header a span{color:var(--red)}
-
 a{text-decoration:none;color:inherit}
 
 .wrap{
- max-width:760px;
+ max-width:900px;
  margin:35px auto;
  padding:0 18px
 }
@@ -64,11 +58,7 @@ h1{
 }
 
 h2{font-size:23px}
-
-.muted{
- color:var(--muted);
- margin:0 0 24px
-}
+.muted{color:var(--muted);margin:0 0 24px}
 
 .grid{
  display:grid;
@@ -85,10 +75,7 @@ h2{font-size:23px}
 
 .field.full{grid-column:1/-1}
 
-label{
- font-weight:700;
- font-size:14px
-}
+label{font-weight:700;font-size:14px}
 
 input,select,textarea{
  width:100%;
@@ -100,10 +87,7 @@ input,select,textarea{
  color:inherit
 }
 
-textarea{
- min-height:90px;
- resize:vertical
-}
+textarea{min-height:90px;resize:vertical}
 
 .btn{
  display:block;
@@ -124,45 +108,12 @@ textarea{
  cursor:not-allowed
 }
 
-.status{
- text-align:center;
- padding:24px 8px
-}
-
-.spinner{
- width:42px;
- height:42px;
- border:4px solid #eee;
- border-top-color:var(--red);
- border-radius:50%;
- margin:0 auto 20px;
- animation:spin 1s linear infinite
-}
-
-@keyframes spin{
- to{transform:rotate(360deg)}
-}
-
-@media(prefers-reduced-motion:reduce){
- .spinner{animation:none}
-}
+.status{text-align:center;padding:24px 8px}
 
 .timer{
  font-size:42px;
  font-weight:800;
  font-variant-numeric:tabular-nums
-}
-
-.partner{
- border:1px solid var(--line);
- border-radius:10px;
- padding:16px;
- margin:18px 0
-}
-
-.partner strong{
- display:block;
- font-size:20px
 }
 
 .check{
@@ -173,10 +124,7 @@ textarea{
  margin:18px 0
 }
 
-.check input{
- width:auto;
- margin-top:5px
-}
+.check input{width:auto;margin-top:5px}
 
 .notice{
  border:1px solid #fecaca;
@@ -187,10 +135,7 @@ textarea{
  margin:0 0 16px
 }
 
-.help{
- font-size:13px;
- color:var(--muted)
-}
+.help{font-size:13px;color:var(--muted)}
 
 .demo{
  background:#fff3dc;
@@ -201,50 +146,108 @@ textarea{
 }
 
 .success{color:var(--green)}
-
 .secondary{background:#17212b}
+.actions{display:grid;gap:10px;margin-top:20px}
 
-.actions{
+.offerGrid{
  display:grid;
- gap:10px;
- margin-top:20px
+ gap:14px
+}
+
+.offer{
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:18px;
+ background:white
+}
+
+.offer h3{
+ margin:0 0 6px;
+ font-size:21px
+}
+
+.offer p{margin:8px 0}
+
+.costs{
+ width:100%;
+ border-collapse:collapse;
+ font-size:14px;
+ margin:12px 0
+}
+
+.costs td{
+ padding:7px 0;
+ border-bottom:1px solid var(--line)
+}
+
+.costs td:last-child{
+ text-align:right;
+ white-space:nowrap
+}
+
+.total{
+ font-weight:800;
+ font-size:17px
+}
+
+.offerActions{
+ display:grid;
+ grid-template-columns:2fr 1fr;
+ gap:8px;
+ margin-top:12px
+}
+
+.outline{
+ background:white;
+ color:var(--dark);
+ border:1px solid #cfd5df
+}
+
+.bar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+ margin:15px 0
+}
+
+.bar select{width:auto}
+
+.empty{
+ padding:25px;
+ border:1px dashed #cfd5df;
+ border-radius:10px;
+ text-align:center;
+ color:var(--muted)
+}
+
+.mini{
+ font-size:14px;
+ color:var(--muted)
 }
 
 @media(max-width:600px){
-
  .grid{grid-template-columns:1fr}
-
  .field.full{grid-column:auto}
-
  .panel{padding:20px}
-
  h1{font-size:26px}
-
+ .offerActions{grid-template-columns:1fr}
 }
-
 </style>
 </head>
 
 <body>
 
 <header>
-
- <a href="index.html">
-  NOTDIENST <span>24</span>
- </a>
-
+ <a href="index.html">NOTDIENST <span>24</span></a>
 </header>
 
 <main class="wrap">
 
-<p id="notice"
-   class="notice"
-   role="status"
-   hidden>
-</p>
+<p id="notice" class="notice" role="status" hidden></p>
 
-
-<!-- KUNDENFORMULAR -->
+<!-- ANFRAGEFORMULAR -->
 
 <section class="panel" id="formPanel">
 
@@ -259,264 +262,208 @@ textarea{
 <div class="grid">
 
 <div class="field">
-
- <label for="trade">Gewerk *</label>
-
- <select id="trade" required>
-
-  <option value="">Bitte auswählen</option>
-  <option>Elektriker</option>
-  <option>Sanitär</option>
-  <option>Heizung</option>
-  <option>Schlüsseldienst</option>
-  <option>Schreiner</option>
-  <option>Sonstiges</option>
-
- </select>
-
+<label for="trade">Gewerk *</label>
+<select id="trade" required>
+<option value="">Bitte auswählen</option>
+<option>Elektriker</option>
+<option>Sanitär</option>
+<option>Heizung</option>
+<option>Schlüsseldienst</option>
+<option>Schreiner</option>
+<option>Sonstiges</option>
+</select>
 </div>
 
 <div class="field">
-
- <label for="plz">Postleitzahl *</label>
-
- <input id="plz"
-        required
-        inputmode="numeric"
-        pattern="[0-9]{5}"
-        maxlength="5"
-        autocomplete="postal-code"
-        placeholder="z. B. 80331">
-
+<label for="plz">Postleitzahl *</label>
+<input id="plz"
+ required
+ inputmode="numeric"
+ pattern="[0-9]{5}"
+ maxlength="5"
+ autocomplete="postal-code"
+ placeholder="z. B. 80331">
 </div>
 
 <div class="field full">
+<label for="problem">Was ist passiert? *</label>
+<textarea id="problem"
+ required
+ maxlength="3000"
+ placeholder="Beschreiben Sie das Problem …"></textarea>
 
- <label for="problem">
-  Was ist passiert? *
- </label>
-
- <textarea id="problem"
-           required
-           maxlength="3000"
-           placeholder="Beschreiben Sie das Problem …">
- </textarea>
-
- <span class="help">
-  Bitte keine Namen, Adressen oder Telefonnummern
-  in die Problembeschreibung schreiben.
-  Passende Partner können diese vor der Annahme sehen.
- </span>
-
+<span class="help">
+ Bitte keine Namen, Adressen oder Telefonnummern
+ in die Problembeschreibung schreiben.
+ Passende Partner können diese vor der Annahme sehen.
+</span>
 </div>
 
 <div class="field full">
-
- <label for="address">
-  Straße und Hausnummer *
- </label>
-
- <input id="address"
-        required
-        maxlength="250"
-        autocomplete="street-address">
-
+<label for="address">Straße und Hausnummer *</label>
+<input id="address"
+ required
+ maxlength="250"
+ autocomplete="street-address">
 </div>
 
 <div class="field">
-
- <label for="name">
-  Vor- und Nachname *
- </label>
-
- <input id="name"
-        required
-        maxlength="120"
-        autocomplete="name">
-
+<label for="name">Vor- und Nachname *</label>
+<input id="name"
+ required
+ maxlength="120"
+ autocomplete="name">
 </div>
 
 <div class="field">
-
- <label for="phone">Telefon *</label>
-
- <input id="phone"
-        required
-        maxlength="40"
-        type="tel"
-        autocomplete="tel">
-
+<label for="phone">Telefon *</label>
+<input id="phone"
+ required
+ maxlength="40"
+ type="tel"
+ autocomplete="tel">
 </div>
 
 <div class="field full">
-
- <label for="email">E-Mail *</label>
-
- <input id="email"
-        required
-        maxlength="254"
-        type="email"
-        autocomplete="email">
-
+<label for="email">E-Mail *</label>
+<input id="email"
+ required
+ maxlength="254"
+ type="email"
+ autocomplete="email">
 </div>
 
 </div>
 
 <p class="demo">
-
  Konzeptdemo: Bitte nur Testdaten verwenden.
  Die spätere Vermittlungsgebühr von 49,00 €
  wird nicht tatsächlich abgebucht.
-
 </p>
 
 <button class="btn"
-        type="submit"
-        id="submitRequest">
-
- Verfügbare Handwerker suchen
-
+ type="submit"
+ id="submitRequest">
+ Angebote von Handwerkern einholen
 </button>
 
 </form>
-
 </section>
 
 
-<!-- WARTESCHLEIFE -->
+<!-- SAMMELPHASE UND ANGEBOTSLISTE -->
 
 <section class="panel" id="waiting" hidden>
 
 <div class="status">
 
- <div class="spinner" aria-hidden="true"></div>
+<h1 id="searchTitle">
+ Wir sammeln Angebote
+</h1>
 
- <h1>Wir suchen einen passenden Partner</h1>
+<p class="muted" id="searchText">
+ Passende Handwerksbetriebe können Ihnen ein Angebot senden.
+</p>
 
- <p class="muted">
-  Ihre Anfrage wird mit den verfügbaren
-  Partnern abgeglichen.
- </p>
+<div class="timer" id="timer">--:--</div>
 
- <div class="timer" id="timer">
-  --:--
- </div>
-
- <p class="muted" id="timerLabel">
-  Verbleibende Suchzeit
- </p>
-
- <p>
-
-  Bitte lassen Sie diese Seite geöffnet.
-  Sobald ein Handwerker die Anfrage annimmt,
-  erscheint die Bestätigung automatisch.
-
- </p>
+<p class="muted" id="timerLabel">
+ Verbleibende Sammelzeit
+</p>
 
 </div>
+
+<div class="bar" id="offerBar">
+
+<h2 id="offerCount">0 Angebote</h2>
+
+<label>
+ Sortieren
+
+<select id="sort">
+<option value="price">Preis (1 Stunde)</option>
+<option value="arrival">Ankunft</option>
+</select>
+</label>
+
+</div>
+
+<div class="offerGrid" id="offerList"></div>
+
+<p class="mini">
+ Sie können ein Angebot sofort auswählen
+ oder weitere Angebote abwarten.
+ Bitte lassen Sie diese Seite geöffnet.
+ Nur Testdaten verwenden.
+</p>
 
 </section>
 
 
-<!-- HANDWERKER GEFUNDEN -->
+<!-- ANGEBOT BESTÄTIGEN -->
 
 <section class="panel" id="found" hidden>
 
-<div class="status">
+<h1>Angebot bestätigen</h1>
 
- <h1 class="success">
-  Ein Partner hat Ihre Anfrage angenommen
- </h1>
+<p class="muted">
+ Prüfen Sie die Konditionen vor der Beauftragung.
+</p>
 
- <div class="partner">
+<p class="mini" id="confirmTime"></p>
 
-  <strong id="partnerName"></strong>
+<div id="selectedOffer"></div>
 
-  <span id="partnerTrade"></span>
+<p class="demo">
+ Demo-Zahlung: Es wird kein echtes Geld abgebucht.
+ Handwerkerleistungen sind nicht Teil einer echten Zahlung.
+</p>
 
- </div>
+<label class="check">
 
- <h2>
+<input type="checkbox" id="consent">
 
-  Vermittlungsgebühr:
-  <span id="fee">49,00 €</span>
+<span id="consentText">
+ Ich akzeptiere die angezeigten Konditionen
+ und die simulierte Vermittlungsgebühr.
+</span>
 
- </h2>
+</label>
 
- <p class="demo">
+<div class="actions">
 
-  Demo-Zahlung – es wird kein echtes Geld
-  abgebucht. Handwerkerkosten sind nicht enthalten.
+<button class="btn" type="button" id="confirm">
+ Auftrag bestätigen &amp; Demo-Zahlung abschließen
+</button>
 
- </p>
-
- <label class="check">
-
-  <input type="checkbox" id="consent">
-
-  <span>
-
-   Ich bestätige die Beauftragung in dieser Demo
-   und akzeptiere die simulierte Vermittlungsgebühr
-   von 49,00 €.
-
-  </span>
-
- </label>
-
- <button class="btn"
-         type="button"
-         id="confirm">
-
-  Auftrag bestätigen &amp; Demo-Zahlung abschließen
-
- </button>
+<button class="btn outline" type="button" id="back">
+ Zurück zu den Angeboten
+</button>
 
 </div>
 
 </section>
 
 
-<!-- ABSCHLUSS -->
+<!-- AUFTRAG ABGESCHLOSSEN -->
 
 <section class="panel" id="done" hidden>
 
-<div class="status">
+<h1 id="doneTitle"></h1>
 
- <h1 id="doneTitle"></h1>
+<p id="doneText"></p>
 
- <p id="doneText"></p>
+<div id="donePartner"></div>
 
- <div id="donePartner"
-      class="partner"
-      hidden>
+<div class="actions">
 
-  <strong id="doneName"></strong>
+<button class="btn secondary" type="button" id="newRequest">
+ Neue Anfrage starten
+</button>
 
-  <span id="doneTrade"></span>
-
-  <p id="donePhone"></p>
-
- </div>
-
- <div class="actions">
-
-  <button class="btn secondary"
-          type="button"
-          id="newRequest">
-
-   Neue Anfrage starten
-
-  </button>
-
-  <a class="btn" href="index.html">
-
-   Zur Startseite
-
-  </a>
-
- </div>
+<a class="btn" href="index.html">
+ Zur Startseite
+</a>
 
 </div>
 
@@ -524,8 +471,6 @@ textarea{
 
 </main>
 
-
-<!-- SUPABASE -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -540,48 +485,44 @@ const SUPABASE_KEY =
  'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
 const STORAGE =
+ 'nd24_customer_demo_token_v2';
+
+const OLD_STORAGE =
  'nd24_customer_demo_token_v1';
 
 const $ = id => document.getElementById(id);
 
-let client;
-let token = null;
-let deadline = 0;
-let pollTimer = null;
-let clockTimer = null;
-
-let busy = false;
-let active = false;
-let status = null;
-let generation = 0;
-
 const money = new Intl.NumberFormat(
-
  'de-DE',
-
  {
   style:'currency',
   currency:'EUR'
  }
-
 );
 
+let client;
+let token = null;
+let legacy = false;
+let active = false;
+let busy = false;
+let state = null;
+let selected = null;
+let poll = null;
+let clock = null;
+let offset = 0;
 
-// SEITENBEREICHE WECHSELN
+
+// SEITENBEREICHE ANZEIGEN
 
 function show(id){
 
- for(const panel of [
-
+ for(const p of [
   'formPanel',
   'waiting',
   'found',
   'done'
-
  ]){
-
-  $(panel).hidden = panel !== id;
-
+  $(p).hidden = p !== id;
  }
 
 }
@@ -589,196 +530,534 @@ function show(id){
 
 // MELDUNGEN
 
-function message(text=''){
+function message(s=''){
 
- $('notice').textContent = text;
-
- $('notice').hidden = !text;
+ $('notice').textContent = s;
+ $('notice').hidden = !s;
 
 }
 
 
-// ANFRAGEZUGANG SPEICHERN
+// SICHERE HTML-ELEMENTE ERSTELLEN
 
-function readToken(){
+function el(tag,txt,cls){
 
- try{
+ const node = document.createElement(tag);
 
-  return sessionStorage.getItem(STORAGE);
+ if(txt != null){
+  node.textContent = txt;
+ }
 
- }catch(e){
+ if(cls){
+  node.className = cls;
+ }
 
+ return node;
+
+}
+
+
+function btn(txt,cls,fn){
+
+ const b = el('button',txt,'btn '+cls);
+
+ b.type = 'button';
+
+ b.addEventListener('click',fn);
+
+ return b;
+
+}
+
+
+// PREISBERECHNUNG
+
+function amount(v){
+
+ return v != null &&
+ v !== '' &&
+ Number.isFinite(Number(v)) &&
+ Number(v) >= 0
+ ? Number(v)
+ : null;
+
+}
+
+
+function calc(o){
+
+ const a = [
+  'anfahrt',
+  'notdienstzuschlag',
+  'arbeitspreis',
+  'materialpauschale',
+  'mwst',
+  'vermittlungsgebuehr'
+ ].map(k => amount(o[k]));
+
+ if(a.some(x => x === null) || a[4] > 100){
   return null;
-
  }
 
-}
+ const [
+  travel,
+  extra,
+  hour,
+  material,
+  tax,
+  fee
+ ] = a;
 
-function saveToken(value){
+ const cents = n =>
+  Math.round((n + Number.EPSILON) * 100);
 
- try{
+ const net =
+  cents(travel) +
+  cents(extra) +
+  cents(hour) +
+  cents(material);
 
-  sessionStorage.setItem(STORAGE,value);
+ const vat = Math.round(net * tax / 100);
 
-  return true;
-
- }catch(e){
-
-  return false;
-
- }
-
-}
-
-function clearToken(){
-
- try{
-
-  sessionStorage.removeItem(STORAGE);
-
- }catch(e){}
-
- token = null;
-
-}
-
-
-// ZEIT FÜR HANDWERKERSUCHE
-
-function cancelTimers(){
-
- clearTimeout(pollTimer);
-
- clearInterval(clockTimer);
-
- pollTimer = null;
-
- clockTimer = null;
+ return {
+  travel,
+  extra,
+  hour,
+  material,
+  tax,
+  fee,
+  net:net/100,
+  vat:vat/100,
+  gross:(net+vat)/100,
+  total:(net+vat+cents(fee))/100
+ };
 
 }
 
-function updateClock(){
 
- if(!deadline){
+// ANGEBOTSKARTE ERSTELLEN
 
-  $('timer').textContent = '--:--';
+function offerCard(o,actions=false){
 
-  return;
+ const card = el('article',null,'offer');
 
- }
+ const c = calc(o);
 
- const seconds = Math.max(
-
-  0,
-
-  Math.ceil(
-   (deadline-Date.now())/1000
-  )
-
+ card.append(
+  el('h3',o.partner_name || 'Partnerbetrieb')
  );
 
- $('timer').textContent =
+ if(o.ankunft_minuten != null){
 
-  String(
-   Math.floor(seconds/60)
-  ).padStart(2,'0')
-
-  + ':'
-
-  + String(
-   seconds%60
-  ).padStart(2,'0');
-
- $('timerLabel').textContent =
-
-  seconds
-
-   ? 'Verbleibende Suchzeit'
-
-   : 'Suchzeit wird überprüft …';
-
-}
-
-
-// ALLE 2,5 SEKUNDEN STATUS ABFRAGEN
-
-function schedule(){
-
- clearTimeout(pollTimer);
-
- if(active){
-
-  pollTimer = setTimeout(
-   checkStatus,
-   2500
+  card.append(
+   el(
+    'p',
+    'Ankunft ca. ' +
+    o.ankunft_minuten +
+    ' Min. ab Angebotsabgabe'
+   )
   );
 
  }
 
+ if(c){
+
+  const t = el('table',null,'costs');
+
+  const rows = [
+
+   ['Anfahrt (netto)',c.travel],
+
+   ['Notdienstzuschlag (netto)',c.extra],
+
+   ['Arbeitspreis pro Stunde (netto)',c.hour],
+
+   ['Materialpauschale (netto)',c.material],
+
+   ['Zwischensumme netto (1 Std.)',c.net],
+
+   ['MwSt. ('+c.tax+' %)',c.vat],
+
+   ['Handwerkerkosten brutto (1 Std.)',c.gross],
+
+   ['Vermittlungsgebühr (Demo)',c.fee],
+
+   ['Beispiel-Gesamtpreis',c.total]
+
+  ];
+
+  for(const [label,value] of rows){
+
+   const tr = el(
+    'tr',
+    null,
+    label === 'Beispiel-Gesamtpreis'
+     ? 'total'
+     : ''
+   );
+
+   tr.append(
+    el('td',label),
+    el('td',money.format(value))
+   );
+
+   t.append(tr);
+
+  }
+
+  card.append(
+
+   t,
+
+   el(
+    'p',
+    'Rechenbeispiel für eine Arbeitsstunde einschließlich Materialpauschale. Weitere Arbeitszeit oder zusätzlicher Materialbedarf können Mehrkosten verursachen.',
+    'mini'
+   )
+
+  );
+
+ }else{
+
+  card.append(
+   el(
+    'p',
+    'Preiskonditionen fehlen oder sind ungültig.',
+    'mini'
+   )
+  );
+
+ }
+
+ if(actions){
+
+  const bar = el('div',null,'offerActions');
+
+  const choose = btn(
+   'Angebot auswählen',
+   '',
+   () => chooseOffer(o.id)
+  );
+
+  choose.disabled = !c;
+
+  bar.append(
+
+   choose,
+
+   btn(
+    'Ablehnen',
+    'outline',
+    () => rejectOffer(o.id)
+   )
+
+  );
+
+  card.append(bar);
+
+ }
+
+ if(o.partner_phone){
+
+  card.append(
+   el('p','Telefon: '+o.partner_phone)
+  );
+
+ }
+
+ return card;
+
 }
 
 
-// AUFTRAGSSTATUS ANZEIGEN
+// TIMER STOPPEN
+
+function stop(){
+
+ clearTimeout(poll);
+ clearInterval(clock);
+
+ poll = null;
+ clock = null;
+
+}
+
+
+// VERFÜGBARE ANGEBOTE
+
+function currentOffers(){
+
+ return Array.isArray(state?.offers)
+  ? state.offers
+  : [];
+
+}
+
+
+// ANGEBOTE ANZEIGEN UND SORTIEREN
+
+function renderOffers(){
+
+ const list = $('offerList');
+
+ list.replaceChildren();
+
+ const offers = currentOffers()
+  .slice()
+  .sort((a,b) =>
+
+   $('sort').value === 'arrival'
+
+   ? Number(a.ankunft_minuten) -
+     Number(b.ankunft_minuten)
+
+   : (calc(a)?.total ?? Infinity) -
+     (calc(b)?.total ?? Infinity)
+
+  );
+
+ $('offerCount').textContent =
+
+  offers.length + ' ' +
+
+  (offers.length === 1
+   ? 'Angebot'
+   : 'Angebote');
+
+ if(!offers.length){
+
+  list.append(
+
+   el(
+    'div',
+
+    legacy
+
+     ? 'Wir warten auf eine Auftragsannahme.'
+
+     : state?.phase === 'choosing'
+
+      ? 'Keine verfügbaren Angebote mehr.'
+
+      : 'Noch keine Angebote eingegangen. Wir suchen weiter.',
+
+    'empty'
+
+   )
+
+  );
+
+ }
+
+ for(const o of offers){
+
+  list.append(offerCard(o,true));
+
+ }
+
+}
+
+
+// COUNTDOWN
+
+function updateClock(){
+
+ const end = Date.parse(
+
+  state?.phase === 'choosing'
+
+   ? state.decision_deadline
+
+   : state?.deadline
+
+ );
+
+ const sec = Number.isFinite(end)
+
+  ? Math.max(
+     0,
+     Math.ceil(
+      (end-Date.now()-offset)/1000
+     )
+    )
+
+  : null;
+
+ $('timer').textContent =
+
+  sec === null
+
+  ? '--:--'
+
+  : String(Math.floor(sec/60))
+     .padStart(2,'0')
+
+    + ':' +
+
+    String(sec%60)
+     .padStart(2,'0');
+
+ $('confirmTime').textContent =
+
+  legacy || sec === null
+
+  ? ''
+
+  : (
+
+   state?.phase === 'choosing'
+
+   ? 'Verbleibende Auswahlzeit: '
+
+   : 'Verbleibende Sammelzeit: '
+
+  ) + $('timer').textContent;
+
+ $('timerLabel').textContent =
+
+  sec === 0
+
+   ? 'Status wird geprüft …'
+
+   : state?.phase === 'choosing'
+
+    ? 'Verbleibende Auswahlzeit'
+
+    : 'Verbleibende Sammelzeit';
+
+}
+
+
+// DATENBANKSTATUS VERARBEITEN
 
 function display(data){
 
  if(!data || typeof data.status !== 'string'){
 
-  throw new Error(
-   'Ungültige Serverantwort.'
-  );
+  throw new Error('Ungültige Serverantwort.');
 
  }
 
- status = data.status;
+ state = data;
 
- deadline = Date.parse(data.deadline) || 0;
+ const server = Date.parse(data.server_now);
+
+ if(Number.isFinite(server)){
+
+  offset = server - Date.now();
+
+ }
 
 
- // HANDWERKER WIRD GESUCHT
+ // BESTÄTIGT ODER ABGELAUFEN
 
- if(status === 'pending'){
+ if(
+  data.status === 'confirmed' ||
+  data.status === 'timeout'
+ ){
 
-  show('waiting');
+  active = false;
 
-  updateClock();
+  stop();
 
-  if(!clockTimer){
+  const ok = data.status === 'confirmed';
 
-   clockTimer = setInterval(
-    updateClock,
-    1000
-   );
+  $('doneTitle').textContent =
+
+   ok
+
+    ? 'Auftrag erfolgreich bestätigt'
+
+    : 'Suche beendet';
+
+  $('doneTitle').className =
+
+   ok ? 'success' : '';
+
+  $('doneText').textContent =
+
+   ok
+
+    ? 'Ihre Beauftragung und die Demo-Zahlung wurden bestätigt. Es wurde kein Geld abgebucht.'
+
+    : 'Es wurde kein Angebot bestätigt. Es wird keine Vermittlungsgebühr berechnet.';
+
+  $('donePartner').replaceChildren();
+
+  if(ok){
+
+   const o = currentOffers()
+    .find(x => x.status === 'selected')
+
+    || currentOffers()[0];
+
+   if(o){
+
+    $('donePartner').append(
+     offerCard(o)
+    );
+
+   }else if(legacy){
+
+    $('donePartner').append(
+
+     el(
+
+      'p',
+
+      (data.partner_name || 'Partnerbetrieb')
+
+      +
+
+      (
+       data.partner_phone
+        ? ' · Telefon: '+data.partner_phone
+        : ''
+      )
+
+     )
+
+    );
+
+   }
 
   }
+
+  show('done');
 
   return;
 
  }
 
- clearInterval(clockTimer);
 
- clockTimer = null;
+ // ÄLTERE ANFRAGEN UNTERSTÜTZEN
 
+ if(legacy && data.status === 'accepted'){
 
- // HANDWERKER HAT ANGENOMMEN
+  $('selectedOffer').replaceChildren(
 
- if(status === 'accepted'){
+   el('h2',data.partner_name || 'Partnerbetrieb'),
 
-  $('partnerName').textContent =
-   data.partner_name || 'Partnerbetrieb';
+   el(
+    'p',
+    'Vermittlungsgebühr: ' +
+    money.format(Number(data.fee)||49)
+   ),
 
-  $('partnerTrade').textContent =
-   data.partner_trade || '';
+   el(
+    'p',
+    'Ältere Anfrage: keine hinterlegten Preisangebote.'
+   )
 
-  $('fee').textContent =
+  );
 
-   data.fee != null &&
-   Number.isFinite(Number(data.fee))
+  $('consentText').textContent =
 
-    ? money.format(Number(data.fee))
+   'Ich akzeptiere die simulierte Vermittlungsgebühr dieser älteren Anfrage.';
 
-    : '49,00 €';
+  $('back').hidden = true;
+
+  $('confirmTime').textContent = '';
 
   show('found');
 
@@ -787,74 +1066,117 @@ function display(data){
  }
 
 
- // ERFOLGREICH ODER SUCHZEIT ABGELAUFEN
+ // SAMMELPHASE
+
+ if(data.status !== 'pending'){
+
+  throw new Error(
+   'Unbekannter Auftragsstatus: ' + data.status
+  );
+
+ }
+
+ $('offerBar').hidden = legacy;
+
+ $('searchTitle').textContent =
+
+  legacy
+
+   ? 'Wir suchen einen passenden Partner'
+
+   : data.phase === 'choosing'
+
+    ? 'Jetzt Angebot auswählen'
+
+    : 'Wir sammeln Angebote';
+
+ $('searchText').textContent =
+
+  legacy
+
+   ? 'Ältere Anfrage wird weitergeführt.'
+
+   : data.phase === 'choosing'
+
+    ? 'Die Sammelzeit ist beendet. Sie haben jetzt noch Zeit für Ihre Auswahl.'
+
+    : 'Vergleichen Sie eintreffende Angebote und wählen Sie Ihren Handwerker.';
+
+ renderOffers();
+
+ updateClock();
+
+ if(!clock){
+
+  clock = setInterval(updateClock,1000);
+
+ }
 
  if(
-  status === 'confirmed' ||
-  status === 'timeout'
+  selected &&
+  !currentOffers().some(o => o.id === selected)
  ){
 
-  active = false;
+  selected = null;
 
-  cancelTimers();
+  $('consent').checked = false;
 
-  const confirmed =
-   status === 'confirmed';
+  show('waiting');
 
-  $('doneTitle').textContent =
-
-   confirmed
-
-    ? 'Auftrag erfolgreich bestätigt'
-
-    : 'Leider kein Partner verfügbar';
-
-  $('doneTitle').className =
-   confirmed ? 'success' : '';
-
-  $('doneText').textContent =
-
-   confirmed
-
-    ? 'Die Beauftragung und die simulierte Vermittlungsgebühr wurden in der Demo bestätigt. Es wurde kein Geld abgebucht.'
-
-    : 'Innerhalb der zehnminütigen Suchzeit konnte kein Partner gefunden werden. Es wird keine Vermittlungsgebühr berechnet.';
-
-  $('donePartner').hidden =
-   !confirmed;
-
-  $('doneName').textContent =
-   data.partner_name || 'Partnerbetrieb';
-
-  $('doneTrade').textContent =
-   data.partner_trade || '';
-
-  $('donePhone').textContent =
-
-   data.partner_phone
-
-    ? 'Telefon: ' + data.partner_phone
-
-    : 'Keine Telefonnummer hinterlegt.';
-
-  show('done');
+  message('Dieses Angebot ist nicht mehr verfügbar.');
 
   return;
 
  }
 
- throw new Error(
-  'Unbekannter Auftragsstatus: ' + status
- );
+ if(!selected){
+
+  show('waiting');
+
+ }
 
 }
 
 
-// STATUS VON SUPABASE ABRUFEN
+// SUPABASE FUNKTION AUFRUFEN
+
+async function rpc(name,args){
+
+ const {data,error} = await client.rpc(name,args);
+
+ if(error){
+
+  throw error;
+
+ }
+
+ return data;
+
+}
+
+
+// AUTOMATISCHE AKTUALISIERUNG
+
+function schedule(){
+
+ clearTimeout(poll);
+
+ if(active){
+
+  poll = setTimeout(checkStatus,2500);
+
+ }
+
+}
+
 
 async function checkStatus(){
 
- if(!active || !token) return;
+ if(!active || !token){
+
+  return;
+
+ }
 
  if(busy){
 
@@ -866,13 +1188,15 @@ async function checkStatus(){
 
  busy = true;
 
- const gen = generation;
-
  try{
 
-  const {data,error} = await client.rpc(
+  const data = await rpc(
 
-   'nd24_customer_status',
+   legacy
+
+    ? 'nd24_customer_status'
+
+    : 'nd24_customer_offers_status',
 
    {
     p_token:token
@@ -880,17 +1204,11 @@ async function checkStatus(){
 
   );
 
-  if(gen !== generation) return;
-
-  if(error) throw error;
+  message();
 
   display(data);
 
-  message();
-
  }catch(e){
-
-  if(gen !== generation) return;
 
   if(
 
@@ -898,41 +1216,36 @@ async function checkStatus(){
 
    e.message === 'Anfrage nicht gefunden' &&
 
-   status === null
+   !state &&
+
+   !legacy
 
   ){
 
    active = false;
 
-   cancelTimers();
+   stop();
 
    show('formPanel');
 
    message(
-    'Es wurde noch keine Anfrage zu diesem Zugang gespeichert. Bitte senden Sie das Formular ab.'
+    'Noch keine gespeicherte Anfrage gefunden. Bitte senden Sie das Formular erneut.'
    );
 
   }else{
 
    message(
-
-    'Der Status konnte gerade nicht geprüft werden. Wir versuchen es erneut: '
-
-    + e.message
-
+    'Status momentan nicht verfügbar. Wir versuchen es erneut: ' +
+    e.message
    );
 
   }
 
  }finally{
 
-  if(gen === generation){
+  busy = false;
 
-   busy = false;
-
-   schedule();
-
-  }
+  schedule();
 
  }
 
@@ -945,7 +1258,11 @@ async function submitRequest(e){
 
  e.preventDefault();
 
- if(busy || active) return;
+ if(busy || active){
+
+  return;
+
+ }
 
  busy = true;
 
@@ -961,17 +1278,11 @@ async function submitRequest(e){
 
   }
 
-  if(!saveToken(token)){
+  sessionStorage.setItem(STORAGE,token);
 
-   throw new Error(
-    'Der Browser kann den Anfragezugang nicht speichern. Bitte erlauben Sie Sitzungsspeicher.'
-   );
+  await rpc(
 
-  }
-
-  const {error} = await client.rpc(
-
-   'nd24_create_customer_job',
+   'nd24_create_customer_job_v2',
 
    {
 
@@ -995,25 +1306,19 @@ async function submitRequest(e){
 
   );
 
-  if(error) throw error;
-
   active = true;
 
-  status = null;
-
-  deadline = 0;
+  state = null;
 
   show('waiting');
-
-  updateClock();
 
  }catch(e){
 
   message(
 
-   'Anfrage konnte nicht bestätigt werden. Bitte versuchen Sie es erneut. '
+   'Anfrage konnte nicht bestätigt werden. Bitte erneut versuchen: ' +
 
-   + e.message
+   e.message
 
   );
 
@@ -1034,30 +1339,60 @@ async function submitRequest(e){
 }
 
 
-// DEMO-ZAHLUNG UND AUFTRAG BESTÄTIGEN
+// ANGEBOT AUSWÄHLEN
 
-async function confirmJob(){
+function chooseOffer(id){
 
- if(!active || status !== 'accepted'){
+ if(!active){
+
+  return;
+
+ }
+
+ const o = currentOffers()
+  .find(x => x.id === id);
+
+ if(!o || !calc(o)){
 
   return;
 
  }
 
- if(!$('consent').checked){
+ selected = id;
 
-  message(
-   'Bitte bestätigen Sie zuerst die Demo-Vermittlungsgebühr.'
-  );
+ updateClock();
 
-  return;
+ $('selectedOffer').replaceChildren(
+  offerCard(o)
+ );
 
- }
+ $('consent').checked = false;
+
+ $('consentText').textContent =
+
+  'Ich akzeptiere die angezeigten Konditionen und die simulierte Vermittlungsgebühr von ' +
+
+  money.format(calc(o).fee) +
+
+  '.';
+
+ $('back').hidden = false;
+
+ message();
+
+ show('found');
+
+}
+
+
+// ANGEBOTSAKTION
+
+async function action(name,args){
 
  if(busy){
 
   message(
-   'Der Auftragsstatus wird gerade überprüft. Bitte versuchen Sie es gleich erneut.'
+   'Bitte einen Moment warten und erneut versuchen.'
   );
 
   return;
@@ -1066,15 +1401,109 @@ async function confirmJob(){
 
  busy = true;
 
+ clearTimeout(poll);
+
  $('confirm').disabled = true;
 
  message();
 
- const gen = generation;
-
  try{
 
-  const {data,error} = await client.rpc(
+  const data = await rpc(name,args);
+
+  display(data);
+
+ }catch(e){
+
+  message(
+
+   'Aktion konnte nicht bestätigt werden: ' +
+
+   e.message
+
+  );
+
+ }finally{
+
+  busy = false;
+
+  $('confirm').disabled = false;
+
+  schedule();
+
+ }
+
+}
+
+
+// ANGEBOT ABLEHNEN
+
+function rejectOffer(id){
+
+ if(
+
+  !active ||
+
+  legacy ||
+
+  !currentOffers().some(o => o.id === id)
+
+ ){
+
+  return;
+
+ }
+
+ if(
+
+  !window.confirm(
+
+   'Dieses Angebot ablehnen? Sie können anschließend weitere Angebote abwarten.'
+
+  )
+
+ ){
+
+  return;
+
+ }
+
+ action(
+
+  'nd24_reject_customer_offer',
+
+  {
+
+   p_token:token,
+
+   p_offer_id:id
+
+  }
+
+ );
+
+}
+
+
+// AUFTRAG BESTÄTIGEN UND DEMO-ZAHLUNG
+
+function confirmJob(){
+
+ if(!active || !$('consent').checked){
+
+  message(
+
+   'Bitte akzeptieren Sie zuerst die Konditionen und die Demo-Zahlung.'
+
+  );
+
+  return;
+
+ }
+
+ if(legacy && state?.status === 'accepted'){
+
+  action(
 
    'nd24_confirm_customer_job',
 
@@ -1084,39 +1513,43 @@ async function confirmJob(){
 
   );
 
-  if(gen !== generation) return;
-
-  if(error) throw error;
-
-  display(data);
-
- }catch(e){
-
-  if(gen === generation){
-
-   message(
-
-    'Die Demo-Bestätigung konnte nicht geprüft werden. '
-
-    + e.message
-
-   );
-
-  }
-
- }finally{
-
-  if(gen === generation){
-
-   busy = false;
-
-   $('confirm').disabled = false;
-
-   schedule();
-
-  }
+  return;
 
  }
+
+ if(
+
+  !selected ||
+
+  !currentOffers().some(o => o.id === selected)
+
+ ){
+
+  message(
+
+   'Bitte wählen Sie ein verfügbares Angebot aus.'
+
+  );
+
+  return;
+
+ }
+
+ action(
+
+  'nd24_confirm_customer_offer',
+
+  {
+
+   p_token:token,
+
+   p_offer_id:selected,
+
+   p_demo_payment_confirmed:true
+
+  }
+
+ );
 
 }
 
@@ -1125,28 +1558,39 @@ async function confirmJob(){
 
 function newRequest(){
 
- if(
-  status !== 'confirmed' &&
-  status !== 'timeout'
- ){
+ if(active || busy){
 
   return;
 
  }
 
- generation++;
+ try{
 
- active = false;
+  sessionStorage.removeItem(
 
- busy = false;
+   legacy ? OLD_STORAGE : STORAGE
 
- cancelTimers();
+  );
 
- clearToken();
+ }catch(e){
 
- status = null;
+  message(
 
- deadline = 0;
+   'Sitzungsspeicher konnte nicht gelöscht werden.'
+
+  );
+
+  return;
+
+ }
+
+ stop();
+
+ token = null;
+ legacy = false;
+ state = null;
+ selected = null;
+ offset = 0;
 
  $('requestForm').reset();
 
@@ -1166,7 +1610,9 @@ try{
  if(!window.supabase){
 
   throw new Error(
+
    'Supabase konnte nicht geladen werden.'
+
   );
 
  }
@@ -1203,11 +1649,35 @@ try{
 
  );
 
+ $('sort').addEventListener(
+
+  'change',
+
+  renderOffers
+
+ );
+
  $('confirm').addEventListener(
 
   'click',
 
   confirmJob
+
+ );
+
+ $('back').addEventListener(
+
+  'click',
+
+  () => {
+
+   selected = null;
+
+   $('consent').checked = false;
+
+   show('waiting');
+
+  }
 
  );
 
@@ -1220,9 +1690,17 @@ try{
  );
 
 
- // Anfrage nach Neuladen wiederherstellen
+ // BESTEHENDE ANFRAGE WIEDERHERSTELLEN
 
- token = readToken();
+ token = sessionStorage.getItem(STORAGE);
+
+ if(!token){
+
+  token = sessionStorage.getItem(OLD_STORAGE);
+
+  legacy = !!token;
+
+ }
 
  if(token){
 
