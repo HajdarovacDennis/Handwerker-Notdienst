@@ -1,10 +1,10 @@
-
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verwaltung – Notdienst 24</title>
+
 <style>
 :root{
  --dark:#17212b;
@@ -59,7 +59,9 @@ td .description{max-width:320px;white-space:pre-wrap}
 .section-title h2{margin:0}
 .session{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .subline{margin:12px 0 20px}
-.badge.suspended{background:#ffedef;color:#a61b1b}
+.badge.suspended,.badge.deleted{background:#ffedef;color:#a61b1b}
+.badge.archived{background:#eef0f3;color:#475467}
+.badge.unknown{background:#fff1d2;color:#854d0e}
 .badge.progress{background:#e8f1ff;color:#1750a3}
 .badge.completed{background:#e5f6ec;color:#12613a}
 .stat.fee{background:#eef9f2;border-color:#b9e8ca}
@@ -78,6 +80,7 @@ summary{cursor:pointer;font-weight:bold;color:#17212b}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -87,6 +90,8 @@ summary{cursor:pointer;font-weight:bold;color:#17212b}
 
 <main class="wrap">
 
+<!-- ADMINISTRATOR-ANMELDUNG -->
+
 <section class="panel login" id="login">
 <h1>Verwaltung</h1>
 <p class="muted">Melden Sie sich mit Ihrem Administrator-Konto an.</p>
@@ -94,6 +99,7 @@ summary{cursor:pointer;font-weight:bold;color:#17212b}
 <div id="loginMessage" class="message" role="status" hidden></div>
 
 <form id="loginForm">
+
 <label for="email">E-Mail-Adresse</label>
 <input id="email" type="email" autocomplete="username" required>
 
@@ -103,8 +109,11 @@ summary{cursor:pointer;font-weight:bold;color:#17212b}
 <button class="primary" type="submit" id="loginButton">
 Anmelden
 </button>
+
 </form>
 </section>
+
+<!-- VERWALTUNG -->
 
 <section id="dashboard" hidden>
 
@@ -113,14 +122,17 @@ Anmelden
 <h1>Verwaltung</h1>
 <div id="account" class="session"></div>
 </div>
+
 <button id="refresh" type="button">Aktualisieren</button>
 </div>
+
+<!-- STATISTIKEN -->
 
 <div class="stats">
 
 <div class="stat">
 <strong id="totalPartners">–</strong>
-<span>Partnerbetriebe</span>
+<span>Partnerbetriebe (ohne Archiv)</span>
 </div>
 
 <div class="stat">
@@ -184,9 +196,12 @@ Anmelden
 
 <div id="dashboardMessage" class="message" role="status" hidden></div>
 
+<!-- PARTNERBETRIEBE -->
+
 <section class="panel">
 
 <div class="section-title">
+
 <h2>Partnerbetriebe</h2>
 
 <div class="toolbar">
@@ -200,6 +215,8 @@ aria-label="Partner suchen">
 <option value="pending">Wartend</option>
 <option value="approved">Freigeschaltet</option>
 <option value="suspended">Gesperrt</option>
+<option value="deleted">Gelöscht / Konto fehlt</option>
+<option value="archived">Archivierte Betriebe</option>
 <option value="other">Sonstige</option>
 </select>
 
@@ -208,6 +225,7 @@ aria-label="Partner suchen">
 
 <div class="tablewrap">
 <table>
+
 <thead>
 <tr>
 <th>Betrieb / Kontakt</th>
@@ -219,15 +237,20 @@ aria-label="Partner suchen">
 <th>Aktion</th>
 </tr>
 </thead>
+
 <tbody id="partnerRows"></tbody>
+
 </table>
 </div>
 
 </section>
 
+<!-- KUNDENANFRAGEN -->
+
 <section class="panel">
 
 <div class="section-title">
+
 <h2>Kundenanfragen</h2>
 
 <div class="toolbar">
@@ -257,6 +280,7 @@ CSV exportieren
 <div class="tablewrap">
 <table>
 <thead>
+
 <tr>
 <th>Erstellt</th>
 <th>Gewerk / PLZ</th>
@@ -267,8 +291,11 @@ CSV exportieren
 <th>Demo-Gebühr</th>
 <th>Auftragsdetails</th>
 </tr>
+
 </thead>
+
 <tbody id="jobRows"></tbody>
+
 </table>
 </div>
 
@@ -280,6 +307,7 @@ Es handelt sich ausschließlich um Demo-Gebühren.
 
 </section>
 </section>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -287,47 +315,52 @@ Es handelt sich ausschließlich um Demo-Gebühren.
 <script>
 'use strict';
 
-const SUPABASE_URL =
-'https://hrrerupphqqtmcnhazud.supabase.co';
+const SUPABASE_URL='https://hrrerupphqqtmcnhazud.supabase.co';
 
-const SUPABASE_KEY =
-'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
+const SUPABASE_KEY='sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 let client;
-let admin = false;
-let busy = false;
-let generation = 0;
-let partners = [];
-let jobs = [];
-let timer = null;
-let dataReady = false;
+let admin=false;
+let busy=false;
+let generation=0;
+let partners=[];
+let jobs=[];
+let timer=null;
+let dataReady=false;
 
-const expandedIds = new Set();
+const expandedIds=new Set();
 
-const dateFormat = new Intl.DateTimeFormat(
+const dateFormat=new Intl.DateTimeFormat(
  'de-DE',
  {dateStyle:'short',timeStyle:'short'}
 );
 
-const moneyFormat = new Intl.NumberFormat(
+const moneyFormat=new Intl.NumberFormat(
  'de-DE',
  {style:'currency',currency:'EUR'}
 );
 
+// HILFSFUNKTIONEN
+
 function val(v){
- return v == null || v === '' ? '–' : String(v);
+ return v==null||v===''?'–':String(v);
 }
 
 function date(v){
  if(!v)return '–';
+
  const d=new Date(v);
- return Number.isNaN(d.getTime())?'–':dateFormat.format(d);
+
+ return Number.isNaN(d.getTime())
+ ?'–'
+ :dateFormat.format(d);
 }
 
 function msg(id,text='',type=''){
  const e=$(id);
+
  e.textContent=text;
  e.className='message'+(type?' '+type:'');
  e.hidden=!text;
@@ -335,54 +368,127 @@ function msg(id,text='',type=''){
 
 function cell(row,text){
  const c=document.createElement('td');
+
  if(text!==undefined)c.textContent=val(text);
+
  row.append(c);
+
  return c;
 }
 
 function line(parent,text,tag='div'){
  const el=document.createElement(tag);
+
  el.textContent=val(text);
+
  parent.append(el);
+
  return el;
 }
 
 function badge(parent,text,style=''){
  const el=line(parent,text,'span');
+
  el.className='badge'+(style?' '+style:'');
 }
 
 function empty(body,cols,text){
  const row=document.createElement('tr');
  const c=cell(row,text);
+
  c.colSpan=cols;
  c.className='empty';
+
  body.append(row);
 }
 
-function partnerStatus(p){
- return p.status==='pending'?'Wartend':
- p.status==='approved'?'Freigeschaltet':
- p.status==='suspended'?'Gesperrt':
- val(p.status);
+// PARTNERSTATUS
+
+function effectivePartnerStatus(p){
+
+ if(p.archived_at)return 'archived';
+
+ if(p.auth_konto_vorhanden===false||p.status==='deleted'){
+  return 'deleted';
+ }
+
+ if(p.auth_konto_vorhanden!==true){
+  return 'unknown';
+ }
+
+ return ['pending','approved','suspended'].includes(p.status)
+ ?p.status
+ :'other';
 }
 
-function jobState(j){
- if(j.status==='confirmed'){
-  if(j.bearbeitungsstatus==='in_progress')
-   return 'in_progress';
+function partnerStatus(p){
 
-  if(j.bearbeitungsstatus==='completed')
+ const state=effectivePartnerStatus(p);
+
+ if(state==='deleted'){
+
+  if(p.auth_konto_vorhanden===true){
+   return 'Löschung ausstehend';
+  }
+
+  if(p.auth_konto_vorhanden===false){
+   return p.status==='deleted'?'Gelöscht':'Konto fehlt';
+  }
+
+  return 'Kontostatus ungeklärt';
+ }
+
+ return ({
+  pending:'Wartend',
+  approved:'Freigeschaltet',
+  suspended:'Gesperrt',
+  archived:'Archiviert',
+  unknown:'Kontostatus ungeklärt',
+  other:val(p.status)
+ })[state];
+}
+
+function partnerMode(p){
+
+ const state=effectivePartnerStatus(p);
+
+ if(state==='archived')return null;
+
+ if(state==='deleted'){
+  return p.auth_konto_vorhanden===false?'remove':null;
+ }
+
+ return ({
+  pending:'approve',
+  approved:'suspend',
+  suspended:'restore'
+ })[state]||null;
+}
+
+// AUFTRAGSSTATUS
+
+function jobState(j){
+
+ if(j.status==='confirmed'){
+
+  if(j.bearbeitungsstatus==='in_progress'){
+   return 'in_progress';
+  }
+
+  if(j.bearbeitungsstatus==='completed'){
    return 'completed';
+  }
 
   return 'confirmed';
  }
 
  return ['pending','accepted','timeout'].includes(j.status)
- ?j.status:'other';
+ ?j.status
+ :'other';
 }
 
 function jobLabel(j){
+
  return ({
   pending:'Offen',
   accepted:'Wartet auf Bestätigung',
@@ -395,6 +501,7 @@ function jobLabel(j){
 }
 
 function jobStyle(j){
+
  return ({
   pending:'pending',
   accepted:'pending',
@@ -407,12 +514,13 @@ function jobStyle(j){
 }
 
 function hasActiveOrders(p){
+
  return jobs.some(j=>
-  j.partner_id===p.id &&
+  j.partner_id===p.id&&
   (
-   j.status==='accepted' ||
+   j.status==='accepted'||
    (
-    j.status==='confirmed' &&
+    j.status==='confirmed'&&
     j.bearbeitungsstatus!=='completed'
    )
   )
@@ -420,13 +528,15 @@ function hasActiveOrders(p){
 }
 
 function feeCents(j){
+
  const v=j.Vermittlungsgebuehr;
 
- return j.status==='confirmed' &&
- v!=null &&
- v!=='' &&
+ return j.status==='confirmed'&&
+ v!=null&&
+ v!==''&&
  Number.isFinite(Number(v))
- ?Math.round(Number(v)*100):0;
+ ?Math.round(Number(v)*100)
+ :0;
 }
 
 const statsIds=[
@@ -444,8 +554,12 @@ const statsIds=[
  'feeTotal'
 ];
 
+// STEUERELEMENTE
+
 function controls(){
+
  $('refresh').disabled=busy;
+
  $('export').disabled=busy||!dataReady;
 
  document.querySelectorAll('#partnerRows button')
@@ -455,9 +569,11 @@ function controls(){
 }
 
 function clearData(){
+
  dataReady=false;
  partners=[];
  jobs=[];
+
  expandedIds.clear();
 
  $('partnerRows').replaceChildren();
@@ -474,6 +590,7 @@ function clearData(){
 }
 
 function closeView(){
+
  generation++;
  admin=false;
  busy=false;
@@ -492,8 +609,11 @@ function closeView(){
  $('dashboard').hidden=true;
  $('logout').hidden=true;
  $('login').hidden=false;
+
  $('password').value='';
 }
+
+// ADMINISTRATORBERECHTIGUNG
 
 async function isAdmin(){
 
@@ -504,6 +624,8 @@ async function isAdmin(){
  return data===true;
 }
 
+// DATEN LADEN
+
 async function allRows(table,columns){
 
  const result=[];
@@ -511,41 +633,56 @@ async function allRows(table,columns){
 
  for(let offset=0;;offset+=size){
 
-  const {data,error}=await client
-   .from(table)
-   .select(columns)
-   .order('created_at',{ascending:false})
-   .order('id',{ascending:true})
-   .range(offset,offset+size-1);
+  const query=table==='partner'
+  ?client.rpc('nd24_admin_list_partners')
+  :client.from(table).select(columns);
+
+  const {data,error}=await query
+  .order('created_at',{ascending:false})
+  .order('id',{ascending:true})
+  .range(offset,offset+size-1);
 
   if(error)throw error;
 
   result.push(...(data||[]));
 
-  if(!data||data.length<size)
+  if(!data||data.length<size){
    return result;
+  }
+
  }
 }
+
+// PARTNERBETRIEBE ANZEIGEN
 
 function renderPartners(){
 
  const body=$('partnerRows');
+
  body.replaceChildren();
 
  const term=$('search').value
-  .trim().toLocaleLowerCase('de-DE');
+ .trim()
+ .toLocaleLowerCase('de-DE');
 
  const filter=$('filter').value;
 
  const visible=partners.filter(p=>
+
   (
-   !filter||
+   filter==='archived'
+   ?effectivePartnerStatus(p)==='archived'
+   :effectivePartnerStatus(p)!=='archived'&&
    (
-    filter==='other'
-    ?!['pending','approved','suspended'].includes(p.status)
-    :p.status===filter
+    !filter||
+    (
+     filter==='other'
+     ?['other','unknown'].includes(effectivePartnerStatus(p))
+     :effectivePartnerStatus(p)===filter
+    )
    )
   )&&
+
   (
    !term||
    [p.betrieb_name,p.email,p.telefon,p.gewerk,p.plz]
@@ -555,16 +692,20 @@ function renderPartners(){
     .includes(term)
    )
   )
+
  );
 
  if(!visible.length){
+
   empty(body,7,'Keine passenden Partnerbetriebe.');
+
   return;
  }
 
  for(const p of visible){
 
   const row=document.createElement('tr');
+
   const contact=cell(row);
 
   line(contact,p.betrieb_name,'strong');
@@ -575,38 +716,51 @@ function renderPartners(){
   cell(row,p.plz);
   cell(row,date(p.created_at));
 
-  badge(
-   cell(row),
-   partnerStatus(p),
-   p.status==='pending'?'pending':
-   p.status==='approved'?'approved':
-   p.status==='suspended'?'suspended':''
-  );
+  const state=effectivePartnerStatus(p);
+
+  const stateCell=cell(row);
+
+  badge(stateCell,partnerStatus(p),state);
+
+  const online=state==='approved'&&p.online===true;
+
+  if(p.deleted_at){
+   line(stateCell,'Gelöscht: '+date(p.deleted_at),'small');
+  }
+
+  if(p.archived_at){
+   line(stateCell,'Archiviert: '+date(p.archived_at),'small');
+  }
 
   badge(
    cell(row),
-   p.online?'Online':'Offline',
-   p.online?'online':''
+   online?'Online':'Offline',
+   online?'online':''
   );
 
   const action=cell(row);
 
-  if(['pending','approved','suspended'].includes(p.status)){
+  const mode=partnerMode(p);
 
-   const mode=p.status==='pending'?'approve':
-   p.status==='approved'?'suspend':'restore';
+  if(mode){
 
    const b=document.createElement('button');
 
    b.type='button';
    b.className=mode==='restore'?'':'primary';
 
-   b.textContent=mode==='approve'?'Freischalten':
-   mode==='suspend'?'Sperren':'Erneut freischalten';
+   b.textContent=({
+    approve:'Freischalten',
+    suspend:'Sperren',
+    restore:'Erneut freischalten',
+    remove:'Entfernen'
+   })[mode];
 
-   const blocked=mode==='suspend'&&hasActiveOrders(p);
+   const blocked=
+   ['suspend','remove'].includes(mode)&&hasActiveOrders(p);
 
    b.dataset.blocked=String(blocked);
+
    b.disabled=busy||blocked;
 
    b.addEventListener('click',()=>{
@@ -616,24 +770,49 @@ function renderPartners(){
    action.append(b);
 
    if(blocked){
+
     line(
      action,
-     'Gesperrt werden kann erst nach Abschluss laufender Aufträge.'
+     mode==='remove'
+     ?'Entfernen erst nach Klärung laufender Aufträge möglich.'
+     :'Gesperrt werden kann erst nach Abschluss laufender Aufträge.'
     ).className='action-note';
+
    }
 
+  }else if(state==='deleted'){
+
+   line(
+    action,
+    p.auth_konto_vorhanden===true
+    ?'Das Benutzerkonto muss zuerst gelöscht werden.'
+    :'Kontostatus konnte nicht geprüft werden.'
+   ).className='action-note';
+
+  }else if(state==='archived'){
+
+   line(
+    action,
+    'Historie bleibt erhalten.'
+   ).className='action-note';
+
   }else{
+
    action.textContent='–';
+
   }
 
   body.append(row);
  }
 }
 
+// AUFTRÄGE FILTERN
+
 function visibleJobs(){
 
  const term=$('jobSearch').value
- .trim().toLocaleLowerCase('de-DE');
+ .trim()
+ .toLocaleLowerCase('de-DE');
 
  const filter=$('jobFilter').value;
 
@@ -642,7 +821,9 @@ function visibleJobs(){
  );
 
  return jobs.filter(j=>
+
   (!filter||jobState(j)===filter)&&
+
   (
    !term||
    [
@@ -660,12 +841,14 @@ function visibleJobs(){
     .includes(term)
    )
   )
+
  );
 }
 
 function detail(parent,label,value){
 
  const p=document.createElement('p');
+
  const b=document.createElement('b');
 
  b.textContent=label+': ';
@@ -678,9 +861,12 @@ function detail(parent,label,value){
  parent.append(p);
 }
 
+// KUNDENANFRAGEN ANZEIGEN
+
 function renderJobs(){
 
  const body=$('jobRows');
+
  body.replaceChildren();
 
  const names=new Map(
@@ -704,8 +890,7 @@ function renderJobs(){
 
   const desc=cell(row);
 
-  line(desc,j.beschreibung)
-  .className='description';
+  line(desc,j.beschreibung).className='description';
 
   badge(cell(row),jobLabel(j),jobStyle(j));
 
@@ -726,20 +911,27 @@ function renderJobs(){
   const extra=cell(row);
 
   const details=document.createElement('details');
+
   const summary=document.createElement('summary');
 
   summary.textContent='Details anzeigen';
 
   details.append(summary);
+
   details.open=expandedIds.has(j.id);
 
   details.addEventListener('toggle',()=>{
+
    if(details.isConnected){
-    if(details.open)
+
+    if(details.open){
      expandedIds.add(j.id);
-    else
+    }else{
      expandedIds.delete(j.id);
+    }
+
    }
+
   });
 
   const box=document.createElement('div');
@@ -770,29 +962,36 @@ function renderJobs(){
   );
 
   details.append(box);
+
   extra.append(details);
+
   body.append(row);
  }
 
  if(!visible.length){
+
   empty(body,8,'Keine passenden Kundenanfragen.');
+
  }
 }
 
+// STATISTIK ANZEIGEN
+
 function render(){
 
- $('totalPartners').textContent=partners.length;
+ $('totalPartners').textContent=
+ partners.filter(p=>!p.archived_at).length;
 
  $('pendingPartners').textContent=
- partners.filter(p=>p.status==='pending').length;
+ partners.filter(p=>effectivePartnerStatus(p)==='pending').length;
 
  $('onlinePartners').textContent=
  partners.filter(p=>
-  p.status==='approved'&&p.online===true
+  effectivePartnerStatus(p)==='approved'&&p.online===true
  ).length;
 
  $('suspendedPartners').textContent=
- partners.filter(p=>p.status==='suspended').length;
+ partners.filter(p=>effectivePartnerStatus(p)==='suspended').length;
 
  $('totalJobs').textContent=jobs.length;
 
@@ -817,8 +1016,11 @@ function render(){
  );
 
  renderPartners();
+
  renderJobs();
 }
+
+// CSV-EXPORT
 
 function csvCell(value){
 
@@ -838,13 +1040,17 @@ async function exportJobs(){
  const gen=generation;
 
  busy=true;
+
  controls();
 
  try{
 
   if(!(await isAdmin())){
-   if(gen===generation)
+
+   if(gen===generation){
     await endSession('Keine Administratorberechtigung.');
+   }
+
    return;
   }
 
@@ -876,8 +1082,8 @@ async function exportJobs(){
     jobLabel(j),
     names.get(j.partner_id)||j.partner_id||'',
     j.status==='confirmed'
-     ?(feeCents(j)/100).toFixed(2).replace('.',',')
-     :'',
+    ?(feeCents(j)/100).toFixed(2).replace('.',',')
+    :'',
     date(j.bearbeitung_begonnen_am),
     date(j.abgeschlossen_am)
    ]);
@@ -885,8 +1091,8 @@ async function exportJobs(){
   }
 
   const csv='\uFEFF'+rows
-   .map(row=>row.map(csvCell).join(';'))
-   .join('\r\n');
+  .map(row=>row.map(csvCell).join(';'))
+  .join('\r\n');
 
   const url=URL.createObjectURL(
    new Blob([csv],{type:'text/csv;charset=utf-8'})
@@ -898,7 +1104,9 @@ async function exportJobs(){
   a.download='notdienst24-auftraege.csv';
 
   document.body.append(a);
+
   a.click();
+
   a.remove();
 
   setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -912,28 +1120,33 @@ async function exportJobs(){
  }catch(e){
 
   if(gen===generation){
+
    msg(
     'dashboardMessage',
     'CSV-Export fehlgeschlagen: '+e.message,
     'error'
    );
+
   }
 
  }finally{
 
   if(gen===generation){
+
    busy=false;
    controls();
+
   }
 
  }
 }
 
-const partnerColumns=
-'id,created_at,betrieb_name,email,telefon,gewerk,plz,online,status';
+// DATENBANKSPALTEN
 
 const jobColumns=
 'id,created_at,kunde_name,kunde_email,kunde_telefon,adresse,plz,gewerk,beschreibung,status,partner_id,Vermittlungsgebuehr,bearbeitungsstatus,bearbeitung_begonnen_am,abgeschlossen_am';
+
+// SITZUNG BEENDEN
 
 async function endSession(message){
 
@@ -968,25 +1181,30 @@ async function endSession(message){
  msg('loginMessage',message,message?'error':'');
 }
 
+// DATEN AKTUALISIEREN
+
 async function loadData(gen){
 
  if(!(await isAdmin())){
 
-  if(gen===generation)
+  if(gen===generation){
    await endSession('Keine Administratorberechtigung.');
+  }
 
   return false;
  }
 
  const [p,j]=await Promise.all([
-  allRows('partner',partnerColumns),
+  allRows('partner'),
   allRows('jobs',jobColumns)
  ]);
 
  if(gen!==generation||!admin)return false;
 
  partners=p;
+
  jobs=j;
+
  dataReady=true;
 
  render();
@@ -1007,6 +1225,7 @@ async function refresh(){
  busy=true;
 
  controls();
+
  msg('dashboardMessage');
 
  try{
@@ -1030,47 +1249,66 @@ async function refresh(){
  }finally{
 
   if(gen===generation){
+
    busy=false;
+
    controls();
+
   }
 
  }
 }
+
+// PARTNER FREISCHALTEN, SPERREN ODER ENTFERNEN
 
 async function partnerAction(p,mode){
 
  if(!admin||busy)return;
 
  if(
-  (mode==='approve'&&p.status!=='pending')||
+  partnerMode(p)!==mode||
   (
-   mode==='suspend'&&
-   (p.status!=='approved'||hasActiveOrders(p))
-  )||
-  (mode==='restore'&&p.status!=='suspended')
- )return;
+   ['suspend','remove'].includes(mode)&&
+   hasActiveOrders(p)
+  )
+ ){
+  return;
+ }
 
- const label=mode==='suspend'?'sperren':
- mode==='restore'?'erneut freischalten':'freischalten';
+ const label=({
+  approve:'freischalten',
+  suspend:'sperren',
+  restore:'erneut freischalten',
+  remove:'entfernen'
+ })[mode];
 
- if(!confirm(
-  'Partnerbetrieb „'+val(p.betrieb_name)+
-  '“ wirklich '+label+'?'
- ))return;
+ const prompt=
+ 'Partnerbetrieb „'+val(p.betrieb_name)+
+ '“ wirklich '+label+'?'+
+
+ (
+  mode==='remove'
+  ?'\n\nOhne Auftrags- oder Angebotshistorie wird der Betrieb endgültig entfernt. Andernfalls wird er archiviert. Laufende Aufträge blockieren die Entfernung.'
+  :''
+ );
+
+ if(!confirm(prompt))return;
 
  const gen=generation;
 
  busy=true;
 
  controls();
+
  msg('dashboardMessage');
 
  try{
 
   if(!(await isAdmin())){
 
-   if(gen===generation)
+   if(gen===generation){
     await endSession('Keine Administratorberechtigung.');
+   }
 
    return;
   }
@@ -1079,18 +1317,20 @@ async function partnerAction(p,mode){
 
   const {data,error}=mode==='approve'
 
-   ?await client.rpc(
-    'approve_partner',
-    {p_partner_id:p.id}
-   )
+  ?await client.rpc(
+   'approve_partner',
+   {
+    p_partner_id:p.id
+   }
+  )
 
-   :await client.rpc(
-    'nd24_admin_partner_action',
-    {
-     p_partner_id:p.id,
-     p_action:mode
-    }
-   );
+  :await client.rpc(
+   'nd24_admin_partner_action',
+   {
+    p_partner_id:p.id,
+    p_action:mode
+   }
+  );
 
   if(error)throw error;
 
@@ -1106,7 +1346,9 @@ async function partnerAction(p,mode){
 
   msg(
    'dashboardMessage',
-   mode==='suspend'
+   mode==='remove'
+   ?'Partnerbetrieb wurde aus der regulären Liste entfernt.'
+   :mode==='suspend'
    ?'Partnerbetrieb wurde gesperrt.'
    :'Partnerbetrieb wurde freigeschaltet.',
    'success'
@@ -1114,7 +1356,23 @@ async function partnerAction(p,mode){
 
   try{
 
-   await loadData(gen);
+   const loaded=await loadData(gen);
+
+   if(loaded&&mode==='remove'&&gen===generation){
+
+    const remaining=partners.find(row=>row.id===p.id);
+
+    msg(
+     'dashboardMessage',
+     remaining?.archived_at
+     ?'Partnerbetrieb wurde archiviert. Auftrags- und Angebotshistorie bleiben erhalten.'
+     :remaining
+     ?'Partneraktion erfolgreich. Bitte überprüfe den Partnerstatus.'
+     :'Partnerbetrieb wurde endgültig entfernt.',
+     'success'
+    );
+
+   }
 
   }catch(e){
 
@@ -1147,12 +1405,17 @@ async function partnerAction(p,mode){
  }finally{
 
   if(gen===generation){
+
    busy=false;
+
    controls();
+
   }
 
  }
 }
+
+// ADMINISTRATOR ANMELDEN
 
 async function login(e){
 
@@ -1164,10 +1427,10 @@ async function login(e){
 
  try{
 
-  const {data,error}=
-  await client.auth.signInWithPassword({
+  const {data,error}=await client.auth.signInWithPassword({
 
    email:$('email').value.trim(),
+
    password:$('password').value
 
   });
@@ -1187,13 +1450,16 @@ async function login(e){
   }
 
   generation++;
+
   admin=true;
 
   $('account').textContent=
   data.user?.email||'Administrator';
 
   $('dashboard').hidden=false;
+
   $('logout').hidden=false;
+
   $('login').hidden=true;
 
   await refresh();
@@ -1201,7 +1467,9 @@ async function login(e){
   if(admin){
 
    timer=setInterval(()=>{
+
     if(!document.hidden)refresh();
+
    },30000);
 
   }
@@ -1215,10 +1483,14 @@ async function login(e){
  }finally{
 
   $('password').value='';
+
   $('loginButton').disabled=false;
 
  }
+
 }
+
+// INITIALISIERUNG
 
 try{
 
@@ -1231,8 +1503,11 @@ try{
  }
 
  client=window.supabase.createClient(
+
   SUPABASE_URL,
+
   SUPABASE_KEY,
+
   {
    auth:{
     storageKey:'nd24-admin-auth',
@@ -1241,12 +1516,15 @@ try{
     detectSessionInUrl:false
    }
   }
+
  );
 
  $('loginForm').addEventListener('submit',login);
 
  $('logout').addEventListener('click',async()=>{
+
   await endSession('');
+
  });
 
  $('refresh').addEventListener('click',refresh);
@@ -1279,7 +1557,11 @@ try{
 
 }catch(e){
 
- msg('loginMessage',e.message,'error');
+ msg(
+  'loginMessage',
+  e.message,
+  'error'
+ );
 
  $('loginButton').disabled=true;
 
