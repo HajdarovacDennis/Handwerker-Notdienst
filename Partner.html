@@ -393,7 +393,6 @@ if (!refreshTimer) {
 refreshTimer = setInterval(async () => {
 if (currentUser) {
 try {
-await loadPartner();
 await renderJobs();
 } catch (e) {
 console.error(e);
