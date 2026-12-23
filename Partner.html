@@ -85,6 +85,10 @@ input,select{
  background:#17212b
 }
 
+.btn.finish{
+ background:#14804a
+}
+
 .btn:disabled{
  opacity:.55;
  cursor:not-allowed
@@ -164,6 +168,20 @@ input,select{
 .order-confirmed{
  background:#e8f5ee;
  color:#137547
+}
+
+.order-progress{
+ background:#e8f1ff;
+ color:#1750a3
+}
+
+.order-completed{
+ background:#e8f5ee;
+ color:#137547
+}
+
+.order-history{
+ margin-top:24px
 }
 
 .order-details{
@@ -265,12 +283,10 @@ input,select{
 
 <p>
 
-<small>
-
- Bitte verwende ein sicheres Passwort und
- teile es niemals mit anderen.
-
-</small>
+ <small>
+  Bitte verwende ein sicheres Passwort und
+  teile es niemals mit anderen.
+ </small>
 
 </p>
 
@@ -421,28 +437,42 @@ input,select{
 <div id="jobs">
 
  <div class="empty">
-
   Anfragen werden geladen.
-
  </div>
 
 </div>
 
 </section>
 
+
 <section>
 
-<h2>Meine angenommenen Aufträge</h2>
+<h2>Meine laufenden Aufträge</h2>
 
 <div id="history">
 
  <div class="empty">
-
   Deine angenommenen Aufträge werden geladen.
-
  </div>
 
 </div>
+
+
+<!-- AUFTRAGSHISTORIE -->
+
+<section class="order-history">
+
+<h2>Auftragshistorie</h2>
+
+<div id="completedHistory">
+
+ <div class="empty">
+  Abgeschlossene Aufträge werden geladen.
+ </div>
+
+</div>
+
+</section>
 
 </section>
 
@@ -498,6 +528,8 @@ let authBusy = false;
 let jobsBusy = false;
 let historyGeneration = 0;
 let historyFlight = null;
+
+const busyActions = new Map();
 
 
 // MELDUNGEN
@@ -821,11 +853,15 @@ function clearAssignedJobs() {
 
  historyFlight = null;
 
+ busyActions.clear();
+
  $('history').replaceChildren();
+
+ $('completedHistory').replaceChildren();
 
 }
 
-function historyEmpty(text) {
+function historyEmpty(text,target='history') {
 
  const el = document.createElement('div');
 
@@ -833,7 +869,7 @@ function historyEmpty(text) {
 
  el.textContent = text;
 
- $('history').replaceChildren(el);
+ $(target).replaceChildren(el);
 
 }
 
@@ -889,6 +925,11 @@ async function renderAssignedJobs() {
    'Deine Aufträge werden nach der Freischaltung angezeigt.'
   );
 
+  historyEmpty(
+   'Nach Freischaltung verfügbar.',
+   'completedHistory'
+  );
+
   return;
 
  }
@@ -922,7 +963,7 @@ async function renderAssignedJobs() {
 
   const {data,error} = await client.rpc(
 
-   'nd24_get_partner_jobs'
+   'nd24_get_partner_jobs_v2'
 
   );
 
@@ -934,15 +975,28 @@ async function renderAssignedJobs() {
   if(!data || !data.length) {
 
    historyEmpty(
-    'Du hast noch keine angenommenen Aufträge.'
+    'Du hast noch keine laufenden Aufträge.'
+   );
+
+   historyEmpty(
+    'Noch keine abgeschlossenen Aufträge.',
+    'completedHistory'
    );
 
    return;
 
   }
 
+
   const cards =
    document.createDocumentFragment();
+
+  const completedCards =
+   document.createDocumentFragment();
+
+  let activeCount = 0;
+
+  let completedCount = 0;
 
 
   for(const order of data) {
@@ -952,8 +1006,19 @@ async function renderAssignedJobs() {
 
    card.className = 'job';
 
+
    const confirmed =
     order.status === 'confirmed';
+
+   const progress =
+    order.bearbeitungsstatus || 'not_started';
+
+   const completed =
+    confirmed && progress === 'completed';
+
+   const inProgress =
+    confirmed && progress === 'in_progress';
+
 
    const badge =
     document.createElement('span');
@@ -963,20 +1028,37 @@ async function renderAssignedJobs() {
     'order-badge ' +
 
     (
-     confirmed
+     completed
 
-      ? 'order-confirmed'
+      ? 'order-completed'
 
-      : 'order-waiting'
+      : inProgress
+
+       ? 'order-progress'
+
+       : confirmed
+
+        ? 'order-confirmed'
+
+        : 'order-waiting'
     );
+
 
    badge.textContent =
 
-    confirmed
+    completed
 
-     ? 'Vom Kunden bestätigt · Demo-Zahlung'
+     ? 'Abgeschlossen · Demo-Zahlung'
 
-     : 'Wartet auf Kundenbestätigung';
+     : inProgress
+
+      ? 'In Bearbeitung · Demo-Zahlung'
+
+      : confirmed
+
+       ? 'Vom Kunden bestätigt · Demo-Zahlung'
+
+       : 'Wartet auf Kundenbestätigung';
 
    card.append(badge);
 
@@ -1096,13 +1178,164 @@ async function renderAssignedJobs() {
 
    card.append(details);
 
-   cards.append(card);
+
+   // STARTZEIT ANZEIGEN
+
+   if(
+    confirmed &&
+    order.bearbeitung_begonnen_am
+   ) {
+
+    const started =
+     new Date(order.bearbeitung_begonnen_am);
+
+    if(!Number.isNaN(started.getTime())) {
+
+     detail(
+
+      details,
+
+      'Begonnen',
+
+      started.toLocaleString('de-DE')
+
+     );
+
+    }
+
+   }
+
+
+   // ABSCHLUSSZEIT ANZEIGEN
+
+   if(
+    completed &&
+    order.abgeschlossen_am
+   ) {
+
+    const finished =
+     new Date(order.abgeschlossen_am);
+
+    if(!Number.isNaN(finished.getTime())) {
+
+     detail(
+
+      details,
+
+      'Abgeschlossen',
+
+      finished.toLocaleString('de-DE')
+
+     );
+
+    }
+
+   }
+
+
+   // BUTTON AUFTRAG STARTEN / ABSCHLIESSEN
+
+   if(
+
+    confirmed &&
+
+    (
+     progress === 'not_started' ||
+
+     progress === 'in_progress'
+    )
+
+   ) {
+
+    const button =
+     document.createElement('button');
+
+    const action =
+     inProgress ? 'complete' : 'start';
+
+    button.type = 'button';
+
+    button.className =
+
+     inProgress
+
+      ? 'btn finish'
+
+      : 'btn';
+
+    button.textContent =
+
+     inProgress
+
+      ? 'Auftrag abschließen'
+
+      : 'Auftrag starten';
+
+    button.disabled =
+     busyActions.has(order.id);
+
+    button.addEventListener('click',() => {
+
+     updateOrder(order,action,button);
+
+    });
+
+    card.append(button);
+
+   }
+
+
+   // ABGESCHLOSSENE AUFTRÄGE IN HISTORIE
+
+   if(completed) {
+
+    completedCards.append(card);
+
+    completedCount++;
+
+   } else {
+
+    cards.append(card);
+
+    activeCount++;
+
+   }
 
   }
 
+
   if(stillCurrent()) {
 
-   $('history').replaceChildren(cards);
+   if(activeCount) {
+
+    $('history').replaceChildren(cards);
+
+   } else {
+
+    historyEmpty(
+     'Du hast aktuell keine laufenden Aufträge.'
+    );
+
+   }
+
+
+   if(completedCount) {
+
+    $('completedHistory').replaceChildren(
+     completedCards
+    );
+
+   } else {
+
+    historyEmpty(
+
+     'Noch keine abgeschlossenen Aufträge.',
+
+     'completedHistory'
+
+    );
+
+   }
 
   }
 
@@ -1118,6 +1351,14 @@ async function renderAssignedJobs() {
 
    );
 
+   historyEmpty(
+
+    'Auftragshistorie konnte nicht geladen werden.',
+
+    'completedHistory'
+
+   );
+
   }
 
  } finally {
@@ -1125,6 +1366,148 @@ async function renderAssignedJobs() {
   if(historyFlight === request) {
 
    historyFlight = null;
+
+  }
+
+ }
+
+}
+
+
+// AUFTRAG STARTEN ODER ABSCHLIESSEN
+
+async function updateOrder(order,action,button) {
+
+ if(
+
+  !currentUser ||
+
+  !partner ||
+
+  partner.status !== 'approved' ||
+
+  order.status !== 'confirmed' ||
+
+  busyActions.has(order.id)
+
+ ) {
+
+  return;
+
+ }
+
+
+ if(
+
+  action === 'complete' &&
+
+  !confirm(
+   'Diesen Auftrag wirklich abschließen?'
+  )
+
+ ) {
+
+  return;
+
+ }
+
+
+ const request = {
+
+  userId:currentUser.id,
+
+  partnerId:partner.id
+
+ };
+
+ busyActions.set(order.id,request);
+
+ button.disabled = true;
+
+
+ const stillCurrent = () =>
+
+  busyActions.get(order.id) === request &&
+
+  currentUser?.id === request.userId &&
+
+  partner?.id === request.partnerId;
+
+
+ try {
+
+  const {data,error} = await client.rpc(
+
+   'nd24_update_partner_job',
+
+   {
+
+    p_job_id:order.id,
+
+    p_action:action
+
+   }
+
+  );
+
+  if(!stillCurrent()) return;
+
+  if(error) throw error;
+
+
+  if(data !== true) {
+
+   message(
+
+    'Der Auftrag konnte nicht geändert werden. Der aktuelle Stand wird neu geladen.',
+
+    'error'
+
+   );
+
+  } else {
+
+   message(
+
+    action === 'start'
+
+     ? 'Der Auftrag ist jetzt in Bearbeitung.'
+
+     : 'Der Auftrag wurde abgeschlossen und in die Historie verschoben.',
+
+    'success'
+
+   );
+
+  }
+
+ } catch(e) {
+
+  if(stillCurrent()) {
+
+   message(
+
+    'Auftragsbearbeitung fehlgeschlagen: ' +
+
+    (e.message || 'Unbekannter Fehler'),
+
+    'error'
+
+   );
+
+  }
+
+ } finally {
+
+  if(stillCurrent()) {
+
+   busyActions.delete(order.id);
+
+   historyGeneration++;
+
+   historyFlight = null;
+
+   await renderAssignedJobs();
 
   }
 
@@ -1205,9 +1588,6 @@ async function renderJobs() {
 
    el.className = 'job';
 
-
-   // KORRIGIERTE AUFTRAGSANZEIGE
-   // OHNE TEMPLATE-LITERALE
 
    const heading =
     document.createElement('h3');
