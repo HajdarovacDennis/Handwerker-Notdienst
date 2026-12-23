@@ -208,7 +208,7 @@ input,select{
 </div>
 
 
-<!-- BEREICH 1: ANMELDUNG -->
+<!-- PARTNER ANMELDUNG -->
 
 <section id="authView" class="panel">
 
@@ -277,7 +277,7 @@ input,select{
 </section>
 
 
-<!-- BEREICH 2: BETRIEBSDATEN -->
+<!-- BETRIEBSDATEN -->
 
 <section id="profileView" class="panel hidden">
 
@@ -359,7 +359,7 @@ input,select{
 </section>
 
 
-<!-- BEREICH 3: PARTNER DASHBOARD -->
+<!-- PARTNER DASHBOARD -->
 
 <section id="dashboardView" class="hidden">
 
@@ -430,7 +430,6 @@ input,select{
 
 </section>
 
-
 <section>
 
 <h2>Meine angenommenen Aufträge</h2>
@@ -470,6 +469,20 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
  'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
+
+if(!window.supabase) {
+
+ document.getElementById('notice').textContent =
+  'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte lade die Seite erneut.';
+
+ document.getElementById('notice').className =
+  'status error';
+
+ return;
+
+}
+
+
 const client =
  window.supabase.createClient(
   SUPABASE_URL,
@@ -499,7 +512,7 @@ function message(text,type='') {
 }
 
 
-// ANSICHTEN TRENNEN
+// ANSICHTEN WECHSELN
 
 function showView(view) {
 
@@ -562,7 +575,7 @@ function stopJobsRefresh() {
 }
 
 
-// PARTNERDATEN EINMAL LADEN
+// PARTNERDATEN LADEN
 
 async function loadPartnerOnce() {
 
@@ -583,8 +596,6 @@ async function loadPartnerOnce() {
  partner = data;
 
 
- // NOCH KEIN BETRIEBSPROFIL
-
  if(!partner) {
 
   showView('profile');
@@ -597,8 +608,6 @@ async function loadPartnerOnce() {
 
  }
 
-
- // BETRIEBSPROFIL VORHANDEN
 
  showView('dashboard');
 
@@ -804,7 +813,7 @@ async function saveProfile() {
 }
 
 
-// EIGENE AUFTRÄGE ZURÜCKSETZEN
+// AUFTRAGSÜBERSICHT ZURÜCKSETZEN
 
 function clearAssignedJobs() {
 
@@ -922,8 +931,6 @@ async function renderAssignedJobs() {
   if(error) throw error;
 
 
-  // KEINE ANGENOMMENEN AUFTRÄGE
-
   if(!data || !data.length) {
 
    historyEmpty(
@@ -937,8 +944,6 @@ async function renderAssignedJobs() {
   const cards =
    document.createDocumentFragment();
 
-
-  // AUFTRÄGE ANZEIGEN
 
   for(const order of data) {
 
@@ -976,8 +981,6 @@ async function renderAssignedJobs() {
    card.append(badge);
 
 
-   // GEWERK UND PLZ
-
    const title =
     document.createElement('h3');
 
@@ -992,16 +995,16 @@ async function renderAssignedJobs() {
    card.append(title);
 
 
-   // PROBLEMBESCHREIBUNG
-
    detail(
+
     card,
+
     'Problem',
+
     order.beschreibung
+
    );
 
-
-   // EINGANGSDATUM
 
    const created =
     new Date(order.created_at);
@@ -1021,8 +1024,6 @@ async function renderAssignedJobs() {
    }
 
 
-   // KUNDENDATEN
-
    const details =
     document.createElement('div');
 
@@ -1030,7 +1031,7 @@ async function renderAssignedJobs() {
     'order-details';
 
 
-   // NUR NACH KUNDENBESTÄTIGUNG
+   // KUNDENDATEN NUR NACH BESTÄTIGUNG
 
    if(confirmed) {
 
@@ -1183,6 +1184,7 @@ async function renderJobs() {
 
   if(error) throw error;
 
+
   if(!data || !data.length) {
 
    $('jobs').innerHTML =
@@ -1195,6 +1197,7 @@ async function renderJobs() {
 
   $('jobs').innerHTML = '';
 
+
   data.forEach(job => {
 
    const el =
@@ -1202,30 +1205,65 @@ async function renderJobs() {
 
    el.className = 'job';
 
-   el.innerHTML = \`
-    <h3>
-     \${esc(job.gewerk)} · \${esc(job.plz)}
-    </h3>
 
-    <p>
-     <b>Problem:</b>
-     \${esc(job.beschreibung)}
-    </p>
+   // KORRIGIERTE AUFTRAGSANZEIGE
+   // OHNE TEMPLATE-LITERALE
 
-    <p>
-     <small>
-      Eingegangen:
-      \${new Date(job.created_at).toLocaleString('de-DE')}
-     </small>
-    </p>
+   const heading =
+    document.createElement('h3');
 
-    <button class="btn" type="button">
-     Auftrag annehmen
-    </button>
-   \`;
+   heading.textContent =
+
+    (job.gewerk || 'Auftrag') +
+
+    ' · ' +
+
+    (job.plz || '–');
+
+   el.appendChild(heading);
+
+
+   detail(
+
+    el,
+
+    'Problem',
+
+    job.beschreibung
+
+   );
+
+
+   const created =
+    new Date(job.created_at);
+
+   if(!Number.isNaN(created.getTime())) {
+
+    detail(
+
+     el,
+
+     'Eingegangen',
+
+     created.toLocaleString('de-DE')
+
+    );
+
+   }
+
 
    const button =
-    el.querySelector('button');
+    document.createElement('button');
+
+   button.className = 'btn';
+
+   button.type = 'button';
+
+   button.textContent =
+    'Auftrag annehmen';
+
+   el.appendChild(button);
+
 
    button.addEventListener('click',() => {
 
@@ -1263,9 +1301,6 @@ function startJobsRefresh() {
  stopJobsRefresh();
 
  jobsTimer = setInterval(() => {
-
-  // Betriebsdaten und Eingabefelder
-  // werden nicht erneut geladen.
 
   if(currentUser && partner) {
 
@@ -1462,8 +1497,11 @@ $('loginBtn').addEventListener('click',async () => {
  }
 
  message(
+
   'Erfolgreich angemeldet.',
+
   'success'
+
  );
 
  await enterAuthenticatedArea(data.user);
