@@ -2,24 +2,18 @@
 <!doctype html>
 <html lang="de">
 <head>
-
 <meta charset="utf-8">
-<meta name="viewport"
-      content="width=device-width,initial-scale=1">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Notdienst 24 – Partnerbereich</title>
 
 <style>
-
 *{box-sizing:border-box}
-
 body{
  margin:0;
  background:#f5f7fa;
  font:15px/1.5 Arial,sans-serif;
  color:#17212b
 }
-
 header{
  background:#17212b;
  color:white;
@@ -29,19 +23,16 @@ header{
  align-items:center;
  gap:12px
 }
-
 header a{
  color:white;
  text-decoration:none;
  font-weight:bold
 }
-
 .wrap{
  max-width:1100px;
  margin:30px auto;
  padding:0 18px
 }
-
 .panel,.job{
  background:white;
  border:1px solid #e4e7ec;
@@ -49,19 +40,16 @@ header a{
  padding:22px;
  margin-bottom:16px
 }
-
 .field{
  display:flex;
  flex-direction:column;
  gap:6px;
  margin:14px 0
 }
-
 label{
  font-weight:bold;
  font-size:13px
 }
-
 input,select{
  width:100%;
  padding:11px;
@@ -69,7 +57,6 @@ input,select{
  border-radius:6px;
  font:inherit
 }
-
 .btn{
  border:0;
  border-radius:7px;
@@ -80,45 +67,18 @@ input,select{
  cursor:pointer;
  margin:4px 5px 4px 0
 }
-
-.btn.secondary{
- background:#17212b
-}
-
-.btn.finish{
- background:#14804a
-}
-
-.btn:disabled{
- opacity:.55;
- cursor:not-allowed
-}
-
+.btn.secondary{background:#17212b}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .status{
  padding:12px;
  border-radius:8px;
  background:#eef2f6;
  margin:12px 0
 }
-
-.success{
- background:#e8f5ee;
- color:#137547
-}
-
-.error{
- background:#fff0f0;
- color:#a61b1b
-}
-
-.muted,small{
- color:#667085
-}
-
-.hidden{
- display:none!important
-}
-
+.success{background:#e8f5ee;color:#137547}
+.error{background:#fff0f0;color:#a61b1b}
+.muted,small{color:#667085}
+.hidden{display:none!important}
 .empty{
  color:#667085;
  padding:25px;
@@ -126,13 +86,11 @@ input,select{
  background:white;
  border-radius:10px
 }
-
 .layout{
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:20px
 }
-
 .topline{
  display:flex;
  justify-content:space-between;
@@ -140,17 +98,12 @@ input,select{
  flex-wrap:wrap;
  gap:12px
 }
-
-.job h3{
- margin:0 0 8px
-}
-
+.job h3{margin:0 0 8px}
 .job p{
  margin:5px 0;
  color:#475467;
  overflow-wrap:anywhere
 }
-
 .order-badge{
  display:inline-block;
  padding:5px 10px;
@@ -159,60 +112,56 @@ input,select{
  font-weight:bold;
  margin-bottom:10px
 }
-
-.order-waiting{
- background:#fff1d2;
- color:#854d0e
-}
-
-.order-confirmed{
- background:#e8f5ee;
- color:#137547
-}
-
-.order-progress{
- background:#e8f1ff;
- color:#1750a3
-}
-
-.order-completed{
- background:#e8f5ee;
- color:#137547
-}
-
-.order-history{
- margin-top:24px
-}
-
+.order-waiting{background:#fff1d2;color:#854d0e}
+.order-confirmed{background:#e8f5ee;color:#137547}
+.order-progress{background:#e8f1ff;color:#1750a3}
+.order-completed{background:#e8f5ee;color:#137547}
+.btn.finish{background:#14804a}
+.order-history{margin-top:24px}
 .order-details{
  border-top:1px solid #e4e7ec;
  padding-top:12px;
  margin-top:12px
 }
-
-@media(max-width:760px){
-
- .layout{
-  grid-template-columns:1fr
- }
-
+.price-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:0 20px
 }
-
+.price-totals{
+ border:1px solid #e4e7ec;
+ border-radius:8px;
+ padding:14px;
+ background:#f8fafc;
+ margin:12px 0
+}
+.price-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:baseline;
+ gap:12px;
+ padding:7px 0
+}
+.price-row strong{white-space:nowrap}
+.price-row.total{
+ border-top:1px solid #d5dadf;
+ font-size:17px;
+ margin-top:5px;
+ padding-top:12px
+}
+.price-row.total strong{color:#137547}
+.price-help{font-size:13px;color:#667085}
+@media(max-width:760px){
+ .layout,.price-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 
 <body>
 
 <header>
-
-<a href="index.html">
- NOTDIENST 24 · Partnerbereich
-</a>
-
-<a href="index.html">
- Startseite
-</a>
-
+<a href="index.html">NOTDIENST 24 · Partnerbereich</a>
+<a href="index.html">Startseite</a>
 </header>
 
 <main class="wrap">
@@ -220,179 +169,116 @@ input,select{
 <h1>Partnerbereich</h1>
 
 <div id="notice" class="status">
-
- Bitte anmelden oder einen Partnerzugang registrieren.
-
+Bitte anmelden oder einen Partnerzugang registrieren.
 </div>
 
-
-<!-- PARTNER ANMELDUNG -->
+<!-- BEREICH 1: ANMELDUNG -->
 
 <section id="authView" class="panel">
 
 <h2>Partner-Anmeldung</h2>
 
 <p class="muted">
-
- Melde dich mit deinem persönlichen Zugang an
- oder registriere deinen Handwerksbetrieb.
-
+Melde dich mit deinem persönlichen Zugang an
+oder registriere deinen Handwerksbetrieb.
 </p>
 
 <div class="field">
-
-<label for="email">
- E-Mail-Adresse
-</label>
-
+<label for="email">E-Mail-Adresse</label>
 <input id="email"
-       type="email"
-       autocomplete="username"
-       placeholder="name@betrieb.de">
-
+type="email"
+autocomplete="username"
+placeholder="name@betrieb.de">
 </div>
 
 <div class="field">
-
-<label for="password">
- Passwort
-</label>
-
+<label for="password">Passwort</label>
 <input id="password"
-       type="password"
-       autocomplete="current-password"
-       placeholder="Mindestens 8 Zeichen">
-
+type="password"
+autocomplete="current-password"
+placeholder="Mindestens 8 Zeichen">
 </div>
 
-<button class="btn"
-        id="loginBtn"
-        type="button">
-
- Anmelden
-
+<button class="btn" id="loginBtn" type="button">
+Anmelden
 </button>
 
-<button class="btn secondary"
-        id="signupBtn"
-        type="button">
-
- Neuen Betrieb registrieren
-
+<button class="btn secondary" id="signupBtn" type="button">
+Neuen Betrieb registrieren
 </button>
 
 <p>
-
- <small>
-  Bitte verwende ein sicheres Passwort und
-  teile es niemals mit anderen.
- </small>
-
+<small>
+Bitte verwende ein sicheres Passwort und teile es niemals mit anderen.
+</small>
 </p>
 
 </section>
 
-
-<!-- BETRIEBSDATEN -->
+<!-- BEREICH 2: BETRIEBSDATEN -->
 
 <section id="profileView" class="panel hidden">
 
 <h2>Betriebsdaten</h2>
 
 <p class="muted">
-
- Bitte trage deine Unternehmensdaten ein.
- Diese Angaben werden gespeichert und anschließend
- von Notdienst 24 geprüft.
-
+Bitte trage deine Unternehmensdaten ein.
+Diese Angaben werden gespeichert und anschließend von Notdienst 24 geprüft.
 </p>
 
 <div class="field">
-
-<label for="business">
- Betriebsname
-</label>
-
+<label for="business">Betriebsname</label>
 <input id="business"
-       autocomplete="organization"
-       placeholder="z. B. Muster Elektro GmbH">
-
+autocomplete="organization"
+placeholder="z. B. Muster Elektro GmbH">
 </div>
 
 <div class="field">
-
-<label for="trade">
- Gewerk
-</label>
-
+<label for="trade">Gewerk</label>
 <select id="trade">
-
- <option>Elektriker</option>
- <option>Sanitär</option>
- <option>Heizung</option>
- <option>Schlüsseldienst</option>
- <option>Schreiner</option>
- <option>Sonstiges</option>
-
+<option>Elektriker</option>
+<option>Sanitär</option>
+<option>Heizung</option>
+<option>Schlüsseldienst</option>
+<option>Schreiner</option>
+<option>Sonstiges</option>
 </select>
-
 </div>
 
 <div class="field">
-
-<label for="phone">
- Telefonnummer
-</label>
-
+<label for="phone">Telefonnummer</label>
 <input id="phone"
-       type="tel"
-       autocomplete="tel"
-       placeholder="Telefonnummer">
-
+type="tel"
+autocomplete="tel"
+placeholder="Telefonnummer">
 </div>
 
 <div class="field">
-
-<label for="plz">
- Haupt-PLZ des Einsatzgebiets
-</label>
-
+<label for="plz">Haupt-PLZ des Einsatzgebiets</label>
 <input id="plz"
-       inputmode="numeric"
-       maxlength="5"
-       placeholder="z. B. 80331">
-
+inputmode="numeric"
+maxlength="5"
+placeholder="z. B. 80331">
 </div>
 
-<button class="btn"
-        id="saveProfileBtn"
-        type="button">
-
- Betriebsdaten speichern
-
+<button class="btn" id="saveProfileBtn" type="button">
+Betriebsdaten speichern
 </button>
 
 </section>
 
-
-<!-- PARTNER DASHBOARD -->
+<!-- BEREICH 3: PARTNER-DASHBOARD -->
 
 <section id="dashboardView" class="hidden">
 
 <div class="panel">
 
 <div class="topline">
-
 <h2>Mein Partner-Dashboard</h2>
 
-<button class="btn secondary"
-        id="logoutBtn"
-        type="button">
-
- Abmelden
-
+<button class="btn secondary" id="logoutBtn" type="button">
+Abmelden
 </button>
-
 </div>
 
 <p id="approvalText" class="status"></p>
@@ -402,29 +288,156 @@ input,select{
 <div style="margin-top:20px">
 
 <label style="display:flex;align-items:center;gap:10px">
-
-<input style="width:auto"
-       type="checkbox"
-       id="online">
-
- Jetzt verfügbar
-
+<input
+style="width:auto"
+type="checkbox"
+id="online">
+Jetzt verfügbar
 </label>
 
 </div>
 
 <p>
-
 <small>
-
- Nur freigeschaltete Betriebe können Aufträge erhalten.
-
+Nur freigeschaltete Betriebe können Aufträge erhalten.
 </small>
-
 </p>
 
 </div>
 
+<!-- NEU: NOTDIENSTKONDITIONEN -->
+
+<section class="panel" aria-labelledby="priceHeading">
+
+<h2 id="priceHeading">Meine Notdienstkonditionen</h2>
+
+<p class="muted">
+Hinterlege deine Standardpreise netto.
+Sie werden später als Grundlage für neue Angebote verwendet.
+</p>
+
+<div id="priceMessage" class="status" role="status">
+Preisvorgaben werden geladen.
+</div>
+
+<form id="priceForm">
+
+<div class="price-grid">
+
+<div class="field">
+<label for="priceTravel">
+Anfahrtspauschale (€ netto)
+</label>
+<input id="priceTravel"
+type="number"
+min="0"
+max="100000"
+step="0.01"
+inputmode="decimal"
+placeholder="z. B. 39,00"
+required disabled>
+</div>
+
+<div class="field">
+<label for="priceSurcharge">
+Notdienstzuschlag (€ netto)
+</label>
+<input id="priceSurcharge"
+type="number"
+min="0"
+max="100000"
+step="0.01"
+inputmode="decimal"
+placeholder="z. B. 49,00"
+required disabled>
+</div>
+
+<div class="field">
+<label for="priceHourly">
+Arbeitspreis pro Stunde (€ netto)
+</label>
+<input id="priceHourly"
+type="number"
+min="0"
+max="100000"
+step="0.01"
+inputmode="decimal"
+placeholder="z. B. 89,00"
+required disabled>
+</div>
+
+<div class="field">
+<label for="priceMaterial">
+Materialpauschale (€ netto)
+</label>
+<input id="priceMaterial"
+type="number"
+min="0"
+max="100000"
+step="0.01"
+inputmode="decimal"
+placeholder="z. B. 15,00"
+required disabled>
+</div>
+
+<div class="field">
+<label for="priceVat">Mehrwertsteuersatz</label>
+
+<select id="priceVat" required disabled>
+<option value="">Bitte auswählen</option>
+<option value="19">19 %</option>
+<option value="7">7 %</option>
+<option value="0">0 % / keine MwSt. berechnet</option>
+</select>
+
+</div>
+
+</div>
+
+<div class="price-totals" aria-live="polite">
+
+<strong>Beispielrechnung für eine Arbeitsstunde</strong>
+
+<div class="price-row">
+<span>Handwerkerkosten netto</span>
+<strong id="priceNet">–</strong>
+</div>
+
+<div class="price-row">
+<span>Mehrwertsteuer</span>
+<strong id="priceTax">–</strong>
+</div>
+
+<div class="price-row">
+<span>Handwerkerkosten brutto</span>
+<strong id="priceGross">–</strong>
+</div>
+
+<div class="price-row">
+<span>Demo-Vermittlungsgebühr</span>
+<strong>49,00 €</strong>
+</div>
+
+<div class="price-row total">
+<span>Gesamt bei 1 Std. Arbeit</span>
+<strong id="priceTotal">–</strong>
+</div>
+
+</div>
+
+<p class="price-help">
+Zusätzliche Arbeitszeit und Material außerhalb der Pauschale
+werden separat abgestimmt. Diese Preisvorgaben werden gespeichert,
+aber in dieser Zwischenversion noch nicht an Kunden übermittelt.
+</p>
+
+<button class="btn" type="submit" id="priceSave" disabled>
+Preisvorgaben speichern
+</button>
+
+</form>
+
+</section>
 
 <!-- AUFTRAGSÜBERSICHT -->
 
@@ -435,41 +448,29 @@ input,select{
 <h2>Offene passende Anfragen</h2>
 
 <div id="jobs">
-
- <div class="empty">
-  Anfragen werden geladen.
- </div>
-
+<div class="empty">Anfragen werden geladen.</div>
 </div>
 
 </section>
-
 
 <section>
 
 <h2>Meine laufenden Aufträge</h2>
 
 <div id="history">
-
- <div class="empty">
-  Deine angenommenen Aufträge werden geladen.
- </div>
-
+<div class="empty">
+Deine angenommenen Aufträge werden geladen.
 </div>
-
-
-<!-- AUFTRAGSHISTORIE -->
+</div>
 
 <section class="order-history">
 
 <h2>Auftragshistorie</h2>
 
 <div id="completedHistory">
-
- <div class="empty">
-  Abgeschlossene Aufträge werden geladen.
- </div>
-
+<div class="empty">
+Abgeschlossene Aufträge werden geladen.
+</div>
 </div>
 
 </section>
@@ -482,9 +483,6 @@ input,select{
 
 </main>
 
-
-<!-- SUPABASE -->
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -494,30 +492,25 @@ input,select{
 'use strict';
 
 const SUPABASE_URL =
- 'https://hrrerupphqqtmcnhazud.supabase.co';
+'https://hrrerupphqqtmcnhazud.supabase.co';
 
 const SUPABASE_KEY =
- 'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
-
+'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
 if(!window.supabase) {
 
  document.getElementById('notice').textContent =
-  'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte lade die Seite erneut.';
+ 'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte lade die Seite erneut.';
 
  document.getElementById('notice').className =
-  'status error';
+ 'status error';
 
  return;
 
 }
 
-
 const client =
- window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
- );
+window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 
@@ -531,6 +524,24 @@ let historyFlight = null;
 
 const busyActions = new Map();
 
+const priceFields = [
+ ['priceTravel','anfahrt'],
+ ['priceSurcharge','notdienstzuschlag'],
+ ['priceHourly','arbeitspreis'],
+ ['priceMaterial','materialpauschale'],
+ ['priceVat','mwst']
+];
+
+const priceMoney = new Intl.NumberFormat(
+ 'de-DE',
+ {style:'currency',currency:'EUR'}
+);
+
+let priceGeneration = 0;
+let pricesReady = false;
+let pricesBusy = false;
+let pricesSaved = null;
+
 
 // MELDUNGEN
 
@@ -539,31 +550,30 @@ function message(text,type='') {
  $('notice').textContent = text;
 
  $('notice').className =
-  'status' + (type ? ' ' + type : '');
+ 'status' + (type ? ' ' + type : '');
 
 }
 
 
-// ANSICHTEN WECHSELN
+// ANSICHTEN TRENNEN
 
 function showView(view) {
 
  if(view !== 'dashboard') {
-
   clearAssignedJobs();
-
+  resetPrices();
  }
 
  $('authView').classList.toggle(
-  'hidden',view !== 'auth'
+ 'hidden',view !== 'auth'
  );
 
  $('profileView').classList.toggle(
-  'hidden',view !== 'profile'
+ 'hidden',view !== 'profile'
  );
 
  $('dashboardView').classList.toggle(
-  'hidden',view !== 'dashboard'
+ 'hidden',view !== 'dashboard'
  );
 
 }
@@ -573,21 +583,13 @@ function showView(view) {
 
 function esc(value) {
 
- return String(value ?? '').replace(
-
-  /[&<>"']/g,
-
-  c => ({
-
-   '&':'&amp;',
-   '<':'&lt;',
-   '>':'&gt;',
-   '"':'&quot;',
-   "'":'&#39;'
-
-  }[c])
-
- );
+ return String(value ?? '').replace(/[&<>"']/g,c => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
 
 }
 
@@ -597,9 +599,7 @@ function esc(value) {
 function stopJobsRefresh() {
 
  if(jobsTimer) {
-
   clearInterval(jobsTimer);
-
  }
 
  jobsTimer = null;
@@ -607,26 +607,364 @@ function stopJobsRefresh() {
 }
 
 
-// PARTNERDATEN LADEN
+// PREISVORGABEN
+
+function priceMessage(text,type=''){
+
+ $('priceMessage').textContent=text;
+
+ $('priceMessage').className=
+ 'status'+(type?' '+type:'');
+
+}
+
+function priceEditable(){
+
+ return !!currentUser && !!partner &&
+ ['approved','pending'].includes(partner.status);
+
+}
+
+function priceControls(){
+
+ const locked=
+ !pricesReady||pricesBusy||!priceEditable();
+
+ for(const [id] of priceFields){
+
+  $(id).disabled=locked;
+
+ }
+
+ $('priceSave').disabled=locked;
+
+}
+
+function resetPrices(){
+
+ priceGeneration++;
+
+ pricesReady=false;
+ pricesBusy=false;
+ pricesSaved=null;
+
+ for(const [id] of priceFields){
+  $(id).value='';
+ }
+
+ priceControls();
+ renderPriceTotals();
+
+ priceMessage('Preisvorgaben werden geladen.');
+
+}
+
+function readPrices(){
+
+ const v={};
+
+ for(const [id,key] of priceFields){
+
+  const raw=$(id).value.trim();
+
+  if(raw==='')return null;
+
+  const n=Number(raw);
+
+  if(
+   !Number.isFinite(n)||
+   n<0||
+   n>100000||
+   Math.abs(n*100-Math.round(n*100))>0.000001
+  )return null;
+
+  v[key]=n;
+
+ }
+
+ return [0,7,19].includes(v.mwst)?v:null;
+
+}
+
+
+// AUTOMATISCHE PREISBERECHNUNG
+
+function renderPriceTotals(){
+
+ const v=readPrices();
+
+ if(!v){
+
+  for(const id of [
+   'priceNet',
+   'priceTax',
+   'priceGross',
+   'priceTotal'
+  ]){
+
+   $(id).textContent='–';
+
+  }
+
+  return;
+
+ }
+
+ const net=[
+  v.anfahrt,
+  v.notdienstzuschlag,
+  v.arbeitspreis,
+  v.materialpauschale
+ ]
+ .reduce((a,b)=>a+Math.round(b*100),0);
+
+ const tax=Math.round(net*v.mwst/100);
+
+ $('priceNet').textContent=
+ priceMoney.format(net/100);
+
+ $('priceTax').textContent=
+ priceMoney.format(tax/100);
+
+ $('priceGross').textContent=
+ priceMoney.format((net+tax)/100);
+
+ $('priceTotal').textContent=
+ priceMoney.format((net+tax+4900)/100);
+
+}
+
+function fillPrices(data){
+
+ for(const [id,key] of priceFields){
+
+  $(id).value=
+  data?.[key]==null?'':String(data[key]);
+
+ }
+
+ renderPriceTotals();
+
+ pricesSaved=readPrices();
+
+}
+
+function priceContext(){
+
+ const generation=priceGeneration;
+
+ const userId=currentUser?.id;
+ const partnerId=partner?.id;
+
+ return ()=>generation===priceGeneration &&
+ !!userId && !!partnerId &&
+ currentUser?.id===userId &&
+ partner?.id===partnerId;
+
+}
+
+
+// PREISVORGABEN AUS SUPABASE LADEN
+
+async function loadPrices(){
+
+ resetPrices();
+
+ if(!currentUser||!partner)return;
+
+ const valid=priceContext();
+
+ pricesBusy=true;
+
+ priceControls();
+
+ try{
+
+  const {data,error}=await client.rpc(
+   'nd24_get_partner_prices'
+  );
+
+  if(!valid())return;
+
+  if(error)throw error;
+
+  fillPrices(data);
+
+  pricesReady=true;
+
+  priceMessage(
+   !priceEditable()
+   ?'Dein Betrieb kann derzeit keine Preise ändern.'
+   :pricesSaved
+   ?'Deine gespeicherten Preisvorgaben wurden geladen.'
+   :'Noch keine Preise hinterlegt. Bitte alle Felder ausfüllen.'
+  );
+
+ }catch(e){
+
+  if(valid()){
+
+   priceMessage(
+    'Preise konnten nicht geladen werden: '+
+    (e.message||'Unbekannter Fehler')+
+    '. Bitte Seite neu laden.',
+    'error'
+   );
+
+  }
+
+ }finally{
+
+  if(valid()){
+
+   pricesBusy=false;
+
+   priceControls();
+
+  }
+
+ }
+
+}
+
+
+// PREISVORGABEN IN SUPABASE SPEICHERN
+
+async function savePrices(event){
+
+ event.preventDefault();
+
+ if(!pricesReady||pricesBusy||!priceEditable())
+ return;
+
+ const v=readPrices();
+
+ if(!v){
+
+  priceMessage(
+   'Bitte gültige Preise mit maximal zwei Nachkommastellen und einen MwSt.-Satz eingeben.',
+   'error'
+  );
+
+  return;
+
+ }
+
+ const valid=priceContext();
+
+ pricesBusy=true;
+
+ priceControls();
+
+ priceMessage('Preisvorgaben werden gespeichert.');
+
+ try{
+
+  const {data,error}=await client.rpc(
+
+   'nd24_save_partner_prices',
+
+   {
+    p_anfahrt:v.anfahrt,
+    p_notdienstzuschlag:v.notdienstzuschlag,
+    p_arbeitspreis:v.arbeitspreis,
+    p_materialpauschale:v.materialpauschale,
+    p_mwst:v.mwst
+   }
+
+  );
+
+  if(!valid())return;
+
+  if(error)throw error;
+
+  if(!data||priceFields.some(([,key])=>data[key]==null)){
+
+   throw new Error(
+    'Speicherung konnte nicht bestätigt werden'
+   );
+
+  }
+
+  fillPrices(data);
+
+  if(!pricesSaved){
+
+   throw new Error('Ungültige Preisantwort');
+
+  }
+
+  priceMessage(
+   'Deine Preisvorgaben wurden gespeichert.',
+   'success'
+  );
+
+ }catch(e){
+
+  if(valid()){
+
+   priceMessage(
+    'Preise konnten nicht gespeichert werden: '+
+    (e.message||'Unbekannter Fehler'),
+    'error'
+   );
+
+  }
+
+ }finally{
+
+  if(valid()){
+
+   pricesBusy=false;
+
+   priceControls();
+
+  }
+
+ }
+
+}
+
+for(const [id] of priceFields){
+
+ const changed=()=>{
+
+  renderPriceTotals();
+
+  if(pricesReady&&!pricesBusy){
+
+   priceMessage('Noch nicht gespeicherte Änderungen.');
+
+  }
+
+ };
+
+ $(id).addEventListener('input',changed);
+ $(id).addEventListener('change',changed);
+
+}
+
+$('priceForm').addEventListener(
+ 'submit',
+ savePrices
+);
+
+
+// PARTNERDATEN EINMAL LADEN
 
 async function loadPartnerOnce() {
 
  const {data,error} = await client
-
-  .from('partner')
-
-  .select(
-   'id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status'
-  )
-
-  .eq('user_id',currentUser.id)
-
-  .maybeSingle();
+ .from('partner')
+ .select(
+  'id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status'
+ )
+ .eq('user_id',currentUser.id)
+ .maybeSingle();
 
  if(error) throw error;
 
  partner = data;
-
 
  if(!partner) {
 
@@ -640,25 +978,18 @@ async function loadPartnerOnce() {
 
  }
 
-
  showView('dashboard');
 
  $('businessSummary').textContent =
-
   partner.betrieb_name +
-
   ' · ' + partner.gewerk +
-
   ' · PLZ ' + partner.plz;
 
-
- const approved =
-  partner.status === 'approved';
+ const approved = partner.status === 'approved';
 
  $('online').checked = !!partner.online;
 
  $('online').disabled = !approved;
-
 
  if(approved) {
 
@@ -678,9 +1009,16 @@ async function loadPartnerOnce() {
 
  }
 
- await refreshAllJobs();
+ await Promise.all([
+  loadPrices(),
+  refreshAllJobs()
+ ]);
 
- startJobsRefresh();
+ if(currentUser && partner){
+
+  startJobsRefresh();
+
+ }
 
 }
 
@@ -696,6 +1034,8 @@ async function enterAuthenticatedArea(user) {
  stopJobsRefresh();
 
  clearAssignedJobs();
+
+ resetPrices();
 
  currentUser = user || null;
 
@@ -720,13 +1060,9 @@ async function enterAuthenticatedArea(user) {
   showView('auth');
 
   message(
-
    'Partnerdaten konnten nicht geladen werden: ' +
-
    (e.message || 'Unbekannter Fehler'),
-
    'error'
-
   );
 
  } finally {
@@ -745,29 +1081,19 @@ async function saveProfile() {
  if(!currentUser) return;
 
  const business = $('business').value.trim();
-
  const phone = $('phone').value.trim();
-
  const trade = $('trade').value;
-
  const plz = $('plz').value.trim();
 
  if(
-
   !business ||
-
   !phone ||
-
   !/^\d{5}$/.test(plz)
-
  ) {
 
   message(
-
    'Bitte Betriebsname, Telefonnummer und eine gültige fünfstellige PLZ eingeben.',
-
    'error'
-
   );
 
   return;
@@ -781,33 +1107,22 @@ async function saveProfile() {
  try {
 
   const {data,error} = await client
-
    .from('partner')
-
    .insert({
 
     user_id:currentUser.id,
-
     betrieb_name:business,
-
     email:currentUser.email,
-
     telefon:phone,
-
     gewerk:trade,
-
     plz:plz,
-
     online:false,
-
     status:'pending'
 
    })
-
    .select(
     'id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status'
    )
-
    .single();
 
   if(error) throw error;
@@ -815,11 +1130,8 @@ async function saveProfile() {
   partner = data;
 
   message(
-
    'Betriebsdaten gespeichert. Dein Betrieb wartet jetzt auf die Freischaltung.',
-
    'success'
-
   );
 
   await loadPartnerOnce();
@@ -827,13 +1139,9 @@ async function saveProfile() {
  } catch(e) {
 
   message(
-
    'Speichern fehlgeschlagen: ' +
-
    (e.message || 'Unbekannter Fehler'),
-
    'error'
-
   );
 
  } finally {
@@ -845,7 +1153,7 @@ async function saveProfile() {
 }
 
 
-// AUFTRAGSÜBERSICHT ZURÜCKSETZEN
+// EIGENE AUFTRÄGE
 
 function clearAssignedJobs() {
 
@@ -873,9 +1181,6 @@ function historyEmpty(text,target='history') {
 
 }
 
-
-// AUFTRAGSDETAILS SICHER ANZEIGEN
-
 function detail(parent,label,value) {
 
  const p = document.createElement('p');
@@ -885,38 +1190,24 @@ function detail(parent,label,value) {
  bold.textContent = label + ': ';
 
  p.append(
-
   bold,
-
   document.createTextNode(
-
    value == null || value === ''
-
-    ? '–'
-
-    : String(value)
-
+   ? '–'
+   : String(value)
   )
-
  );
 
  parent.append(p);
 
 }
 
-
-// ANGENOMMENE UND BESTÄTIGTE AUFTRÄGE
-
 async function renderAssignedJobs() {
 
  if(
-
   !currentUser ||
-
   !partner ||
-
   partner.status !== 'approved'
-
  ) {
 
   clearAssignedJobs();
@@ -939,9 +1230,7 @@ async function renderAssignedJobs() {
  const request = {
 
   generation:historyGeneration,
-
   userId:currentUser.id,
-
   partnerId:partner.id
 
  };
@@ -951,26 +1240,19 @@ async function renderAssignedJobs() {
  const stillCurrent = () =>
 
   historyFlight === request &&
-
   request.generation === historyGeneration &&
-
   currentUser?.id === request.userId &&
-
   partner?.id === request.partnerId;
-
 
  try {
 
   const {data,error} = await client.rpc(
-
    'nd24_get_partner_jobs_v2'
-
   );
 
   if(!stillCurrent()) return;
 
   if(error) throw error;
-
 
   if(!data || !data.length) {
 
@@ -987,7 +1269,6 @@ async function renderAssignedJobs() {
 
   }
 
-
   const cards =
    document.createDocumentFragment();
 
@@ -995,179 +1276,102 @@ async function renderAssignedJobs() {
    document.createDocumentFragment();
 
   let activeCount = 0;
-
   let completedCount = 0;
-
 
   for(const order of data) {
 
    const card =
-    document.createElement('article');
+   document.createElement('article');
 
    card.className = 'job';
 
-
    const confirmed =
-    order.status === 'confirmed';
+   order.status === 'confirmed';
 
    const progress =
-    order.bearbeitungsstatus || 'not_started';
+   order.bearbeitungsstatus || 'not_started';
 
    const completed =
-    confirmed && progress === 'completed';
+   confirmed && progress === 'completed';
 
    const inProgress =
-    confirmed && progress === 'in_progress';
-
+   confirmed && progress === 'in_progress';
 
    const badge =
-    document.createElement('span');
+   document.createElement('span');
 
-   badge.className =
-
-    'order-badge ' +
+   badge.className = 'order-badge ' +
 
     (
-     completed
-
-      ? 'order-completed'
-
-      : inProgress
-
-       ? 'order-progress'
-
-       : confirmed
-
-        ? 'order-confirmed'
-
-        : 'order-waiting'
+     completed ? 'order-completed' :
+     inProgress ? 'order-progress' :
+     confirmed ? 'order-confirmed' :
+     'order-waiting'
     );
 
+   badge.textContent = completed
 
-   badge.textContent =
+    ? 'Abgeschlossen · Demo-Zahlung'
 
-    completed
+    : inProgress
+    ? 'In Bearbeitung · Demo-Zahlung'
 
-     ? 'Abgeschlossen · Demo-Zahlung'
+    : confirmed
+    ? 'Vom Kunden bestätigt · Demo-Zahlung'
 
-     : inProgress
-
-      ? 'In Bearbeitung · Demo-Zahlung'
-
-      : confirmed
-
-       ? 'Vom Kunden bestätigt · Demo-Zahlung'
-
-       : 'Wartet auf Kundenbestätigung';
+    : 'Wartet auf Kundenbestätigung';
 
    card.append(badge);
 
-
    const title =
-    document.createElement('h3');
+   document.createElement('h3');
 
    title.textContent =
-
     (order.gewerk || 'Auftrag') +
-
     ' · PLZ ' +
-
     (order.plz || '–');
 
    card.append(title);
 
-
-   detail(
-
-    card,
-
-    'Problem',
-
-    order.beschreibung
-
-   );
-
+   detail(card,'Problem',order.beschreibung);
 
    const created =
-    new Date(order.created_at);
+   new Date(order.created_at);
 
    if(!Number.isNaN(created.getTime())) {
 
     detail(
-
      card,
-
      'Eingegangen',
-
      created.toLocaleString('de-DE')
-
     );
 
    }
 
-
    const details =
-    document.createElement('div');
+   document.createElement('div');
 
-   details.className =
-    'order-details';
-
-
-   // KUNDENDATEN NUR NACH BESTÄTIGUNG
+   details.className = 'order-details';
 
    if(confirmed) {
 
-    detail(
+    detail(details,'Kundenname',order.kunde_name);
 
-     details,
+    detail(details,'Telefon',order.kunde_telefon);
 
-     'Kundenname',
-
-     order.kunde_name
-
-    );
+    detail(details,'E-Mail',order.kunde_email);
 
     detail(
-
      details,
-
-     'Telefon',
-
-     order.kunde_telefon
-
-    );
-
-    detail(
-
-     details,
-
-     'E-Mail',
-
-     order.kunde_email
-
-    );
-
-    detail(
-
-     details,
-
      'Einsatzadresse',
-
-     [
-      order.adresse,
-      order.plz
-     ]
-
-      .filter(Boolean)
-
-      .join(', ')
-
+     [order.adresse,order.plz]
+     .filter(Boolean).join(', ')
     );
 
    } else {
 
     const note =
-     document.createElement('p');
+    document.createElement('p');
 
     note.textContent =
      'Die Kontaktdaten werden nach der Kundenbestätigung freigegeben.';
@@ -1178,114 +1382,71 @@ async function renderAssignedJobs() {
 
    card.append(details);
 
-
-   // STARTZEIT ANZEIGEN
-
-   if(
-    confirmed &&
-    order.bearbeitung_begonnen_am
-   ) {
+   if(confirmed && order.bearbeitung_begonnen_am) {
 
     const started =
-     new Date(order.bearbeitung_begonnen_am);
+    new Date(order.bearbeitung_begonnen_am);
 
     if(!Number.isNaN(started.getTime())) {
 
      detail(
-
       details,
-
       'Begonnen',
-
       started.toLocaleString('de-DE')
-
      );
 
     }
 
    }
 
-
-   // ABSCHLUSSZEIT ANZEIGEN
-
-   if(
-    completed &&
-    order.abgeschlossen_am
-   ) {
+   if(completed && order.abgeschlossen_am) {
 
     const finished =
-     new Date(order.abgeschlossen_am);
+    new Date(order.abgeschlossen_am);
 
     if(!Number.isNaN(finished.getTime())) {
 
      detail(
-
       details,
-
       'Abgeschlossen',
-
       finished.toLocaleString('de-DE')
-
      );
 
     }
 
    }
 
-
-   // BUTTON AUFTRAG STARTEN / ABSCHLIESSEN
-
-   if(
-
-    confirmed &&
-
-    (
-     progress === 'not_started' ||
-
-     progress === 'in_progress'
-    )
-
-   ) {
+   if(confirmed &&
+    (progress === 'not_started' ||
+     progress === 'in_progress')) {
 
     const button =
-     document.createElement('button');
+    document.createElement('button');
 
     const action =
-     inProgress ? 'complete' : 'start';
+    inProgress ? 'complete' : 'start';
 
     button.type = 'button';
 
     button.className =
-
-     inProgress
-
-      ? 'btn finish'
-
-      : 'btn';
+    inProgress ? 'btn finish' : 'btn';
 
     button.textContent =
-
-     inProgress
-
-      ? 'Auftrag abschließen'
-
-      : 'Auftrag starten';
+    inProgress
+    ? 'Auftrag abschließen'
+    : 'Auftrag starten';
 
     button.disabled =
-     busyActions.has(order.id);
+    busyActions.has(order.id);
 
-    button.addEventListener('click',() => {
-
-     updateOrder(order,action,button);
-
-    });
+    button.addEventListener(
+     'click',
+     ()=>updateOrder(order,action,button)
+    );
 
     card.append(button);
 
    }
-
-
-   // ABGESCHLOSSENE AUFTRÄGE IN HISTORIE
 
    if(completed) {
 
@@ -1303,14 +1464,13 @@ async function renderAssignedJobs() {
 
   }
 
-
   if(stillCurrent()) {
 
-   if(activeCount) {
+   if(activeCount){
 
     $('history').replaceChildren(cards);
 
-   } else {
+   }else{
 
     historyEmpty(
      'Du hast aktuell keine laufenden Aufträge.'
@@ -1318,21 +1478,16 @@ async function renderAssignedJobs() {
 
    }
 
+   if(completedCount){
 
-   if(completedCount) {
+    $('completedHistory')
+    .replaceChildren(completedCards);
 
-    $('completedHistory').replaceChildren(
-     completedCards
-    );
-
-   } else {
+   }else{
 
     historyEmpty(
-
      'Noch keine abgeschlossenen Aufträge.',
-
      'completedHistory'
-
     );
 
    }
@@ -1344,26 +1499,20 @@ async function renderAssignedJobs() {
   if(stillCurrent()) {
 
    historyEmpty(
-
     'Eigene Aufträge konnten nicht geladen werden: ' +
-
     (e.message || 'Unbekannter Fehler')
-
    );
 
    historyEmpty(
-
     'Auftragshistorie konnte nicht geladen werden.',
-
     'completedHistory'
-
    );
 
   }
 
  } finally {
 
-  if(historyFlight === request) {
+  if(historyFlight === request){
 
    historyFlight = null;
 
@@ -1379,38 +1528,17 @@ async function renderAssignedJobs() {
 async function updateOrder(order,action,button) {
 
  if(
-
   !currentUser ||
-
   !partner ||
-
   partner.status !== 'approved' ||
-
   order.status !== 'confirmed' ||
-
   busyActions.has(order.id)
-
- ) {
-
-  return;
-
- }
-
+ ) return;
 
  if(
-
   action === 'complete' &&
-
-  !confirm(
-   'Diesen Auftrag wirklich abschließen?'
-  )
-
- ) {
-
-  return;
-
- }
-
+  !confirm('Diesen Auftrag wirklich abschließen?')
+ )return;
 
  const request = {
 
@@ -1424,15 +1552,11 @@ async function updateOrder(order,action,button) {
 
  button.disabled = true;
 
-
  const stillCurrent = () =>
 
   busyActions.get(order.id) === request &&
-
   currentUser?.id === request.userId &&
-
   partner?.id === request.partnerId;
-
 
  try {
 
@@ -1441,11 +1565,8 @@ async function updateOrder(order,action,button) {
    'nd24_update_partner_job',
 
    {
-
     p_job_id:order.id,
-
     p_action:action
-
    }
 
   );
@@ -1454,15 +1575,11 @@ async function updateOrder(order,action,button) {
 
   if(error) throw error;
 
-
   if(data !== true) {
 
    message(
-
     'Der Auftrag konnte nicht geändert werden. Der aktuelle Stand wird neu geladen.',
-
     'error'
-
    );
 
   } else {
@@ -1471,9 +1588,9 @@ async function updateOrder(order,action,button) {
 
     action === 'start'
 
-     ? 'Der Auftrag ist jetzt in Bearbeitung.'
+    ? 'Der Auftrag ist jetzt in Bearbeitung.'
 
-     : 'Der Auftrag wurde abgeschlossen und in die Historie verschoben.',
+    : 'Der Auftrag wurde abgeschlossen und in die Historie verschoben.',
 
     'success'
 
@@ -1486,13 +1603,9 @@ async function updateOrder(order,action,button) {
   if(stillCurrent()) {
 
    message(
-
     'Auftragsbearbeitung fehlgeschlagen: ' +
-
     (e.message || 'Unbekannter Fehler'),
-
     'error'
-
    );
 
   }
@@ -1515,9 +1628,6 @@ async function updateOrder(order,action,button) {
 
 }
 
-
-// BEIDE AUFTRAGSLISTEN AKTUALISIEREN
-
 async function refreshAllJobs() {
 
  await Promise.all([
@@ -1531,7 +1641,7 @@ async function refreshAllJobs() {
 }
 
 
-// OFFENE PASSENDE AUFTRÄGE LADEN
+// PASSENDE AUFTRÄGE LADEN
 
 async function renderJobs() {
 
@@ -1542,17 +1652,12 @@ async function renderJobs() {
  try {
 
   if(
-
    !partner ||
-
    partner.status !== 'approved' ||
-
    !partner.online
-
   ) {
 
    $('jobs').innerHTML =
-
     '<div class="empty">Du bist offline oder noch nicht freigeschaltet.</div>';
 
    return;
@@ -1560,18 +1665,14 @@ async function renderJobs() {
   }
 
   const {data,error} = await client.rpc(
-
    'get_matching_jobs'
-
   );
 
   if(error) throw error;
 
-
   if(!data || !data.length) {
 
    $('jobs').innerHTML =
-
     '<div class="empty">Aktuell keine passenden offenen Anfragen.</div>';
 
    return;
@@ -1580,70 +1681,48 @@ async function renderJobs() {
 
   $('jobs').innerHTML = '';
 
-
   data.forEach(job => {
 
    const el =
-    document.createElement('article');
+   document.createElement('article');
 
    el.className = 'job';
 
-
    const heading =
-    document.createElement('h3');
+   document.createElement('h3');
 
    heading.textContent =
-
     (job.gewerk || 'Auftrag') +
-
     ' · ' +
-
     (job.plz || '–');
 
    el.appendChild(heading);
 
-
-   detail(
-
-    el,
-
-    'Problem',
-
-    job.beschreibung
-
-   );
-
+   detail(el,'Problem',job.beschreibung);
 
    const created =
-    new Date(job.created_at);
+   new Date(job.created_at);
 
    if(!Number.isNaN(created.getTime())) {
 
     detail(
-
      el,
-
      'Eingegangen',
-
      created.toLocaleString('de-DE')
-
     );
 
    }
 
-
    const button =
-    document.createElement('button');
+   document.createElement('button');
 
    button.className = 'btn';
 
    button.type = 'button';
 
-   button.textContent =
-    'Auftrag annehmen';
+   button.textContent = 'Auftrag annehmen';
 
    el.appendChild(button);
-
 
    button.addEventListener('click',() => {
 
@@ -1658,12 +1737,8 @@ async function renderJobs() {
  } catch(e) {
 
   $('jobs').innerHTML =
-
    '<div class="empty">Fehler beim Laden: ' +
-
-   esc(e.message) +
-
-   '</div>';
+   esc(e.message) + '</div>';
 
  } finally {
 
@@ -1674,13 +1749,15 @@ async function renderJobs() {
 }
 
 
-// AUTOMATISCHE AKTUALISIERUNG
+// AUTOMATISCHE AUFTRAGSAKTUALISIERUNG
 
 function startJobsRefresh() {
 
  stopJobsRefresh();
 
  jobsTimer = setInterval(() => {
+
+  // Preisfelder werden nicht automatisch überschrieben.
 
   if(currentUser && partner) {
 
@@ -1703,22 +1780,16 @@ async function acceptJob(jobId,button) {
 
   'accept_job',
 
-  {
-   p_job_id:jobId
-  }
+  {p_job_id:jobId}
 
  );
 
  if(error) {
 
   message(
-
    'Auftrag konnte nicht angenommen werden: ' +
-
    error.message,
-
    'error'
-
   );
 
   button.disabled = false;
@@ -1730,21 +1801,15 @@ async function acceptJob(jobId,button) {
  if(data === true) {
 
   message(
-
    'Der Auftrag wurde deinem Betrieb zugeordnet.',
-
    'success'
-
   );
 
  } else {
 
   message(
-
    'Dieser Auftrag wurde inzwischen von einem anderen Betrieb angenommen.',
-
    'error'
-
   );
 
  }
@@ -1754,26 +1819,17 @@ async function acceptJob(jobId,button) {
 }
 
 
-// ONLINE / OFFLINE SCHALTER
+// ONLINE- UND OFFLINE-FUNKTION
 
 async function setOnline(isOnline) {
 
- if(
-
-  !partner ||
-
-  partner.status !== 'approved'
-
- ) {
+ if(!partner || partner.status !== 'approved') {
 
   $('online').checked = false;
 
   message(
-
    'Dein Betrieb muss zuerst freigeschaltet werden.',
-
    'error'
-
   );
 
   return;
@@ -1784,9 +1840,7 @@ async function setOnline(isOnline) {
 
   'set_partner_online',
 
-  {
-   p_online:isOnline
-  }
+  {p_online:isOnline}
 
  );
 
@@ -1795,13 +1849,9 @@ async function setOnline(isOnline) {
   $('online').checked = !!partner.online;
 
   message(
-
    'Verfügbarkeit konnte nicht geändert werden: ' +
-
    error.message,
-
    'error'
-
   );
 
   return;
@@ -1814,9 +1864,9 @@ async function setOnline(isOnline) {
 
   isOnline
 
-   ? 'Du bist jetzt als verfügbar markiert.'
+  ? 'Du bist jetzt als verfügbar markiert.'
 
-   : 'Du bist jetzt offline.',
+  : 'Du bist jetzt offline.',
 
   'success'
 
@@ -1827,7 +1877,7 @@ async function setOnline(isOnline) {
 }
 
 
-// PARTNER ANMELDEN
+// ANMELDEN
 
 $('loginBtn').addEventListener('click',async () => {
 
@@ -1838,11 +1888,8 @@ $('loginBtn').addEventListener('click',async () => {
  if(!email || !password) {
 
   message(
-
    'Bitte E-Mail und Passwort eingeben.',
-
    'error'
-
   );
 
   return;
@@ -1852,24 +1899,21 @@ $('loginBtn').addEventListener('click',async () => {
  $('loginBtn').disabled = true;
 
  const {data,error} =
-  await client.auth.signInWithPassword({
+ await client.auth.signInWithPassword({
 
-   email,
+  email,
 
-   password
+  password
 
-  });
+ });
 
  $('loginBtn').disabled = false;
 
  if(error) {
 
   message(
-
    'Anmeldung fehlgeschlagen: ' + error.message,
-
    'error'
-
   );
 
   return;
@@ -1877,11 +1921,8 @@ $('loginBtn').addEventListener('click',async () => {
  }
 
  message(
-
   'Erfolgreich angemeldet.',
-
   'success'
-
  );
 
  await enterAuthenticatedArea(data.user);
@@ -1900,11 +1941,8 @@ $('signupBtn').addEventListener('click',async () => {
  if(!email || password.length < 8) {
 
   message(
-
    'Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.',
-
    'error'
-
   );
 
   return;
@@ -1922,10 +1960,8 @@ $('signupBtn').addEventListener('click',async () => {
   options:{
 
    emailRedirectTo:
-
-    window.location.origin +
-
-    window.location.pathname
+   window.location.origin +
+   window.location.pathname
 
   }
 
@@ -1936,11 +1972,8 @@ $('signupBtn').addEventListener('click',async () => {
  if(error) {
 
   message(
-
    'Registrierung fehlgeschlagen: ' + error.message,
-
    'error'
-
   );
 
   return;
@@ -1950,21 +1983,15 @@ $('signupBtn').addEventListener('click',async () => {
  if(!data.session) {
 
   message(
-
    'Registrierung angelegt. Bitte bestätige zuerst den Link in deiner E-Mail. Danach kannst du dich anmelden.',
-
    'success'
-
   );
 
  } else {
 
   message(
-
    'Registrierung erfolgreich. Bitte vervollständige deine Betriebsdaten.',
-
    'success'
-
   );
 
   await enterAuthenticatedArea(data.user);
@@ -1985,7 +2012,7 @@ $('saveProfileBtn').addEventListener(
 );
 
 
-// ONLINE SCHALTER
+// ONLINE-SCHALTER
 
 $('online').addEventListener(
 
@@ -2015,13 +2042,9 @@ $('logoutBtn').addEventListener('click',async () => {
  if(error) {
 
   message(
-
    'Abmeldung konnte nicht bestätigt werden. Bitte schließe die Seite. ' +
-
    error.message,
-
    'error'
-
   );
 
   return;
@@ -2037,19 +2060,14 @@ $('logoutBtn').addEventListener('click',async () => {
 
 (async () => {
 
- const {data,error} =
-  await client.auth.getSession();
+ const {data,error} = await client.auth.getSession();
 
  if(error) {
 
   message(
-
    'Anmeldestatus konnte nicht geprüft werden: ' +
-
    error.message,
-
    'error'
-
   );
 
   return;
@@ -2090,6 +2108,8 @@ client.auth.onAuthStateChange((event,session) => {
  }
 
  if(event === 'SIGNED_OUT') {
+
+  resetPrices();
 
   clearAssignedJobs();
 
