@@ -1,28 +1,604 @@
+
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
 <title>Notdienst 24 – Handwerker schnell finden</title>
+
 <style>
-:root{--red:#d71920;--dark:#17212b;--muted:#667085;--line:#e6e9ee;--bg:#f5f7fa;--green:#14804a}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 Arial,Helvetica,sans-serif;color:var(--dark);background:white}
-header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);background:#fff}
-.logo{font-size:23px;font-weight:800;letter-spacing:-.7px}.logo span{color:var(--red)}nav{display:flex;gap:24px;color:#344054;font-size:14px}
-a{color:inherit;text-decoration:none}.hero{background:linear-gradient(120deg,#f7f9fc,#eef2f6);padding:64px max(5vw,20px) 56px}
-.wrap{max-width:1120px;margin:auto}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.08;max-width:720px;margin:0 0 18px;letter-spacing:-1.5px}
-.hero p{font-size:19px;color:#475467;max-width:650px;margin:0 0 28px}.search{display:flex;max-width:720px;background:white;padding:8px;border:1px solid #d9dee7;border-radius:10px;box-shadow:0 8px 24px #17212b12}
-.search input{flex:1;min-width:0;border:0;padding:13px;font-size:16px;outline:0}.search button{background:var(--dark);color:white;border:0;border-radius:7px;padding:0 22px;font-weight:700}
-.emergency{max-width:1120px;margin:-1px auto 0;padding:28px 5vw 0}.emergency-card{background:var(--red);color:white;border-radius:14px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:25px;box-shadow:0 12px 30px #d7192026}
-.emergency h2{margin:0 0 5px;font-size:28px}.emergency p{margin:0;color:#ffe9e9}.cta{background:white;color:var(--red);border:0;border-radius:8px;padding:16px 24px;font-weight:800;font-size:16px;cursor:pointer;white-space:nowrap}
-.section{padding:55px 20px}.section h2{text-align:center;font-size:30px;margin:0 0 28px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{border:1px solid var(--line);border-radius:12px;padding:22px;background:#fff}.card b{display:block;margin-bottom:8px;font-size:18px}.card p{margin:0;color:var(--muted)}
-footer{background:#17212b;color:#d0d5dd;padding:26px 5vw;text-align:center;font-size:13px}
-@media(max-width:700px){nav{display:none}.emergency-card{display:block}.cta{margin-top:20px;width:100%}.search button{padding:0 12px}.cards{grid-template-columns:1fr}}
+
+:root{
+ --red:#d71920;
+ --dark:#17212b;
+ --muted:#667085;
+ --line:#e4e7ec;
+ --bg:#f5f7fa;
+ --green:#14804a
+}
+
+*{
+ box-sizing:border-box
+}
+
+html{
+ scroll-behavior:smooth
+}
+
+body{
+ margin:0;
+ color:var(--dark);
+ background:white;
+ font:16px/1.5 Arial,Helvetica,sans-serif
+}
+
+a{
+ color:inherit;
+ text-decoration:none
+}
+
+.wrap{
+ max-width:1120px;
+ margin:auto;
+ padding:0 24px
+}
+
+header{
+ background:#fff;
+ border-bottom:1px solid var(--line)
+}
+
+.head{
+ min-height:76px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:24px;
+ padding-top:12px;
+ padding-bottom:12px
+}
+
+.logo{
+ font-size:24px;
+ font-weight:800;
+ letter-spacing:-.7px;
+ white-space:nowrap
+}
+
+.logo span{
+ color:var(--red)
+}
+
+nav{
+ display:flex;
+ align-items:center;
+ gap:23px;
+ font-size:14px;
+ font-weight:700
+}
+
+nav a:hover{
+ color:var(--red)
+}
+
+nav .partner-tab{
+ border:1px solid var(--dark);
+ border-radius:8px;
+ padding:10px 16px
+}
+
+nav .partner-tab:hover{
+ background:var(--dark);
+ color:white
+}
+
+.hero{
+ background:linear-gradient(120deg,#f7f9fc,#eef2f6);
+ padding:64px 0 48px
+}
+
+.hero h1{
+ font-size:clamp(34px,5vw,54px);
+ line-height:1.08;
+ max-width:780px;
+ margin:0 0 18px;
+ letter-spacing:-1.6px
+}
+
+.hero p{
+ font-size:19px;
+ color:#475467;
+ max-width:670px;
+ margin:0 0 24px
+}
+
+.btn{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-height:48px;
+ padding:12px 22px;
+ border-radius:8px;
+ background:var(--dark);
+ color:white;
+ font-weight:700
+}
+
+.btn:hover{
+ opacity:.9
+}
+
+.btn.red{
+ background:var(--red)
+}
+
+.btn.white{
+ background:white;
+ color:var(--red)
+}
+
+.btn.outline{
+ background:white;
+ color:var(--dark);
+ border:1px solid var(--dark)
+}
+
+.emergency{
+ padding-top:28px
+}
+
+.emergency-card{
+ background:var(--red);
+ color:white;
+ border-radius:14px;
+ padding:30px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:22px
+}
+
+.emergency-card h2{
+ margin:0 0 6px;
+ font-size:28px
+}
+
+.emergency-card p{
+ margin:0;
+ color:#ffe9e9
+}
+
+.section{
+ padding:52px 0
+}
+
+.section h2{
+ font-size:30px;
+ margin:0 0 24px
+}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:18px
+}
+
+.card{
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:22px;
+ background:#fff
+}
+
+.card h3{
+ margin:0 0 8px;
+ font-size:18px
+}
+
+.card p{
+ margin:0;
+ color:var(--muted)
+}
+
+.partner-section{
+ background:var(--bg)
+}
+
+.partner-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:30px;
+ align-items:center
+}
+
+.partner-grid h2{
+ margin-bottom:14px
+}
+
+.partner-grid p{
+ color:#475467
+}
+
+.partner-benefits{
+ background:white;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:25px
+}
+
+.partner-benefits ul{
+ list-style:none;
+ padding:0;
+ margin:0
+}
+
+.partner-benefits li{
+ padding:12px 0;
+ border-bottom:1px solid var(--line)
+}
+
+.partner-benefits li:last-child{
+ border-bottom:0
+}
+
+.check{
+ color:var(--green);
+ font-weight:bold;
+ margin-right:8px
+}
+
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:24px
+}
+
+footer{
+ background:var(--dark);
+ color:#d0d5dd;
+ padding:27px 0;
+ font-size:14px
+}
+
+.footer-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:16px;
+ flex-wrap:wrap
+}
+
+.footer-links{
+ display:flex;
+ flex-wrap:wrap;
+ gap:18px
+}
+
+.footer-note{
+ font-size:13px;
+ margin:16px 0 0;
+ color:#d0d5dd
+}
+
+a:focus-visible{
+ outline:3px solid #4474ca;
+ outline-offset:4px
+}
+
+@media(max-width:760px){
+
+ .wrap{
+  padding-left:20px;
+  padding-right:20px
+ }
+
+ .head{
+  align-items:flex-start;
+  flex-direction:column;
+  gap:10px
+ }
+
+ nav{
+  width:100%;
+  gap:12px 18px;
+  flex-wrap:wrap
+ }
+
+ nav .partner-tab{
+  padding:7px 12px
+ }
+
+ .hero{
+  padding:44px 0 36px
+ }
+
+ .emergency-card{
+  flex-direction:column;
+  align-items:flex-start;
+  padding:24px
+ }
+
+ .emergency-card .btn{
+  width:100%
+ }
+
+ .cards,.partner-grid{
+  grid-template-columns:1fr
+ }
+
+ .section{
+  padding:38px 0
+ }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+}
+
 </style>
+
 </head>
+
 <body>
-<header><a class="logo" href="index.html">NOTDIENST <span>24</span></a><nav><a href="#ablauf">So funktioniert's</a><a href="Partner.html">Für Handwerker</a><a href="Verwaltung.html">Verwaltung (Demo)</a></nav></header>
-<section class="hero"><div class="wrap"><h1>Den passenden Handwerker finden. Einfach und zuverlässig.</h1><p>Beschreiben Sie Ihren Auftrag und finden Sie passende Handwerksbetriebe – bei dringenden Problemen auch direkt über unseren Notdienst.</p><div class="search"><input id="job" placeholder="Welche Arbeit soll erledigt werden?"><button onclick="location.href='Kunden.html'">Auftrag starten</button></div></div></section>
-<section class="emergency"><div class="emergency-card"><div><h2>NOTDIENST JETZT</h2><p>Dringende Hilfe benötigt? Finden Sie einen verfügbaren Handwerker in Ihrer Nähe.</p></div><button class="cta" onclick="location.href='Kunden.html'">Notdienst anfordern</button></div></section>
-<section class="section" id="ablauf"><div class="wrap"><h2>So funktioniert Notdienst 24</h2><div class="cards"><div class="card"><b>1. Auftrag beschreiben</b><p>Gewerk, Problem und Einsatzadresse angeben.</p></div><div class="card"><b>2. Verfügbarkeit prüfen</b><p>Die Demo zeigt passende Partner nach Gewerk, PLZ und Online-Status.</p></div><div class="card"><b>3. Rückmeldung erhalten</b><p>Bei einer Annahme sehen Sie die Partnerdaten und können die Beauftragung bestätigen.</p></div></div></div></section>
-<footer>Notdienst 24 – Konzeptdemo. Keine echte Vermittlung, keine echte Zahlung.</footer>
-</body></html>
+
+<!-- HAUPTNAVIGATION -->
+
+<header>
+
+ <div class="wrap head">
+
+  <a class="logo" href="index.html">
+   NOTDIENST <span>24</span>
+  </a>
+
+  <nav aria-label="Hauptnavigation">
+
+   <a href="index.html" aria-current="page">
+    Startseite
+   </a>
+
+   <a href="Kunden.html">
+    Notdienst
+   </a>
+
+   <a href="#ablauf">
+    So funktioniert's
+   </a>
+
+   <a class="partner-tab" href="Partner.html">
+    Partnerbereich
+   </a>
+
+  </nav>
+
+ </div>
+
+</header>
+
+
+<main>
+
+<!-- STARTBEREICH -->
+
+<section class="hero">
+
+ <div class="wrap">
+
+  <h1>
+   Den passenden Handwerker finden.
+   Einfach und zuverlässig.
+  </h1>
+
+  <p>
+   Beschreiben Sie Ihr Problem und suchen Sie
+   einen verfügbaren Handwerksbetrieb
+   in Ihrer Nähe.
+  </p>
+
+  <a class="btn" href="Kunden.html">
+   Handwerker finden
+  </a>
+
+ </div>
+
+</section>
+
+
+<!-- NOTDIENST -->
+
+<section class="wrap emergency" aria-label="Notdienst">
+
+ <div class="emergency-card">
+
+  <div>
+
+   <h2>NOTDIENST JETZT</h2>
+
+   <p>
+    Dringende Hilfe benötigt?
+    Starten Sie Ihre Anfrage direkt online.
+   </p>
+
+  </div>
+
+  <a class="btn white" href="Kunden.html">
+   Notdienst anfordern
+  </a>
+
+ </div>
+
+</section>
+
+
+<!-- SO FUNKTIONIERT NOTDIENST 24 -->
+
+<section class="section" id="ablauf">
+
+ <div class="wrap">
+
+  <h2>So funktioniert Notdienst 24</h2>
+
+  <div class="cards">
+
+   <article class="card">
+
+    <h3>1. Auftrag beschreiben</h3>
+
+    <p>
+     Gewerk, Postleitzahl, Problem
+     und Einsatzadresse angeben.
+    </p>
+
+   </article>
+
+
+   <article class="card">
+
+    <h3>2. Handwerker suchen</h3>
+
+    <p>
+     Wir suchen einen passenden,
+     freigeschalteten und verfügbaren Partner.
+    </p>
+
+   </article>
+
+
+   <article class="card">
+
+    <h3>3. Auftrag bestätigen</h3>
+
+    <p>
+     Nach der Annahme können Sie den Auftrag
+     und die Vermittlungsgebühr von 49 €
+     in der Demo bestätigen.
+    </p>
+
+   </article>
+
+  </div>
+
+ </div>
+
+</section>
+
+
+<!-- PARTNERBEREICH -->
+
+<section class="section partner-section" id="partner">
+
+ <div class="wrap partner-grid">
+
+  <div>
+
+   <h2>
+    Für Handwerker und Partnerbetriebe
+   </h2>
+
+   <p>
+    Werden Sie Partner von Notdienst 24
+    und erhalten Sie passende Kundenanfragen
+    für Ihr Gewerk und Ihr Einsatzgebiet.
+   </p>
+
+   <p>
+    Sie haben bereits einen Zugang?
+    Melden Sie sich im Partnerbereich an.
+    Neue Betriebe können sich dort registrieren.
+   </p>
+
+   <div class="actions">
+
+    <a class="btn red" href="Partner.html">
+     Zum Partnerbereich
+    </a>
+
+   </div>
+
+  </div>
+
+
+  <div class="partner-benefits">
+
+   <h3>Ihr Partner-Dashboard</h3>
+
+   <ul>
+
+    <li>
+     <span class="check" aria-hidden="true">✓</span>
+     Unternehmen registrieren
+    </li>
+
+    <li>
+     <span class="check" aria-hidden="true">✓</span>
+     Verfügbarkeit selbst einstellen
+    </li>
+
+    <li>
+     <span class="check" aria-hidden="true">✓</span>
+     Passende Aufträge annehmen
+    </li>
+
+    <li>
+     <span class="check" aria-hidden="true">✓</span>
+     Aufträge bearbeiten und abschließen
+    </li>
+
+    <li>
+     <span class="check" aria-hidden="true">✓</span>
+     Auftragshistorie einsehen
+    </li>
+
+   </ul>
+
+  </div>
+
+ </div>
+
+</section>
+
+</main>
+
+
+<!-- FUSSBEREICH -->
+
+<footer>
+
+ <div class="wrap">
+
+  <div class="footer-row">
+
+   <strong>NOTDIENST 24</strong>
+
+   <div class="footer-links">
+
+    <a href="Kunden.html">
+     Notdienst
+    </a>
+
+    <a href="Partner.html">
+     Partnerbereich
+    </a>
+
+    <a href="Verwaltung.html">
+     Admin-Zugang
+    </a>
+
+   </div>
+
+  </div>
+
+  <p class="footer-note">
+   Konzeptdemo – keine echte Vermittlung
+   und keine echte Zahlung.
+  </p>
+
+ </div>
+
+</footer>
+
+</body>
+</html>
