@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -50,89 +49,66 @@ input,select{width:100%;padding:11px;border:1px solid #ccd2dc;border-radius:6px;
 .offer-card .order-details p{display:flex;justify-content:space-between;gap:12px}
 .offer-card .btn{width:100%;margin-right:0}
 .offer-note{font-size:13px;color:#667085}
-.offer-label{display:block;margin-bottom:8px}
+.account-panel{margin-top:24px;border-color:#efc4c6}
+.account-panel h2{margin-top:0;font-size:20px}
+.account-panel p{max-width:760px}
+.btn.danger-outline{background:#fff;color:#a61b1b;border:1px solid #d71920}
+.btn.danger-outline:hover:not(:disabled){background:#fff0f0}
+.status[hidden]{display:none}
+button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
 @media(max-width:760px){
- .layout,.price-grid,.offer-layout{grid-template-columns:1fr}
+.layout,.price-grid,.offer-layout{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
-
 <header>
 <a href="index.html">NOTDIENST 24 · Partnerbereich</a>
 <a href="index.html">Startseite</a>
 </header>
 
 <main class="wrap">
-
 <h1>Partnerbereich</h1>
-
 <div id="notice" class="status">
 Bitte anmelden oder einen Partnerzugang registrieren.
 </div>
 
-<!-- ANMELDUNG -->
-
 <section id="authView" class="panel">
-
 <h2>Partner-Anmeldung</h2>
-
 <p class="muted">
-Melde dich mit deinem persönlichen Zugang an
-oder registriere deinen Handwerksbetrieb.
+Melde dich mit deinem persönlichen Zugang an oder registriere deinen Handwerksbetrieb.
 </p>
 
 <div class="field">
 <label for="email">E-Mail-Adresse</label>
-<input id="email" type="email"
-autocomplete="username"
-placeholder="name@betrieb.de">
+<input id="email" type="email" autocomplete="username" placeholder="name@betrieb.de">
 </div>
 
 <div class="field">
 <label for="password">Passwort</label>
-<input id="password" type="password"
-autocomplete="current-password"
-placeholder="Mindestens 8 Zeichen">
+<input id="password" type="password" autocomplete="current-password" placeholder="Mindestens 8 Zeichen">
 </div>
 
-<button class="btn" id="loginBtn" type="button">
-Anmelden
-</button>
+<button class="btn" id="loginBtn" type="button">Anmelden</button>
+<button class="btn secondary" id="signupBtn" type="button">Neuen Betrieb registrieren</button>
 
-<button class="btn secondary" id="signupBtn" type="button">
-Neuen Betrieb registrieren
-</button>
-
-<p>
-<small>
-Bitte verwende ein sicheres Passwort und teile es niemals mit anderen.
-</small>
-</p>
-
+<p><small>Bitte verwende ein sicheres Passwort und teile es niemals mit anderen.</small></p>
 </section>
 
-<!-- BETRIEBSDATEN -->
-
 <section id="profileView" class="panel hidden">
-
 <h2>Betriebsdaten</h2>
-
 <p class="muted">
-Bitte trage deine Unternehmensdaten ein.
-Diese Angaben werden gespeichert und anschließend von Notdienst 24 geprüft.
+Bitte trage deine Unternehmensdaten ein. Diese Angaben werden gespeichert und anschließend von Notdienst 24 geprüft.
 </p>
 
 <div class="field">
 <label for="business">Betriebsname</label>
-<input id="business" autocomplete="organization"
-placeholder="z. B. Muster Elektro GmbH">
+<input id="business" autocomplete="organization" placeholder="z. B. Muster Elektro GmbH">
 </div>
 
 <div class="field">
 <label for="trade">Gewerk</label>
-
 <select id="trade">
 <option>Elektriker</option>
 <option>Sanitär</option>
@@ -141,289 +117,186 @@ placeholder="z. B. Muster Elektro GmbH">
 <option>Schreiner</option>
 <option>Sonstiges</option>
 </select>
-
 </div>
 
 <div class="field">
 <label for="phone">Telefonnummer</label>
-<input id="phone" type="tel"
-autocomplete="tel" placeholder="Telefonnummer">
+<input id="phone" type="tel" autocomplete="tel" placeholder="Telefonnummer">
 </div>
 
 <div class="field">
 <label for="plz">Haupt-PLZ des Einsatzgebiets</label>
-<input id="plz" inputmode="numeric"
-maxlength="5" placeholder="z. B. 80331">
+<input id="plz" inputmode="numeric" maxlength="5" placeholder="z. B. 80331">
 </div>
 
 <button class="btn" id="saveProfileBtn" type="button">
 Betriebsdaten speichern
 </button>
-
 </section>
 
-<!-- PARTNER-DASHBOARD -->
-
 <section id="dashboardView" class="hidden">
-
 <div class="panel">
-
 <div class="topline">
-
 <h2>Mein Partner-Dashboard</h2>
-
-<button class="btn secondary" id="logoutBtn" type="button">
-Abmelden
-</button>
-
+<button class="btn secondary" id="logoutBtn" type="button">Abmelden</button>
 </div>
 
 <p id="approvalText" class="status"></p>
-
 <div id="businessSummary"></div>
 
 <div style="margin-top:20px">
-
 <label style="display:flex;align-items:center;gap:10px">
 <input style="width:auto" type="checkbox" id="online">
 Jetzt verfügbar
 </label>
-
+</div>
+<p><small>Nur freigeschaltete Betriebe können Aufträge erhalten.</small></p>
 </div>
 
-<p><small>
-Nur freigeschaltete Betriebe können Aufträge erhalten.
-</small></p>
-
-</div>
-
-<!-- PREISVORGABEN -->
+<div id="partnerOperations">
 
 <section class="panel" aria-labelledby="priceHeading">
-
 <h2 id="priceHeading">Meine Notdienstkonditionen</h2>
-
 <p class="muted">
-Hinterlege deine Standardpreise netto.
-Sie werden als Grundlage für neue Angebote verwendet.
+Hinterlege deine Standardpreise netto. Sie werden als Grundlage für neue Angebote verwendet.
 </p>
 
-<div id="priceMessage" class="status" role="status">
-Preisvorgaben werden geladen.
-</div>
+<div id="priceMessage" class="status" role="status">Preisvorgaben werden geladen.</div>
 
 <form id="priceForm">
-
 <div class="price-grid">
-
 <div class="field">
 <label for="priceTravel">Anfahrtspauschale (€ netto)</label>
-<input id="priceTravel" type="number"
-min="0" max="100000" step="0.01"
-inputmode="decimal"
-placeholder="z. B. 39,00" required disabled>
+<input id="priceTravel" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="z. B. 39,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceSurcharge">Notdienstzuschlag (€ netto)</label>
-<input id="priceSurcharge" type="number"
-min="0" max="100000" step="0.01"
-inputmode="decimal"
-placeholder="z. B. 49,00" required disabled>
+<input id="priceSurcharge" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="z. B. 49,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceHourly">Arbeitspreis pro Stunde (€ netto)</label>
-<input id="priceHourly" type="number"
-min="0" max="100000" step="0.01"
-inputmode="decimal"
-placeholder="z. B. 89,00" required disabled>
+<input id="priceHourly" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="z. B. 89,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceMaterial">Materialpauschale (€ netto)</label>
-<input id="priceMaterial" type="number"
-min="0" max="100000" step="0.01"
-inputmode="decimal"
-placeholder="z. B. 15,00" required disabled>
+<input id="priceMaterial" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="z. B. 15,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceVat">Mehrwertsteuersatz</label>
-
 <select id="priceVat" required disabled>
 <option value="">Bitte auswählen</option>
 <option value="19">19 %</option>
 <option value="7">7 %</option>
 <option value="0">0 % / keine MwSt. berechnet</option>
 </select>
-
 </div>
-
 </div>
 
 <div class="price-totals" aria-live="polite">
-
 <strong>Beispielrechnung für eine Arbeitsstunde</strong>
 
-<div class="price-row">
-<span>Handwerkerkosten netto</span>
-<strong id="priceNet">–</strong>
-</div>
-
-<div class="price-row">
-<span>Mehrwertsteuer</span>
-<strong id="priceTax">–</strong>
-</div>
-
-<div class="price-row">
-<span>Handwerkerkosten brutto</span>
-<strong id="priceGross">–</strong>
-</div>
-
-<div class="price-row">
-<span>Demo-Vermittlungsgebühr</span>
-<strong>49,00 €</strong>
-</div>
-
-<div class="price-row total">
-<span>Gesamt bei 1 Std. Arbeit</span>
-<strong id="priceTotal">–</strong>
-</div>
-
+<div class="price-row"><span>Handwerkerkosten netto</span><strong id="priceNet">–</strong></div>
+<div class="price-row"><span>Mehrwertsteuer</span><strong id="priceTax">–</strong></div>
+<div class="price-row"><span>Handwerkerkosten brutto</span><strong id="priceGross">–</strong></div>
+<div class="price-row"><span>Demo-Vermittlungsgebühr</span><strong>49,00 €</strong></div>
+<div class="price-row total"><span>Gesamt bei 1 Std. Arbeit</span><strong id="priceTotal">–</strong></div>
 </div>
 
 <p class="price-help">
 Zusätzliche Arbeitszeit und Material außerhalb der Pauschale werden separat abgestimmt.
-Diese gespeicherten Preisvorgaben werden bei einer Angebotsabgabe
-als feste Konditionen übernommen.
+Diese gespeicherten Preisvorgaben werden bei einer Angebotsabgabe als feste Konditionen übernommen.
 </p>
 
-<button class="btn" type="submit" id="priceSave" disabled>
-Preisvorgaben speichern
-</button>
-
+<button class="btn" type="submit" id="priceSave" disabled>Preisvorgaben speichern</button>
 </form>
-
 </section>
-
-<!-- NEU: ECHTZEIT-ANGEBOTE -->
 
 <section class="offer-layout" aria-label="Echtzeit-Angebote">
-
 <div>
-
 <h2>Neue Notdienstanfragen · Angebote</h2>
-
 <p class="offer-note">
-Kunden sammeln Angebote bis zu zehn Minuten.
-Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
+Kunden sammeln Angebote bis zu zehn Minuten. Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
 </p>
-
-<div id="offerJobs">
-<div class="empty">Anfragen werden geladen.</div>
-</div>
-
+<div id="offerJobs"><div class="empty">Anfragen werden geladen.</div></div>
 </div>
 
 <div>
-
 <h2>Meine abgegebenen Angebote</h2>
-
-<div id="offerSent">
-<div class="empty">Angebote werden geladen.</div>
+<div id="offerSent"><div class="empty">Angebote werden geladen.</div></div>
 </div>
-
-</div>
-
 </section>
-
-<!-- BESTEHENDE AUFTRAGSÜBERSICHT -->
 
 <div class="layout">
-
 <section>
-
 <h2>Offene Anfragen (bisheriger Ablauf)</h2>
-
-<div id="jobs">
-<div class="empty">Anfragen werden geladen.</div>
-</div>
-
+<div id="jobs"><div class="empty">Anfragen werden geladen.</div></div>
 </section>
 
 <section>
-
 <h2>Meine laufenden Aufträge</h2>
-
-<div id="history">
-<div class="empty">
-Deine angenommenen Aufträge werden geladen.
-</div>
-</div>
+<div id="history"><div class="empty">Deine angenommenen Aufträge werden geladen.</div></div>
 
 <section class="order-history">
-
 <h2>Auftragshistorie</h2>
-
-<div id="completedHistory">
-<div class="empty">
-Abgeschlossene Aufträge werden geladen.
-</div>
-</div>
-
+<div id="completedHistory"><div class="empty">Abgeschlossene Aufträge werden geladen.</div></div>
 </section>
-
 </section>
+</div>
 
 </div>
 
-</section>
+<section class="panel account-panel" aria-labelledby="accountHeading">
+<h2 id="accountHeading">Konto und Einstellungen</h2>
+<p id="accountDeleteDescription" class="muted">
+Wenn du dein Partnerkonto löschst, endet der Zugriff auf den Partnerbereich.
+Bereits abgeschlossene Aufträge und Angebote bleiben in der Historie erhalten.
+Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
+</p>
 
+<div id="accountDeleteMessage" class="status" role="status" hidden></div>
+
+<button class="btn danger-outline" id="deleteAccountBtn" type="button">
+Partnerkonto endgültig löschen
+</button>
+</section>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-
 (() => {
-
 'use strict';
 
-const SUPABASE_URL =
-'https://hrrerupphqqtmcnhazud.supabase.co';
+const SUPABASE_URL = 'https://hrrerupphqqtmcnhazud.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
-const SUPABASE_KEY =
-'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
-
-if(!window.supabase) {
-
+if(!window.supabase){
  document.getElementById('notice').textContent =
  'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte lade die Seite erneut.';
-
- document.getElementById('notice').className =
- 'status error';
-
+ document.getElementById('notice').className='status error';
  return;
-
 }
 
-const client =
-window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+let currentUser=null;
+let partner=null;
+let jobsTimer=null;
+let authBusy=false;
+let accountDeleteBusy=false;
+let accountStateUncertain=false;
+let jobsBusy=false;
+let historyGeneration=0;
+let historyFlight=null;
 
-let currentUser = null;
-let partner = null;
-let jobsTimer = null;
-let authBusy = false;
-let jobsBusy = false;
-let historyGeneration = 0;
-let historyFlight = null;
+const busyActions=new Map();
 
-const busyActions = new Map();
-
-const priceFields = [
+const priceFields=[
  ['priceTravel','anfahrt'],
  ['priceSurcharge','notdienstzuschlag'],
  ['priceHourly','arbeitspreis'],
@@ -431,15 +304,12 @@ const priceFields = [
  ['priceVat','mwst']
 ];
 
-const priceMoney = new Intl.NumberFormat(
- 'de-DE',
- {style:'currency',currency:'EUR'}
-);
+const priceMoney=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
 
-let priceGeneration = 0;
-let pricesReady = false;
-let pricesBusy = false;
-let pricesSaved = null;
+let priceGeneration=0;
+let pricesReady=false;
+let pricesBusy=false;
+let pricesSaved=null;
 
 let offerGeneration=0;
 let offerFlight=null;
@@ -452,292 +322,169 @@ let sentSignature='';
 const offerDrafts=new Map();
 const offerSubmits=new Map();
 
-
-// MELDUNGEN
-
-function message(text,type='') {
-
- $('notice').textContent = text;
-
- $('notice').className =
- 'status' + (type ? ' ' + type : '');
-
+function message(text,type=''){
+ $('notice').textContent=text;
+ $('notice').className='status'+(type?' '+type:'');
 }
 
-
-// ANSICHTEN
-
-function showView(view) {
-
- if(view !== 'dashboard') {
+function showView(view){
+ if(view!=='dashboard'){
+  $('accountDeleteMessage').hidden=true;
   clearAssignedJobs();
   resetOffers();
   resetPrices();
  }
-
- $('authView').classList.toggle(
- 'hidden',view !== 'auth'
- );
-
- $('profileView').classList.toggle(
- 'hidden',view !== 'profile'
- );
-
- $('dashboardView').classList.toggle(
- 'hidden',view !== 'dashboard'
- );
-
+ $('authView').classList.toggle('hidden',view!=='auth');
+ $('profileView').classList.toggle('hidden',view!=='profile');
+ $('dashboardView').classList.toggle('hidden',view!=='dashboard');
 }
 
-
-function esc(value) {
-
- return String(value ?? '').replace(/[&<>"']/g,c => ({
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;',
   '<':'&lt;',
   '>':'&gt;',
   '"':'&quot;',
   "'":'&#39;'
  }[c]));
-
 }
 
-
-function stopJobsRefresh() {
-
- if(jobsTimer) {
-  clearInterval(jobsTimer);
- }
-
- jobsTimer = null;
-
+function stopJobsRefresh(){
+ if(jobsTimer)clearInterval(jobsTimer);
+ jobsTimer=null;
 }
-
 
 // PREISVORGABEN
 
 function priceMessage(text,type=''){
-
  $('priceMessage').textContent=text;
-
- $('priceMessage').className=
- 'status'+(type?' '+type:'');
-
+ $('priceMessage').className='status'+(type?' '+type:'');
 }
 
 function priceEditable(){
-
- return !!currentUser && !!partner &&
+ return !!currentUser&&!!partner&&
+ !accountDeleteBusy&&!accountStateUncertain&&
  ['approved','pending'].includes(partner.status);
-
 }
 
 function priceControls(){
+ const locked=!pricesReady||pricesBusy||!priceEditable();
 
- const locked=
- !pricesReady||pricesBusy||!priceEditable();
-
- for(const [id] of priceFields){
-
-  $(id).disabled=locked;
-
- }
+ for(const [id] of priceFields)$(id).disabled=locked;
 
  $('priceSave').disabled=locked;
-
  paintOfferJobs();
-
 }
 
 function resetPrices(){
-
  priceGeneration++;
-
  pricesReady=false;
  pricesBusy=false;
  pricesSaved=null;
 
- for(const [id] of priceFields){
-
-  $(id).value='';
-
- }
+ for(const [id] of priceFields)$(id).value='';
 
  priceControls();
  renderPriceTotals();
-
  priceMessage('Preisvorgaben werden geladen.');
-
 }
 
 function readPrices(){
-
  const v={};
 
  for(const [id,key] of priceFields){
-
   const raw=$(id).value.trim();
-
   if(raw==='')return null;
 
   const n=Number(raw);
 
-  if(
-   !Number.isFinite(n)||
-   n<0||
-   n>100000||
-   Math.abs(n*100-Math.round(n*100))>0.000001
-  )return null;
+  if(!Number.isFinite(n)||n<0||n>100000||
+     Math.abs(n*100-Math.round(n*100))>0.000001)
+   return null;
 
   v[key]=n;
-
  }
 
  return [0,7,19].includes(v.mwst)?v:null;
-
 }
 
-
 function renderPriceTotals(){
-
  const v=readPrices();
 
  if(!v){
-
-  for(const id of [
-   'priceNet','priceTax','priceGross','priceTotal'
-  ]){
-
+  for(const id of ['priceNet','priceTax','priceGross','priceTotal']){
    $(id).textContent='–';
-
   }
-
   return;
-
  }
 
- const net=[
-  v.anfahrt,
-  v.notdienstzuschlag,
-  v.arbeitspreis,
-  v.materialpauschale
- ].reduce((a,b)=>a+Math.round(b*100),0);
+ const net=[v.anfahrt,v.notdienstzuschlag,v.arbeitspreis,v.materialpauschale]
+ .reduce((a,b)=>a+Math.round(b*100),0);
 
  const tax=Math.round(net*v.mwst/100);
 
- $('priceNet').textContent=
- priceMoney.format(net/100);
-
- $('priceTax').textContent=
- priceMoney.format(tax/100);
-
- $('priceGross').textContent=
- priceMoney.format((net+tax)/100);
-
- $('priceTotal').textContent=
- priceMoney.format((net+tax+4900)/100);
-
+ $('priceNet').textContent=priceMoney.format(net/100);
+ $('priceTax').textContent=priceMoney.format(tax/100);
+ $('priceGross').textContent=priceMoney.format((net+tax)/100);
+ $('priceTotal').textContent=priceMoney.format((net+tax+4900)/100);
 }
 
 function fillPrices(data){
-
  for(const [id,key] of priceFields){
-
-  $(id).value=
-  data?.[key]==null?'':String(data[key]);
-
+  $(id).value=data?.[key]==null?'':String(data[key]);
  }
-
  renderPriceTotals();
-
  pricesSaved=readPrices();
-
 }
 
 function priceContext(){
-
  const generation=priceGeneration;
-
  const userId=currentUser?.id;
-
  const partnerId=partner?.id;
 
- return ()=>generation===priceGeneration &&
- !!userId && !!partnerId &&
- currentUser?.id===userId &&
- partner?.id===partnerId;
-
+ return ()=>generation===priceGeneration&&!!userId&&!!partnerId&&
+ currentUser?.id===userId&&partner?.id===partnerId;
 }
 
-
-// PREISE LADEN
-
 async function loadPrices(){
-
  resetPrices();
-
  if(!currentUser||!partner)return;
 
  const valid=priceContext();
-
  pricesBusy=true;
-
  priceControls();
 
  try{
-
-  const {data,error}=await client.rpc(
-   'nd24_get_partner_prices'
-  );
+  const {data,error}=await client.rpc('nd24_get_partner_prices');
 
   if(!valid())return;
-
   if(error)throw error;
 
   fillPrices(data);
-
   pricesReady=true;
 
   priceMessage(
-
    !priceEditable()
    ?'Dein Betrieb kann derzeit keine Preise ändern.'
-
    :pricesSaved
    ?'Deine gespeicherten Preisvorgaben wurden geladen.'
-
    :'Noch keine Preise hinterlegt. Bitte alle Felder ausfüllen.'
-
   );
 
  }catch(e){
-
   if(valid())priceMessage(
-   'Preise konnten nicht geladen werden: '+
-   (e.message||'Unbekannter Fehler')+
-   '. Bitte Seite neu laden.',
-   'error'
+   'Preise konnten nicht geladen werden: '+(e.message||'Unbekannter Fehler')+
+   '. Bitte Seite neu laden.','error'
   );
-
  }finally{
-
   if(valid()){
-
    pricesBusy=false;
-
    priceControls();
-
   }
-
  }
-
 }
 
-
-// PREISE SPEICHERN
-
 async function savePrices(event){
-
  event.preventDefault();
 
  if(!pricesReady||pricesBusy||!priceEditable())return;
@@ -745,1837 +492,1107 @@ async function savePrices(event){
  const v=readPrices();
 
  if(!v){
-
-  priceMessage(
-   'Bitte gültige Preise mit maximal zwei Nachkommastellen und einen MwSt.-Satz eingeben.',
-   'error'
-  );
-
+  priceMessage('Bitte gültige Preise mit maximal zwei Nachkommastellen und einen MwSt.-Satz eingeben.','error');
   return;
-
  }
 
  const valid=priceContext();
-
  pricesBusy=true;
-
  priceControls();
-
  priceMessage('Preisvorgaben werden gespeichert.');
 
  try{
-
-  const {data,error}=await client.rpc(
-
-   'nd24_save_partner_prices',
-
-   {
-    p_anfahrt:v.anfahrt,
-    p_notdienstzuschlag:v.notdienstzuschlag,
-    p_arbeitspreis:v.arbeitspreis,
-    p_materialpauschale:v.materialpauschale,
-    p_mwst:v.mwst
-   }
-
-  );
+  const {data,error}=await client.rpc('nd24_save_partner_prices',{
+   p_anfahrt:v.anfahrt,
+   p_notdienstzuschlag:v.notdienstzuschlag,
+   p_arbeitspreis:v.arbeitspreis,
+   p_materialpauschale:v.materialpauschale,
+   p_mwst:v.mwst
+  });
 
   if(!valid())return;
-
   if(error)throw error;
 
-  if(!data||priceFields.some(([,key])=>data[key]==null)){
-
-   throw new Error(
-    'Speicherung konnte nicht bestätigt werden'
-   );
-
-  }
+  if(!data||priceFields.some(([,key])=>data[key]==null))
+   throw new Error('Speicherung konnte nicht bestätigt werden');
 
   fillPrices(data);
 
-  if(!pricesSaved){
+  if(!pricesSaved)throw new Error('Ungültige Preisantwort');
 
-   throw new Error('Ungültige Preisantwort');
-
-  }
-
-  priceMessage(
-   'Deine Preisvorgaben wurden gespeichert.',
-   'success'
-  );
+  priceMessage('Deine Preisvorgaben wurden gespeichert.','success');
 
  }catch(e){
-
-  if(valid())priceMessage(
-   'Preise konnten nicht gespeichert werden: '+
-   (e.message||'Unbekannter Fehler'),
-   'error'
-  );
-
+  if(valid())priceMessage('Preise konnten nicht gespeichert werden: '+(e.message||'Unbekannter Fehler'),'error');
  }finally{
-
   if(valid()){
-
    pricesBusy=false;
-
    priceControls();
-
   }
-
  }
-
 }
 
 for(const [id] of priceFields){
-
  const changed=()=>{
-
   renderPriceTotals();
-
   if(pricesReady&&!pricesBusy){
-
    priceMessage('Noch nicht gespeicherte Änderungen.');
-
   }
-
  };
-
  $(id).addEventListener('input',changed);
-
  $(id).addEventListener('change',changed);
-
 }
 
 $('priceForm').addEventListener('submit',savePrices);
 
-
-// NEU: ANGEBOTSVERWALTUNG
+// ANGEBOTE
 
 function resetOffers(){
-
  offerGeneration++;
-
  offerFlight=null;
  offerJobsCache=[];
  offerJobError='';
  offerListReady=false;
  offerSignature='';
  sentSignature='';
-
  offerDrafts.clear();
  offerSubmits.clear();
-
  $('offerJobs').replaceChildren();
-
  $('offerSent').replaceChildren();
-
 }
-
 
 function offerContext(){
-
  const generation=offerGeneration;
-
  const userId=currentUser?.id;
-
  const partnerId=partner?.id;
-
- return ()=>generation===offerGeneration &&
- !!userId && !!partnerId &&
- currentUser?.id===userId &&
- partner?.id===partnerId;
-
+ return ()=>generation===offerGeneration&&!!userId&&!!partnerId&&
+ currentUser?.id===userId&&partner?.id===partnerId;
 }
-
 
 function offerEmpty(id,text){
-
  const el=document.createElement('div');
-
  el.className='empty';
-
  el.textContent=text;
-
  $(id).replaceChildren(el);
-
 }
-
-
-// BRUTTOPREIS EINES ANGEBOTS
 
 function grossOffer(v){
-
- const net=[
-  v.anfahrt,
-  v.notdienstzuschlag,
-  v.arbeitspreis,
-  v.materialpauschale
- ].reduce((a,b)=>a+Math.round(Number(b)*100),0);
-
- return (
-  net+Math.round(net*Number(v.mwst)/100)
- )/100;
-
+ const net=[v.anfahrt,v.notdienstzuschlag,v.arbeitspreis,v.materialpauschale]
+ .reduce((a,b)=>a+Math.round(Number(b)*100),0);
+ return (net+Math.round(net*Number(v.mwst)/100))/100;
 }
-
 
 function offerDetails(card,v){
-
  const box=document.createElement('div');
-
  box.className='order-details';
 
- detail(
-  box,
-  'Anfahrt netto',
-  priceMoney.format(Number(v.anfahrt))
- );
-
- detail(
-  box,
-  'Notdienstzuschlag netto',
-  priceMoney.format(Number(v.notdienstzuschlag))
- );
-
- detail(
-  box,
-  'Arbeitspreis pro Std. netto',
-  priceMoney.format(Number(v.arbeitspreis))
- );
-
- detail(
-  box,
-  'Materialpauschale netto',
-  priceMoney.format(Number(v.materialpauschale))
- );
-
- detail(
-  box,
-  'MwSt.',
-  String(v.mwst)+' %'
- );
-
- detail(
-  box,
-  'Handwerkerkosten bei 1 Std. brutto',
-  priceMoney.format(grossOffer(v))
- );
+ detail(box,'Anfahrt netto',priceMoney.format(Number(v.anfahrt)));
+ detail(box,'Notdienstzuschlag netto',priceMoney.format(Number(v.notdienstzuschlag)));
+ detail(box,'Arbeitspreis pro Std. netto',priceMoney.format(Number(v.arbeitspreis)));
+ detail(box,'Materialpauschale netto',priceMoney.format(Number(v.materialpauschale)));
+ detail(box,'MwSt.',String(v.mwst)+' %');
+ detail(box,'Handwerkerkosten bei 1 Std. brutto',priceMoney.format(grossOffer(v)));
 
  card.append(box);
-
 }
-
 
 function offerHeading(card,j){
-
  const h=document.createElement('h3');
-
- h.textContent=
- (j.gewerk||'Notdienst')+
- ' · PLZ '+
- (j.plz||'–');
-
+ h.textContent=(j.gewerk||'Notdienst')+' · PLZ '+(j.plz||'–');
  card.append(h);
-
 }
 
-
-// NEUE ANGEBOTSANFRAGEN ANZEIGEN
-
 function paintOfferJobs(){
-
  if(!currentUser||!partner)return;
 
- const available=
- partner.status==='approved'&&partner.online;
+ const available=partner.status==='approved'&&partner.online;
 
  const signature=JSON.stringify([
-
-  available,
-  offerListReady,
-  offerJobError,
-  offerJobsCache,
-  pricesReady,
-  pricesBusy,
-  pricesSaved,
-  [...offerSubmits.keys()]
-
+  available,offerListReady,offerJobError,offerJobsCache,
+  pricesReady,pricesBusy,pricesSaved,[...offerSubmits.keys()]
  ]);
 
  if(signature===offerSignature)return;
-
  offerSignature=signature;
 
  if(!available){
-
-  offerEmpty(
-   'offerJobs',
-   'Du bist offline oder noch nicht freigeschaltet.'
-  );
-
+  offerEmpty('offerJobs','Du bist offline oder noch nicht freigeschaltet.');
   return;
-
  }
-
  if(offerJobError){
-
   offerEmpty('offerJobs',offerJobError);
-
   return;
-
  }
-
  if(!offerListReady){
-
   offerEmpty('offerJobs','Anfragen werden geladen.');
-
   return;
-
  }
-
  if(!offerJobsCache.length){
-
-  offerEmpty(
-   'offerJobs',
-   'Aktuell keine passenden Angebotsanfragen.'
-  );
-
+  offerEmpty('offerJobs','Aktuell keine passenden Angebotsanfragen.');
   return;
-
  }
 
  const fragment=document.createDocumentFragment();
 
  for(const j of offerJobsCache){
-
   const card=document.createElement('article');
-
   card.className='job offer-card';
 
   offerHeading(card,j);
-
   detail(card,'Problem',j.beschreibung);
 
   const deadline=new Date(j.collect_until);
 
   if(!Number.isNaN(deadline.getTime())){
-
-   detail(
-    card,
-    'Angebotsabgabe bis',
-    deadline.toLocaleString('de-DE')
-   );
-
+   detail(card,'Angebotsabgabe bis',deadline.toLocaleString('de-DE'));
   }
 
   if(!pricesReady||!pricesSaved){
-
    const note=document.createElement('p');
-
-   note.textContent=
-   'Bitte zuerst deine Preisvorgaben speichern.';
-
+   note.textContent='Bitte zuerst deine Preisvorgaben speichern.';
    card.append(note);
-
   }else{
 
    const snapshot={...pricesSaved};
-
    offerDetails(card,snapshot);
 
    const form=document.createElement('form');
-
    const label=document.createElement('label');
-
    label.className='field';
-
-   label.textContent=
-   'Voraussichtliche Ankunft in Minuten ab Angebotsabgabe';
+   label.textContent='Voraussichtliche Ankunft in Minuten ab Angebotsabgabe';
 
    const input=document.createElement('input');
-
    input.type='number';
    input.min='1';
    input.max='1440';
    input.step='1';
    input.required=true;
    input.placeholder='z. B. 30';
-
    input.value=offerDrafts.get(j.id)||'';
-
-   input.disabled=
-   pricesBusy||offerSubmits.has(j.id);
+   input.disabled=pricesBusy||offerSubmits.has(j.id);
 
    input.addEventListener('input',()=>{
-
     offerDrafts.set(j.id,input.value);
-
    });
 
    label.append(input);
-
    form.append(label);
 
    const button=document.createElement('button');
-
    button.type='submit';
-
    button.className='btn';
-
-   button.textContent=
-
-   offerSubmits.has(j.id)
-
-   ?'Wird gespeichert …'
-
-   :'Angebot übermitteln';
-
-   button.disabled=
-   pricesBusy||offerSubmits.has(j.id);
+   button.textContent=offerSubmits.has(j.id)?'Wird gespeichert …':'Angebot übermitteln';
+   button.disabled=pricesBusy||offerSubmits.has(j.id);
 
    form.append(button);
 
    form.addEventListener('submit',e=>{
-
     e.preventDefault();
-
-    return submitOffer(
-     j,
-     input.value,
-     snapshot
-    );
-
+    return submitOffer(j,input.value,snapshot);
    });
 
    card.append(form);
-
   }
 
   fragment.append(card);
-
  }
-
  $('offerJobs').replaceChildren(fragment);
-
 }
 
-
-// EIGENE ABGEGEBENE ANGEBOTE ANZEIGEN
-
 function paintSentOffers(list){
-
  const signature=JSON.stringify(list);
-
  if(signature===sentSignature)return;
-
  sentSignature=signature;
 
  if(!list.length){
-
-  offerEmpty(
-   'offerSent',
-   'Du hast noch keine Angebote abgegeben.'
-  );
-
+  offerEmpty('offerSent','Du hast noch keine Angebote abgegeben.');
   return;
-
  }
 
  const fragment=document.createDocumentFragment();
 
  const labels={
-
-  offered:[
-   'Wartet auf Kundenentscheidung',
-   'order-waiting'
-  ],
-
-  selected:[
-   'Vom Kunden ausgewählt · Demo-Zahlung',
-   'order-confirmed'
-  ],
-
-  rejected:[
-   'Vom Kunden abgelehnt',
-   'order-waiting'
-  ],
-
-  released:[
-   'Nicht beauftragt · freigegeben',
-   'order-waiting'
-  ],
-
-  expired:[
-   'Angebot abgelaufen',
-   'order-waiting'
-  ]
-
+  offered:['Wartet auf Kundenentscheidung','order-waiting'],
+  selected:['Vom Kunden ausgewählt · Demo-Zahlung','order-confirmed'],
+  rejected:['Vom Kunden abgelehnt','order-waiting'],
+  released:['Nicht beauftragt · freigegeben','order-waiting'],
+  expired:['Angebot abgelaufen','order-waiting']
  };
 
  for(const o of list){
-
   const card=document.createElement('article');
-
   card.className='job offer-card';
 
   const badge=document.createElement('span');
-
-  const label=labels[o.status]||
-   ['Status unbekannt','order-waiting'];
+  const label=labels[o.status]||['Status unbekannt','order-waiting'];
 
   badge.className='order-badge '+label[1];
-
   badge.textContent=label[0];
 
   card.append(badge);
-
   offerHeading(card,o);
-
-  detail(
-   card,
-   'Ankunft ab Angebotsabgabe',
-   o.ankunft_minuten+' Minuten'
-  );
+  detail(card,'Ankunft ab Angebotsabgabe',o.ankunft_minuten+' Minuten');
 
   const created=new Date(o.created_at);
 
   if(!Number.isNaN(created.getTime())){
-
-   detail(
-    card,
-    'Abgegeben',
-    created.toLocaleString('de-DE')
-   );
-
+   detail(card,'Abgegeben',created.toLocaleString('de-DE'));
   }
 
   offerDetails(card,o);
-
   fragment.append(card);
-
  }
 
  $('offerSent').replaceChildren(fragment);
-
 }
 
-
-// ANGEBOTE AUS SUPABASE LADEN
-
 async function renderOfferArea(){
-
- if(!currentUser||!partner||offerFlight)return;
+ if(!currentUser||!partner||offerFlight||accountDeleteBusy||
+ accountStateUncertain||partner.status==='deleted')return;
 
  const valid=offerContext();
-
  const request={};
-
  offerFlight=request;
 
  try{
-
   const [matching,own]=await Promise.all([
-
    partner.status==='approved'&&partner.online
-
-    ?client.rpc('nd24_get_offer_jobs')
-
-    :Promise.resolve({data:[],error:null}),
-
+   ?client.rpc('nd24_get_offer_jobs')
+   :Promise.resolve({data:[],error:null}),
    client.rpc('nd24_get_my_offers')
-
   ]);
 
   if(!valid()||offerFlight!==request)return;
 
   offerListReady=true;
+  offerJobError=matching.error?'Anfragen konnten nicht geladen werden: '+matching.error.message:'';
 
-  offerJobError=
-
-  matching.error
-
-  ?'Anfragen konnten nicht geladen werden: '+matching.error.message
-
-  :'';
-
-  offerJobsCache=
-
-  matching.error
-
-  ?[]
-
-  :(Array.isArray(matching.data)?matching.data:[]);
-
+  offerJobsCache=matching.error?[]:(Array.isArray(matching.data)?matching.data:[]);
   paintOfferJobs();
 
   if(own.error){
-
    sentSignature='';
-
-   offerEmpty(
-    'offerSent',
-    'Angebote konnten nicht geladen werden: '+own.error.message
-   );
-
+   offerEmpty('offerSent','Angebote konnten nicht geladen werden: '+own.error.message);
   }else{
-
-   paintSentOffers(
-    Array.isArray(own.data)?own.data:[]
-   );
-
+   paintSentOffers(Array.isArray(own.data)?own.data:[]);
   }
 
  }catch(e){
-
   if(valid()&&offerFlight===request){
-
-   offerJobError=
-   'Angebote konnten nicht geladen werden: '+
-   (e.message||'Unbekannter Fehler');
-
+   offerJobError='Angebote konnten nicht geladen werden: '+(e.message||'Unbekannter Fehler');
    offerJobsCache=[];
-
    offerListReady=true;
-
    paintOfferJobs();
-
    sentSignature='';
-
    offerEmpty('offerSent',offerJobError);
-
   }
-
  }finally{
-
-  if(offerFlight===request){
-
-   offerFlight=null;
-
-  }
-
+  if(offerFlight===request)offerFlight=null;
  }
-
 }
 
-
-// ANGEBOT VERBINDLICH ÜBERMITTELN
-
 async function submitOffer(job,raw,snapshot){
-
- if(
-  !currentUser||
-  !partner||
-  partner.status!=='approved'||
-  !partner.online||
-  !pricesReady||
-  !pricesSaved||
-  pricesBusy||
-  offerSubmits.has(job.id)
- )return;
+ if(!currentUser||!partner||partner.status!=='approved'||!partner.online||
+ !pricesReady||!pricesSaved||pricesBusy||offerSubmits.has(job.id))return;
 
  const arrival=Number(raw);
 
- if(
-  String(raw).trim()===''||
-  !Number.isInteger(arrival)||
-  arrival<1||
-  arrival>1440
- ){
-
-  message(
-   'Bitte eine gültige Ankunftszeit zwischen 1 und 1440 Minuten eingeben.',
-   'error'
-  );
-
+ if(String(raw).trim()===''||!Number.isInteger(arrival)||arrival<1||arrival>1440){
+  message('Bitte eine gültige Ankunftszeit zwischen 1 und 1440 Minuten eingeben.','error');
   return;
-
  }
 
- if(priceFields.some(
-  ([,key])=>snapshot[key]!==pricesSaved[key]
- )){
-
+ if(priceFields.some(([,key])=>snapshot[key]!==pricesSaved[key])){
   offerSignature='';
-
   paintOfferJobs();
-
-  message(
-   'Bitte prüfe die aktualisierten Preisvorgaben.',
-   'error'
-  );
-
+  message('Bitte prüfe die aktualisierten Preisvorgaben.','error');
   return;
-
  }
 
  const valid=offerContext();
-
  const request={};
 
  offerSubmits.set(job.id,request);
-
  offerDrafts.set(job.id,String(arrival));
 
  paintOfferJobs();
 
  try{
-
-  const {data,error}=await client.rpc(
-
-   'nd24_submit_job_offer_checked',
-
-   {
-
-    p_job_id:job.id,
-
-    p_ankunft_minuten:arrival,
-
-    p_expected_prices:snapshot
-
-   }
-
-  );
+  const {data,error}=await client.rpc('nd24_submit_job_offer_checked',{
+   p_job_id:job.id,
+   p_ankunft_minuten:arrival,
+   p_expected_prices:snapshot
+  });
 
   if(!valid())return;
-
   if(error)throw error;
 
   if(typeof data!=='string'||!data){
-
-   throw new Error(
-    'Das Angebot konnte nicht bestätigt werden.'
-   );
-
+   throw new Error('Das Angebot konnte nicht bestätigt werden.');
   }
 
   offerDrafts.delete(job.id);
+  offerJobsCache=offerJobsCache.filter(j=>j.id!==job.id);
 
-  offerJobsCache=offerJobsCache.filter(
-   j=>j.id!==job.id
-  );
-
-  message(
-   'Angebot übermittelt. Du wartest jetzt auf die Kundenentscheidung.',
-   'success'
-  );
+  message('Angebot übermittelt. Du wartest jetzt auf die Kundenentscheidung.','success');
 
  }catch(e){
-
-  if(valid()){
-
-   message(
-    'Angebot konnte nicht übermittelt werden: '+
-    (e.message||'Unbekannter Fehler'),
-    'error'
-   );
-
-  }
-
+  if(valid())message('Angebot konnte nicht übermittelt werden: '+(e.message||'Unbekannter Fehler'),'error');
  }finally{
-
   if(valid()&&offerSubmits.get(job.id)===request){
-
    offerSubmits.delete(job.id);
-
    paintOfferJobs();
-
    offerFlight=null;
-
    await renderOfferArea();
-
   }
-
  }
-
 }
-
 
 // PARTNERDATEN LADEN
 
-async function loadPartnerOnce() {
+async function loadPartnerOnce(){
+ const userId=currentUser?.id;
+ if(!userId)return;
 
- const {data,error} = await client
- .from('partner')
- .select(
-  'id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status'
- )
- .eq('user_id',currentUser.id)
+ const {data,error}=await client.from('partner')
+ .select('id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status')
+ .eq('user_id',userId)
  .maybeSingle();
 
- if(error) throw error;
+ if(error)throw error;
+ if(currentUser?.id!==userId)return;
 
- partner = data;
+ accountStateUncertain=false;
+ partner=data;
 
- if(!partner) {
-
+ if(!partner){
   showView('profile');
-
-  message(
-   'Bitte vervollständige jetzt deine Betriebsdaten.'
-  );
-
+  message('Bitte vervollständige jetzt deine Betriebsdaten.');
   return;
-
  }
 
  showView('dashboard');
 
- $('businessSummary').textContent =
-  partner.betrieb_name +
-  ' · ' + partner.gewerk +
-  ' · PLZ ' + partner.plz;
+ $('businessSummary').textContent=
+ partner.betrieb_name+' · '+partner.gewerk+' · PLZ '+partner.plz;
 
  const approved=partner.status==='approved';
+ const deleted=partner.status==='deleted';
 
- $('online').checked=!!partner.online;
+ $('online').checked=approved&&!!partner.online;
+ $('online').disabled=!approved||accountDeleteBusy;
 
- $('online').disabled=!approved;
+ renderAccountControls();
+
+ if(deleted){
+  stopJobsRefresh();
+  clearAssignedJobs();
+  resetOffers();
+  resetPrices();
+
+  $('approvalText').textContent=
+  'Dein Betrieb ist deaktiviert. Falls die Kontolöschung noch nicht abgeschlossen ist, kannst du sie unten erneut versuchen.';
+  $('approvalText').className='status error';
+
+  return;
+ }
 
  if(approved){
-
-  $('approvalText').textContent=
-   'Dein Betrieb ist freigeschaltet.';
-
-  $('approvalText').className=
-   'status success';
-
+  $('approvalText').textContent='Dein Betrieb ist freigeschaltet.';
+  $('approvalText').className='status success';
+ }else if(partner.status==='suspended'){
+  $('approvalText').textContent='Dein Betrieb ist gesperrt.';
+  $('approvalText').className='status error';
  }else{
-
-  $('approvalText').textContent=
-   'Dein Betrieb wartet auf die Freischaltung durch Notdienst 24.';
-
+  $('approvalText').textContent='Dein Betrieb wartet auf die Freischaltung durch Notdienst 24.';
   $('approvalText').className='status';
-
  }
 
- await Promise.all([
-  loadPrices(),
-  refreshAllJobs()
- ]);
+ await Promise.all([loadPrices(),refreshAllJobs()]);
 
- if(currentUser&&partner){
-
+ if(currentUser&&partner&&partner.status!=='deleted'&&!accountDeleteBusy){
   startJobsRefresh();
-
  }
-
 }
 
-
-// ANMELDUNG UND SITZUNG
-
 async function enterAuthenticatedArea(user){
-
- if(authBusy)return;
+ if(authBusy||accountDeleteBusy)return;
 
  authBusy=true;
+ accountStateUncertain=false;
+ $('accountDeleteMessage').hidden=true;
 
  stopJobsRefresh();
-
  clearAssignedJobs();
-
  resetOffers();
-
  resetPrices();
 
  currentUser=user||null;
 
  if(!currentUser){
-
   partner=null;
-
   showView('auth');
-
   authBusy=false;
-
   return;
-
  }
 
  try{
-
   await loadPartnerOnce();
-
  }catch(e){
-
   showView('auth');
-
-  message(
-   'Partnerdaten konnten nicht geladen werden: '+
-   (e.message||'Unbekannter Fehler'),
-   'error'
-  );
-
+  message('Partnerdaten konnten nicht geladen werden: '+(e.message||'Unbekannter Fehler'),'error');
  }finally{
-
   authBusy=false;
-
  }
-
 }
 
-
-// BETRIEBSDATEN SPEICHERN
-
 async function saveProfile(){
-
  if(!currentUser)return;
 
  const business=$('business').value.trim();
-
  const phone=$('phone').value.trim();
-
  const trade=$('trade').value;
-
  const plz=$('plz').value.trim();
 
  if(!business||!phone||!/^\d{5}$/.test(plz)){
-
-  message(
-   'Bitte Betriebsname, Telefonnummer und eine gültige fünfstellige PLZ eingeben.',
-   'error'
-  );
-
+  message('Bitte Betriebsname, Telefonnummer und eine gültige fünfstellige PLZ eingeben.','error');
   return;
-
  }
 
  const button=$('saveProfileBtn');
-
  button.disabled=true;
 
  try{
-
-  const {data,error}=await client
-   .from('partner')
-   .insert({
-
-    user_id:currentUser.id,
-    betrieb_name:business,
-    email:currentUser.email,
-    telefon:phone,
-    gewerk:trade,
-    plz:plz,
-    online:false,
-    status:'pending'
-
-   })
-   .select(
-    'id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status'
-   )
-   .single();
+  const {data,error}=await client.from('partner')
+  .insert({
+   user_id:currentUser.id,
+   betrieb_name:business,
+   email:currentUser.email,
+   telefon:phone,
+   gewerk:trade,
+   plz:plz,
+   online:false,
+   status:'pending'
+  })
+  .select('id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status')
+  .single();
 
   if(error)throw error;
 
   partner=data;
 
-  message(
-   'Betriebsdaten gespeichert. Dein Betrieb wartet jetzt auf die Freischaltung.',
-   'success'
-  );
+  message('Betriebsdaten gespeichert. Dein Betrieb wartet jetzt auf die Freischaltung.','success');
 
   await loadPartnerOnce();
 
  }catch(e){
-
-  message(
-   'Speichern fehlgeschlagen: '+
-   (e.message||'Unbekannter Fehler'),
-   'error'
-  );
-
+  message('Speichern fehlgeschlagen: '+(e.message||'Unbekannter Fehler'),'error');
  }finally{
-
   button.disabled=false;
-
  }
-
 }
 
-
-// BESTEHENDE AUFTRAGSVERWALTUNG
+// AUFTRAGSVERWALTUNG
 
 function clearAssignedJobs(){
-
  historyGeneration++;
-
  historyFlight=null;
-
  busyActions.clear();
-
  $('history').replaceChildren();
-
  $('completedHistory').replaceChildren();
-
 }
 
 function historyEmpty(text,target='history'){
-
  const el=document.createElement('div');
-
  el.className='empty';
-
  el.textContent=text;
-
  $(target).replaceChildren(el);
-
 }
 
 function detail(parent,label,value){
-
  const p=document.createElement('p');
-
  const bold=document.createElement('b');
 
  bold.textContent=label+': ';
 
- p.append(
-
-  bold,
-
-  document.createTextNode(
-
-   value==null||value===''
-
-   ?'–'
-
-   :String(value)
-
-  )
-
- );
+ p.append(bold,document.createTextNode(
+  value==null||value===''?'–':String(value)
+ ));
 
  parent.append(p);
-
 }
 
-
 async function renderAssignedJobs(){
-
- if(
-  !currentUser||
-  !partner||
-  partner.status!=='approved'
- ){
-
+ if(!currentUser||!partner||partner.status!=='approved'){
   clearAssignedJobs();
-
-  historyEmpty(
-   'Deine Aufträge werden nach der Freischaltung angezeigt.'
-  );
-
-  historyEmpty(
-   'Nach Freischaltung verfügbar.',
-   'completedHistory'
-  );
-
+  historyEmpty('Deine Aufträge werden nach der Freischaltung angezeigt.');
+  historyEmpty('Nach Freischaltung verfügbar.','completedHistory');
   return;
-
  }
 
  if(historyFlight)return;
 
  const request={
-
   generation:historyGeneration,
-
   userId:currentUser.id,
-
   partnerId:partner.id
-
  };
 
  historyFlight=request;
 
  const stillCurrent=()=>
-
-  historyFlight===request&&
-
-  request.generation===historyGeneration&&
-
-  currentUser?.id===request.userId&&
-
-  partner?.id===request.partnerId;
+ historyFlight===request&&
+ request.generation===historyGeneration&&
+ currentUser?.id===request.userId&&
+ partner?.id===request.partnerId;
 
  try{
-
-  const {data,error}=await client.rpc(
-   'nd24_get_partner_jobs_v2'
-  );
+  const {data,error}=await client.rpc('nd24_get_partner_jobs_v2');
 
   if(!stillCurrent())return;
-
   if(error)throw error;
 
   if(!data||!data.length){
-
-   historyEmpty(
-    'Du hast noch keine laufenden Aufträge.'
-   );
-
-   historyEmpty(
-    'Noch keine abgeschlossenen Aufträge.',
-    'completedHistory'
-   );
-
+   historyEmpty('Du hast noch keine laufenden Aufträge.');
+   historyEmpty('Noch keine abgeschlossenen Aufträge.','completedHistory');
    return;
-
   }
 
   const cards=document.createDocumentFragment();
-
   const completedCards=document.createDocumentFragment();
 
   let activeCount=0;
-
   let completedCount=0;
 
   for(const order of data){
-
    const card=document.createElement('article');
-
    card.className='job';
 
    const confirmed=order.status==='confirmed';
-
-   const progress=
-   order.bearbeitungsstatus||'not_started';
-
-   const completed=
-   confirmed&&progress==='completed';
-
-   const inProgress=
-   confirmed&&progress==='in_progress';
+   const progress=order.bearbeitungsstatus||'not_started';
+   const completed=confirmed&&progress==='completed';
+   const inProgress=confirmed&&progress==='in_progress';
 
    const badge=document.createElement('span');
 
    badge.className='order-badge '+(
-
     completed?'order-completed':
-
     inProgress?'order-progress':
-
-    confirmed?'order-confirmed':
-
-    'order-waiting'
-
+    confirmed?'order-confirmed':'order-waiting'
    );
 
    badge.textContent=
-
     completed?'Abgeschlossen · Demo-Zahlung':
-
     inProgress?'In Bearbeitung · Demo-Zahlung':
-
     confirmed?'Vom Kunden bestätigt · Demo-Zahlung':
-
     'Wartet auf Kundenbestätigung';
 
    card.append(badge);
 
    const title=document.createElement('h3');
-
-   title.textContent=
-   (order.gewerk||'Auftrag')+
-   ' · PLZ '+
-   (order.plz||'–');
+   title.textContent=(order.gewerk||'Auftrag')+' · PLZ '+(order.plz||'–');
 
    card.append(title);
-
    detail(card,'Problem',order.beschreibung);
 
    const created=new Date(order.created_at);
 
    if(!Number.isNaN(created.getTime())){
-
-    detail(
-     card,
-     'Eingegangen',
-     created.toLocaleString('de-DE')
-    );
-
+    detail(card,'Eingegangen',created.toLocaleString('de-DE'));
    }
 
    const details=document.createElement('div');
-
    details.className='order-details';
 
    if(confirmed){
-
     detail(details,'Kundenname',order.kunde_name);
-
     detail(details,'Telefon',order.kunde_telefon);
-
     detail(details,'E-Mail',order.kunde_email);
-
-    detail(
-     details,
-     'Einsatzadresse',
-     [order.adresse,order.plz]
-      .filter(Boolean)
-      .join(', ')
-    );
-
+    detail(details,'Einsatzadresse',[order.adresse,order.plz].filter(Boolean).join(', '));
    }else{
-
     const note=document.createElement('p');
-
-    note.textContent=
-    'Die Kontaktdaten werden nach der Kundenbestätigung freigegeben.';
-
+    note.textContent='Die Kontaktdaten werden nach der Kundenbestätigung freigegeben.';
     details.append(note);
-
    }
 
    card.append(details);
 
    if(confirmed&&order.bearbeitung_begonnen_am){
-
-    const started=
-    new Date(order.bearbeitung_begonnen_am);
-
+    const started=new Date(order.bearbeitung_begonnen_am);
     if(!Number.isNaN(started.getTime())){
-
-     detail(
-      details,
-      'Begonnen',
-      started.toLocaleString('de-DE')
-     );
-
+     detail(details,'Begonnen',started.toLocaleString('de-DE'));
     }
-
    }
 
    if(completed&&order.abgeschlossen_am){
-
-    const finished=
-    new Date(order.abgeschlossen_am);
-
+    const finished=new Date(order.abgeschlossen_am);
     if(!Number.isNaN(finished.getTime())){
-
-     detail(
-      details,
-      'Abgeschlossen',
-      finished.toLocaleString('de-DE')
-     );
-
+     detail(details,'Abgeschlossen',finished.toLocaleString('de-DE'));
     }
-
    }
 
-   if(
-    confirmed&&
-    (
-     progress==='not_started'||
-     progress==='in_progress'
-    )
-   ){
-
+   if(confirmed&&(progress==='not_started'||progress==='in_progress')){
     const button=document.createElement('button');
-
     const action=inProgress?'complete':'start';
 
     button.type='button';
-
-    button.className=
-    inProgress?'btn finish':'btn';
-
-    button.textContent=
-
-    inProgress
-
-    ?'Auftrag abschließen'
-
-    :'Auftrag starten';
-
+    button.className=inProgress?'btn finish':'btn';
+    button.textContent=inProgress?'Auftrag abschließen':'Auftrag starten';
     button.disabled=busyActions.has(order.id);
 
-    button.addEventListener(
-     'click',
-     ()=>updateOrder(order,action,button)
-    );
-
+    button.addEventListener('click',()=>updateOrder(order,action,button));
     card.append(button);
-
    }
 
    if(completed){
-
     completedCards.append(card);
-
     completedCount++;
-
    }else{
-
     cards.append(card);
-
     activeCount++;
-
    }
-
   }
 
   if(stillCurrent()){
-
    if(activeCount){
-
     $('history').replaceChildren(cards);
-
    }else{
-
-    historyEmpty(
-     'Du hast aktuell keine laufenden Aufträge.'
-    );
-
+    historyEmpty('Du hast aktuell keine laufenden Aufträge.');
    }
 
    if(completedCount){
-
     $('completedHistory').replaceChildren(completedCards);
-
    }else{
-
-    historyEmpty(
-     'Noch keine abgeschlossenen Aufträge.',
-     'completedHistory'
-    );
-
+    historyEmpty('Noch keine abgeschlossenen Aufträge.','completedHistory');
    }
-
   }
 
  }catch(e){
-
   if(stillCurrent()){
-
-   historyEmpty(
-    'Eigene Aufträge konnten nicht geladen werden: '+
-    (e.message||'Unbekannter Fehler')
-   );
-
-   historyEmpty(
-    'Auftragshistorie konnte nicht geladen werden.',
-    'completedHistory'
-   );
-
+   historyEmpty('Eigene Aufträge konnten nicht geladen werden: '+(e.message||'Unbekannter Fehler'));
+   historyEmpty('Auftragshistorie konnte nicht geladen werden.','completedHistory');
   }
-
  }finally{
-
-  if(historyFlight===request){
-
-   historyFlight=null;
-
-  }
-
+  if(historyFlight===request)historyFlight=null;
  }
-
 }
 
-
-// AUFTRÄGE STARTEN UND ABSCHLIESSEN
-
 async function updateOrder(order,action,button){
+ if(!currentUser||!partner||partner.status!=='approved'||
+ order.status!=='confirmed'||busyActions.has(order.id))return;
 
- if(
-  !currentUser||
-  !partner||
-  partner.status!=='approved'||
-  order.status!=='confirmed'||
-  busyActions.has(order.id)
- )return;
+ if(action==='complete'&&!confirm('Diesen Auftrag wirklich abschließen?'))return;
 
- if(
-  action==='complete'&&
-  !confirm('Diesen Auftrag wirklich abschließen?')
- )return;
-
- const request={
-
-  userId:currentUser.id,
-
-  partnerId:partner.id
-
- };
+ const request={userId:currentUser.id,partnerId:partner.id};
 
  busyActions.set(order.id,request);
-
  button.disabled=true;
 
  const stillCurrent=()=>
-
  busyActions.get(order.id)===request&&
-
  currentUser?.id===request.userId&&
-
  partner?.id===request.partnerId;
 
  try{
-
-  const {data,error}=await client.rpc(
-
-   'nd24_update_partner_job',
-
-   {
-    p_job_id:order.id,
-    p_action:action
-   }
-
-  );
+  const {data,error}=await client.rpc('nd24_update_partner_job',{
+   p_job_id:order.id,
+   p_action:action
+  });
 
   if(!stillCurrent())return;
-
   if(error)throw error;
 
   if(data!==true){
-
-   message(
-    'Der Auftrag konnte nicht geändert werden. Der aktuelle Stand wird neu geladen.',
-    'error'
-   );
-
+   message('Der Auftrag konnte nicht geändert werden. Der aktuelle Stand wird neu geladen.','error');
   }else{
-
-   message(
-
-    action==='start'
-
-    ?'Der Auftrag ist jetzt in Bearbeitung.'
-
-    :'Der Auftrag wurde abgeschlossen und in die Historie verschoben.',
-
-    'success'
-
-   );
-
+   message(action==='start'
+   ?'Der Auftrag ist jetzt in Bearbeitung.'
+   :'Der Auftrag wurde abgeschlossen und in die Historie verschoben.','success');
   }
 
  }catch(e){
-
-  if(stillCurrent()){
-
-   message(
-    'Auftragsbearbeitung fehlgeschlagen: '+
-    (e.message||'Unbekannter Fehler'),
-    'error'
-   );
-
-  }
-
+  if(stillCurrent())message('Auftragsbearbeitung fehlgeschlagen: '+(e.message||'Unbekannter Fehler'),'error');
  }finally{
-
   if(stillCurrent()){
-
    busyActions.delete(order.id);
-
    historyGeneration++;
-
    historyFlight=null;
-
    await renderAssignedJobs();
-
   }
-
  }
-
 }
-
-
-// AUTOMATISCHE AKTUALISIERUNG
 
 async function refreshAllJobs(){
+ if(accountDeleteBusy||accountStateUncertain||partner?.status==='deleted')return;
 
  await Promise.all([
-
   renderJobs(),
-
   renderAssignedJobs(),
-
   renderOfferArea()
-
  ]);
-
 }
 
-
-// BISHERIGE OFFENE AUFTRÄGE
-
 async function renderJobs(){
-
  if(jobsBusy)return;
-
  jobsBusy=true;
 
  try{
-
-  if(
-   !partner||
-   partner.status!=='approved'||
-   !partner.online
-  ){
-
-   $('jobs').innerHTML=
-   '<div class="empty">Du bist offline oder noch nicht freigeschaltet.</div>';
-
+  if(!partner||partner.status!=='approved'||!partner.online){
+   $('jobs').innerHTML='<div class="empty">Du bist offline oder noch nicht freigeschaltet.</div>';
    return;
-
   }
 
-  const {data,error}=await client.rpc(
-   'get_matching_jobs'
-  );
+  const {data,error}=await client.rpc('get_matching_jobs');
 
   if(error)throw error;
 
   if(!data||!data.length){
-
-   $('jobs').innerHTML=
-   '<div class="empty">Aktuell keine passenden offenen Anfragen.</div>';
-
+   $('jobs').innerHTML='<div class="empty">Aktuell keine passenden offenen Anfragen.</div>';
    return;
-
   }
 
   $('jobs').innerHTML='';
 
   data.forEach(job=>{
-
    const el=document.createElement('article');
-
    el.className='job';
 
    const heading=document.createElement('h3');
-
-   heading.textContent=
-   (job.gewerk||'Auftrag')+
-   ' · '+
-   (job.plz||'–');
+   heading.textContent=(job.gewerk||'Auftrag')+' · '+(job.plz||'–');
 
    el.appendChild(heading);
-
    detail(el,'Problem',job.beschreibung);
 
    const created=new Date(job.created_at);
 
    if(!Number.isNaN(created.getTime())){
-
-    detail(
-     el,
-     'Eingegangen',
-     created.toLocaleString('de-DE')
-    );
-
+    detail(el,'Eingegangen',created.toLocaleString('de-DE'));
    }
 
    const button=document.createElement('button');
-
    button.className='btn';
-
    button.type='button';
-
    button.textContent='Auftrag annehmen';
 
    el.appendChild(button);
 
-   button.addEventListener('click',()=>{
-
-    acceptJob(job.id,button);
-
-   });
+   button.addEventListener('click',()=>acceptJob(job.id,button));
 
    $('jobs').appendChild(el);
-
   });
 
  }catch(e){
-
-  $('jobs').innerHTML=
-   '<div class="empty">Fehler beim Laden: '+
-   esc(e.message)+'</div>';
-
+  $('jobs').innerHTML='<div class="empty">Fehler beim Laden: '+esc(e.message)+'</div>';
  }finally{
-
   jobsBusy=false;
-
  }
-
 }
 
-
 function startJobsRefresh(){
-
  stopJobsRefresh();
 
  jobsTimer=setInterval(()=>{
-
-  if(currentUser&&partner){
-
+  if(currentUser&&partner&&partner.status!=='deleted'&&
+  !accountDeleteBusy&&!accountStateUncertain){
    refreshAllJobs();
-
   }
-
  },5000);
-
 }
 
-
-// ALTE AUFTRAGSANNAHME
-
 async function acceptJob(jobId,button){
+ if(accountDeleteBusy||accountStateUncertain||partner?.status==='deleted')return;
 
  button.disabled=true;
 
- const {data,error}=await client.rpc(
-
-  'accept_job',
-
-  {p_job_id:jobId}
-
- );
+ const {data,error}=await client.rpc('accept_job',{p_job_id:jobId});
 
  if(error){
-
-  message(
-   'Auftrag konnte nicht angenommen werden: '+
-   error.message,
-   'error'
-  );
-
+  message('Auftrag konnte nicht angenommen werden: '+error.message,'error');
   button.disabled=false;
-
   return;
-
  }
 
  if(data===true){
-
-  message(
-   'Der Auftrag wurde deinem Betrieb zugeordnet.',
-   'success'
-  );
-
+  message('Der Auftrag wurde deinem Betrieb zugeordnet.','success');
  }else{
-
-  message(
-   'Dieser Auftrag wurde inzwischen von einem anderen Betrieb angenommen.',
-   'error'
-  );
-
+  message('Dieser Auftrag wurde inzwischen von einem anderen Betrieb angenommen.','error');
  }
 
  await refreshAllJobs();
-
 }
 
-
-// ONLINE- UND OFFLINE-FUNKTION
-
 async function setOnline(isOnline){
+ if(accountDeleteBusy||accountStateUncertain)return;
 
  if(!partner||partner.status!=='approved'){
-
   $('online').checked=false;
-
-  message(
-   'Dein Betrieb muss zuerst freigeschaltet werden.',
-   'error'
-  );
-
+  message('Dein Betrieb muss zuerst freigeschaltet werden.','error');
   return;
-
  }
 
- const {error}=await client.rpc(
-
-  'set_partner_online',
-
-  {p_online:isOnline}
-
- );
+ const {error}=await client.rpc('set_partner_online',{p_online:isOnline});
 
  if(error){
-
   $('online').checked=!!partner.online;
-
-  message(
-   'Verfügbarkeit konnte nicht geändert werden: '+
-   error.message,
-   'error'
-  );
-
+  message('Verfügbarkeit konnte nicht geändert werden: '+error.message,'error');
   return;
-
  }
 
  partner.online=isOnline;
 
- message(
-
-  isOnline
-
-  ?'Du bist jetzt als verfügbar markiert.'
-
-  :'Du bist jetzt offline.',
-
-  'success'
-
- );
+ message(isOnline?'Du bist jetzt als verfügbar markiert.':'Du bist jetzt offline.','success');
 
  await refreshAllJobs();
-
 }
 
-
-// PARTNER ANMELDEN
+// ANMELDUNG UND REGISTRIERUNG
 
 $('loginBtn').addEventListener('click',async()=>{
-
  const email=$('email').value.trim();
-
  const password=$('password').value;
 
  if(!email||!password){
-
-  message(
-   'Bitte E-Mail und Passwort eingeben.',
-   'error'
-  );
-
+  message('Bitte E-Mail und Passwort eingeben.','error');
   return;
-
  }
 
  $('loginBtn').disabled=true;
 
- const {data,error}=
- await client.auth.signInWithPassword({
-
-  email,
-
-  password
-
- });
+ const {data,error}=await client.auth.signInWithPassword({email,password});
 
  $('loginBtn').disabled=false;
 
  if(error){
-
-  message(
-   'Anmeldung fehlgeschlagen: '+error.message,
-   'error'
-  );
-
+  message('Anmeldung fehlgeschlagen: '+error.message,'error');
   return;
-
  }
 
- message(
-  'Erfolgreich angemeldet.',
-  'success'
- );
+ message('Erfolgreich angemeldet.','success');
 
  await enterAuthenticatedArea(data.user);
-
 });
 
-
-// NEUEN BETRIEB REGISTRIEREN
-
 $('signupBtn').addEventListener('click',async()=>{
-
  const email=$('email').value.trim();
-
  const password=$('password').value;
 
  if(!email||password.length<8){
-
-  message(
-   'Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.',
-   'error'
-  );
-
+  message('Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.','error');
   return;
-
  }
 
  $('signupBtn').disabled=true;
 
  const {data,error}=await client.auth.signUp({
-
-  email,
-
-  password,
-
+  email,password,
   options:{
-
-   emailRedirectTo:
-   window.location.origin+
-   window.location.pathname
-
+   emailRedirectTo:window.location.origin+window.location.pathname
   }
-
  });
 
  $('signupBtn').disabled=false;
 
  if(error){
-
-  message(
-   'Registrierung fehlgeschlagen: '+error.message,
-   'error'
-  );
-
+  message('Registrierung fehlgeschlagen: '+error.message,'error');
   return;
-
  }
 
  if(!data.session){
-
-  message(
-   'Registrierung angelegt. Bitte bestätige zuerst den Link in deiner E-Mail. Danach kannst du dich anmelden.',
-   'success'
-  );
-
+  message('Registrierung angelegt. Bitte bestätige zuerst den Link in deiner E-Mail. Danach kannst du dich anmelden.','success');
  }else{
-
-  message(
-   'Registrierung erfolgreich. Bitte vervollständige deine Betriebsdaten.',
-   'success'
-  );
-
+  message('Registrierung erfolgreich. Bitte vervollständige deine Betriebsdaten.','success');
   await enterAuthenticatedArea(data.user);
-
  }
-
 });
 
+$('saveProfileBtn').addEventListener('click',saveProfile);
+$('online').addEventListener('change',e=>setOnline(e.target.checked));
 
-// BETRIEBSDATEN SPEICHERN
+// PARTNERKONTO LÖSCHEN
 
-$('saveProfileBtn').addEventListener(
- 'click',
- saveProfile
-);
+function accountDeleteMessage(text,type=''){
+ const e=$('accountDeleteMessage');
+ e.textContent=text;
+ e.className='status'+(type?' '+type:'');
+ e.hidden=!text;
+}
 
+function renderAccountControls(){
+ const deleted=partner?.status==='deleted';
+ const locked=accountDeleteBusy||accountStateUncertain||deleted;
 
-// ONLINE-SCHALTER
+ $('partnerOperations').classList.toggle('hidden',locked);
+ $('deleteAccountBtn').disabled=accountDeleteBusy;
+ $('logoutBtn').disabled=accountDeleteBusy;
+ $('online').disabled=locked||partner?.status!=='approved';
 
-$('online').addEventListener(
- 'change',
- e=>setOnline(e.target.checked)
-);
+ $('deleteAccountBtn').textContent=accountDeleteBusy
+ ?'Kontolöschung wird verarbeitet …'
+ :deleted?'Kontolöschung erneut versuchen':'Partnerkonto endgültig löschen';
 
+ $('accountDeleteDescription').textContent=deleted
+ ?'Dein Betrieb wurde bereits deaktiviert. Die Löschung deines Benutzerkontos kann erneut versucht werden.'
+ :accountStateUncertain
+ ?'Der aktuelle Kontostatus konnte nicht sicher geprüft werden. Bitte lade die Seite neu oder versuche die bestätigte Löschung erneut.'
+ :'Wenn du dein Partnerkonto löschst, endet der Zugriff auf den Partnerbereich. Bereits abgeschlossene Aufträge und Angebote bleiben in der Historie erhalten. Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.';
+}
+
+async function deletionError(error){
+ try{
+  if(error?.context&&typeof error.context.json==='function'){
+   const body=await error.context.json();
+
+   if(body&&typeof body.error==='string'){
+    return {text:body.error,pending:body.pending===true};
+   }
+  }
+ }catch(_){}
+
+ return {
+  text:'Die Kontolöschung konnte nicht sicher bestätigt werden. Bitte überprüfe den Kontostatus und versuche es gegebenenfalls erneut.',
+  pending:false
+ };
+}
+
+async function deletePartnerAccount(){
+ if(!currentUser||!partner||accountDeleteBusy||authBusy)return;
+
+ const confirmed=window.confirm(
+  'Möchtest du dein Partnerkonto endgültig löschen?\n\n'+
+  'Du verlierst den Zugang, offene Angebote werden zurückgezogen und es werden keine neuen Aufträge vermittelt. '+
+  'Abgeschlossene Aufträge und Angebote bleiben in der Historie erhalten. '+
+  'Bei laufenden verbindlichen Aufträgen wird die Löschung abgelehnt.\n\n'+
+  'Diese Aktion kann nicht rückgängig gemacht werden.'
+ );
+
+ if(!confirmed)return;
+
+ const userId=currentUser.id;
+
+ accountDeleteBusy=true;
+ stopJobsRefresh();
+ clearAssignedJobs();
+ resetOffers();
+ resetPrices();
+
+ renderAccountControls();
+ accountDeleteMessage('Kontostatus wird geprüft und die Löschung vorbereitet …');
+
+ let confirmedDeleted=false;
+ let failure=null;
+
+ try{
+  const {data,error}=await client.functions.invoke(
+   'nd24-delete-partner-account',
+   {body:{confirm:true}}
+  );
+
+  if(error){
+   failure=await deletionError(error);
+
+   if(failure.pending&&partner?.user_id===userId){
+    partner.status='deleted';
+    partner.online=false;
+   }
+
+  }else if(data?.success===true){
+   confirmedDeleted=true;
+  }else{
+   failure={
+    text:typeof data?.error==='string'
+    ?data.error:'Die Löschung wurde nicht bestätigt.',
+    pending:data?.pending===true
+   };
+  }
+
+ }catch(e){
+  failure=await deletionError(e);
+ }
+
+ if(confirmedDeleted){
+  currentUser=null;
+  partner=null;
+  accountStateUncertain=false;
+  stopJobsRefresh();
+
+  $('password').value='';
+  showView('auth');
+
+  try{
+   const {error}=await client.auth.signOut({scope:'local'});
+
+   if(error)throw error;
+
+   message('Dein Partnerkonto wurde erfolgreich gelöscht.','success');
+
+  }catch(_){
+   message('Dein Partnerkonto wurde gelöscht. Die lokale Abmeldung konnte nicht bestätigt werden. Bitte schließe die Seite.','success');
+  }finally{
+   accountDeleteBusy=false;
+   renderAccountControls();
+  }
+
+  return;
+ }
+
+ let canRefresh=false;
+
+ try{
+  const {data,error}=await client.auth.getUser();
+
+  if(!error&&data?.user?.id===userId&&currentUser?.id===userId){
+   canRefresh=true;
+  }
+ }catch(_){}
+
+ accountDeleteBusy=false;
+ accountStateUncertain=!canRefresh;
+
+ if(canRefresh){
+  try{
+   await loadPartnerOnce();
+  }catch(_){
+   accountStateUncertain=true;
+  }
+ }
+
+ if(currentUser?.id===userId&&partner){
+
+  if(failure?.pending&&accountStateUncertain){
+   partner.status='deleted';
+   partner.online=false;
+  }
+
+  renderAccountControls();
+
+  accountDeleteMessage(
+   (failure?.text||'Kontolöschung nicht bestätigt.')+
+   (accountStateUncertain?' Bitte lade die Seite neu, bevor du andere Kontoaktionen ausführst.':''),
+   'error'
+  );
+
+  message(failure?.text||'Kontolöschung nicht bestätigt.','error');
+
+  if(accountStateUncertain)stopJobsRefresh();
+
+ }else{
+  stopJobsRefresh();
+  showView('auth');
+  message(failure?.text||'Kontolöschung nicht bestätigt. Bitte melde dich erneut an.','error');
+ }
+}
+
+$('deleteAccountBtn').addEventListener('click',deletePartnerAccount);
 
 // ABMELDEN
 
 $('logoutBtn').addEventListener('click',async()=>{
+ if(accountDeleteBusy)return;
 
  stopJobsRefresh();
-
  clearAssignedJobs();
 
  currentUser=null;
-
  partner=null;
 
  showView('auth');
@@ -2583,84 +1600,42 @@ $('logoutBtn').addEventListener('click',async()=>{
  const {error}=await client.auth.signOut();
 
  if(error){
-
-  message(
-   'Abmeldung konnte nicht bestätigt werden. Bitte schließe die Seite. '+
-   error.message,
-   'error'
-  );
-
+  message('Abmeldung konnte nicht bestätigt werden. Bitte schließe die Seite. '+error.message,'error');
   return;
-
  }
 
  message('Du wurdest abgemeldet.');
-
 });
-
 
 // SITZUNG PRÜFEN
 
 (async()=>{
-
  const {data,error}=await client.auth.getSession();
 
  if(error){
-
-  message(
-   'Anmeldestatus konnte nicht geprüft werden: '+
-   error.message,
-   'error'
-  );
-
+  message('Anmeldestatus konnte nicht geprüft werden: '+error.message,'error');
   return;
-
  }
 
- await enterAuthenticatedArea(
-  data.session?.user||null
- );
-
+ await enterAuthenticatedArea(data.session?.user||null);
 })();
-
-
-// AUTH-EREIGNISSE
 
 client.auth.onAuthStateChange((event,session)=>{
 
- if(
-  event==='SIGNED_IN'&&
-  session?.user&&
-  session.user.id!==currentUser?.id
- ){
-
-  setTimeout(
-   ()=>enterAuthenticatedArea(session.user),
-   0
-  );
-
+ if(event==='SIGNED_IN'&&session?.user&&session.user.id!==currentUser?.id){
+  setTimeout(()=>enterAuthenticatedArea(session.user),0);
  }
 
  if(event==='SIGNED_OUT'){
-
   resetOffers();
-
   resetPrices();
-
   clearAssignedJobs();
 
-  setTimeout(
-   ()=>enterAuthenticatedArea(null),
-   0
-  );
-
+  setTimeout(()=>enterAuthenticatedArea(null),0);
  }
-
 });
 
 })();
-
 </script>
-
 </body>
 </html>
