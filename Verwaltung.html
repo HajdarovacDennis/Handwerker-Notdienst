@@ -5,7 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verwaltung – Notdienst 24</title>
-
 <style>
 :root{
  --dark:#17212b;
@@ -15,235 +14,62 @@
  --bg:#f5f7fa;
  --green:#14804a
 }
-
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:var(--bg);
- color:var(--dark);
- font:15px/1.5 Arial,Helvetica,sans-serif
-}
-
+body{margin:0;background:var(--bg);color:var(--dark);font:15px/1.5 Arial,Helvetica,sans-serif}
 [hidden]{display:none!important}
-
-header{
- background:#fff;
- border-bottom:1px solid var(--line);
- padding:17px max(5vw,20px);
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px
-}
-
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:12px}
 a{color:inherit;text-decoration:none}
-
-.logo{
- font-size:23px;
- font-weight:800;
- letter-spacing:-.7px
-}
-
+.logo{font-size:23px;font-weight:800;letter-spacing:-.7px}
 .logo span{color:var(--red)}
-
-.wrap{
- max-width:1240px;
- margin:32px auto;
- padding:0 20px
-}
-
+.wrap{max-width:1240px;margin:32px auto;padding:0 20px}
 h1{font-size:30px;margin:0 0 6px}
 h2{font-size:21px;margin:0 0 12px}
 .muted{color:var(--muted);margin:0}
-
-.panel,.stat{
- background:white;
- border:1px solid var(--line);
- border-radius:12px;
- padding:22px;
- margin-bottom:18px
-}
-
-.login{
- max-width:460px;
- margin:55px auto;
- box-shadow:0 8px 28px #17212b0c
-}
-
-.login label{
- font-weight:bold;
- display:block;
- margin:16px 0 6px
-}
-
-input,select{
- width:100%;
- border:1px solid #cfd5df;
- border-radius:7px;
- padding:11px;
- font:inherit;
- background:white;
- color:var(--dark)
-}
-
-button{
- border:0;
- border-radius:7px;
- background:var(--dark);
- color:white;
- padding:11px 15px;
- font:inherit;
- font-weight:bold;
- cursor:pointer
-}
-
-button:disabled{
- opacity:.55;
- cursor:not-allowed
-}
-
+.panel,.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}
+.login{max-width:460px;margin:55px auto;box-shadow:0 8px 28px #17212b0c}
+.login label{font-weight:bold;display:block;margin:16px 0 6px}
+input,select{width:100%;border:1px solid #cfd5df;border-radius:7px;padding:11px;font:inherit;background:white;color:var(--dark)}
+button{border:0;border-radius:7px;background:var(--dark);color:white;padding:11px 15px;font:inherit;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 button.primary{background:var(--red)}
 .login button{width:100%;margin-top:20px}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-a:focus-visible{
- outline:2px solid #4474ca;
- outline-offset:3px
-}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:14px
-}
-
-.stat strong{
- font-size:29px;
- display:block;
- line-height:1.2
-}
-
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat strong{font-size:29px;display:block;line-height:1.2}
 .stat{margin:0}
 .stat span{color:var(--muted)}
-
-.topline{
- display:flex;
- flex-wrap:wrap;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- margin-bottom:20px
-}
-
-.toolbar{
- display:flex;
- gap:10px;
- align-items:center;
- flex-wrap:wrap
-}
-
+.topline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .toolbar input{max-width:290px}
 .toolbar select{width:auto}
 .tablewrap{overflow:auto}
-
-table{
- width:100%;
- border-collapse:collapse;
- min-width:790px
-}
-
-th,td{
- text-align:left;
- padding:13px 10px;
- border-bottom:1px solid var(--line);
- vertical-align:top;
- overflow-wrap:anywhere
-}
-
-th{
- font-size:13px;
- color:var(--muted);
- background:#f8fafc
-}
-
-td small{
- display:block;
- color:var(--muted)
-}
-
-td .description{
- max-width:320px;
- white-space:pre-wrap
-}
-
-.badge{
- display:inline-block;
- border-radius:20px;
- padding:4px 9px;
- font-size:12px;
- font-weight:bold;
- background:#eef0f3;
- color:#475467
-}
-
-.badge.pending{
- background:#fff1d2;
- color:#854d0e
-}
-
-.badge.approved,.badge.online{
- background:#e5f6ec;
- color:#12613a
-}
-
-.message{
- border:1px solid #e4e7ec;
- border-radius:8px;
- padding:11px 14px;
- margin:12px 0;
- background:#fff
-}
-
-.message.error{
- background:#fff1f2;
- color:#981b1b;
- border-color:#fecaca
-}
-
-.message.success{
- background:#e5f6ec;
- color:#12613a;
- border-color:#b9e8ca
-}
-
-.empty{
- padding:24px;
- color:var(--muted);
- text-align:center
-}
-
-.section-title{
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- gap:10px;
- margin-bottom:12px
-}
-
+table{width:100%;border-collapse:collapse;min-width:790px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{font-size:13px;color:var(--muted);background:#f8fafc}
+td small{display:block;color:var(--muted)}
+td .description{max-width:320px;white-space:pre-wrap}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:bold;background:#eef0f3;color:#475467}
+.badge.pending{background:#fff1d2;color:#854d0e}
+.badge.approved,.badge.online{background:#e5f6ec;color:#12613a}
+.message{border:1px solid #e4e7ec;border-radius:8px;padding:11px 14px;margin:12px 0;background:#fff}
+.message.error{background:#fff1f2;color:#981b1b;border-color:#fecaca}
+.message.success{background:#e5f6ec;color:#12613a;border-color:#b9e8ca}
+.empty{padding:24px;color:var(--muted);text-align:center}
+.section-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .section-title h2{margin:0}
-
-.session{
- font-size:13px;
- color:var(--muted);
- overflow-wrap:anywhere
-}
-
+.session{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .subline{margin:12px 0 20px}
-
+.badge.suspended{background:#ffedef;color:#a61b1b}
+.badge.progress{background:#e8f1ff;color:#1750a3}
+.badge.completed{background:#e5f6ec;color:#12613a}
+.stat.fee{background:#eef9f2;border-color:#b9e8ca}
+.stat.fee strong{color:#12613a;font-size:25px}
+details{min-width:145px}
+summary{cursor:pointer;font-weight:bold;color:#17212b}
+.order-detail{min-width:225px;margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+.order-detail p{margin:5px 0}
+.action-note{font-size:12px;color:#667085;margin-top:5px;max-width:180px}
+.export-note{margin-top:10px;font-size:12px;color:var(--muted)}
 @media(max-width:750px){
  .stats{grid-template-columns:repeat(2,1fr)}
  .panel,.stat{padding:16px}
@@ -252,215 +78,220 @@ td .description{
 }
 </style>
 </head>
-
 <body>
 
 <header>
- <a class="logo" href="index.html">
-  NOTDIENST <span>24</span>
- </a>
-
- <button type="button" id="logout" hidden>
-  Abmelden
- </button>
+<a class="logo" href="index.html">NOTDIENST <span>24</span></a>
+<button type="button" id="logout" hidden>Abmelden</button>
 </header>
 
 <main class="wrap">
 
-<!-- ADMIN ANMELDUNG -->
-
 <section class="panel login" id="login">
+<h1>Verwaltung</h1>
+<p class="muted">Melden Sie sich mit Ihrem Administrator-Konto an.</p>
 
- <h1>Verwaltung</h1>
+<div id="loginMessage" class="message" role="status" hidden></div>
 
- <p class="muted">
-  Melden Sie sich mit Ihrem Administrator-Konto an.
- </p>
+<form id="loginForm">
+<label for="email">E-Mail-Adresse</label>
+<input id="email" type="email" autocomplete="username" required>
 
- <div id="loginMessage"
-      class="message"
-      role="status"
-      hidden>
- </div>
+<label for="password">Passwort</label>
+<input id="password" type="password" autocomplete="current-password" required>
 
- <form id="loginForm">
-
-  <label for="email">E-Mail-Adresse</label>
-
-  <input id="email"
-         type="email"
-         autocomplete="username"
-         required>
-
-  <label for="password">Passwort</label>
-
-  <input id="password"
-         type="password"
-         autocomplete="current-password"
-         required>
-
-  <button class="primary"
-          type="submit"
-          id="loginButton">
-   Anmelden
-  </button>
-
- </form>
-
+<button class="primary" type="submit" id="loginButton">
+Anmelden
+</button>
+</form>
 </section>
-
-<!-- ADMIN DASHBOARD -->
 
 <section id="dashboard" hidden>
 
- <div class="topline">
+<div class="topline">
+<div>
+<h1>Verwaltung</h1>
+<div id="account" class="session"></div>
+</div>
+<button id="refresh" type="button">Aktualisieren</button>
+</div>
 
-  <div>
-   <h1>Verwaltung</h1>
-   <div id="account" class="session"></div>
-  </div>
+<div class="stats">
 
-  <button id="refresh" type="button">
-   Aktualisieren
-  </button>
+<div class="stat">
+<strong id="totalPartners">–</strong>
+<span>Partnerbetriebe</span>
+</div>
 
- </div>
+<div class="stat">
+<strong id="pendingPartners">–</strong>
+<span>Warten auf Freischaltung</span>
+</div>
 
- <div class="stats">
+<div class="stat">
+<strong id="onlinePartners">–</strong>
+<span>Freigeschaltet &amp; online</span>
+</div>
 
-  <div class="stat">
-   <strong id="totalPartners">–</strong>
-   <span>Partnerbetriebe</span>
-  </div>
+<div class="stat">
+<strong id="suspendedPartners">–</strong>
+<span>Gesperrte Betriebe</span>
+</div>
 
-  <div class="stat">
-   <strong id="pendingPartners">–</strong>
-   <span>Warten auf Freischaltung</span>
-  </div>
+<div class="stat">
+<strong id="totalJobs">–</strong>
+<span>Kundenanfragen gesamt</span>
+</div>
 
-  <div class="stat">
-   <strong id="onlinePartners">–</strong>
-   <span>Freigeschaltet &amp; online</span>
-  </div>
+<div class="stat">
+<strong id="openJobs">–</strong>
+<span>Offene Anfragen</span>
+</div>
 
-  <div class="stat">
-   <strong id="totalJobs">–</strong>
-   <span>Kundenanfragen</span>
-  </div>
+<div class="stat">
+<strong id="acceptedJobs">–</strong>
+<span>Warten auf Kundenbestätigung</span>
+</div>
 
- </div>
+<div class="stat">
+<strong id="confirmedJobs">–</strong>
+<span>Bestätigt, noch nicht gestartet</span>
+</div>
 
- <p id="updated"
-    class="muted subline"
-    aria-live="polite">
- </p>
+<div class="stat">
+<strong id="progressJobs">–</strong>
+<span>In Bearbeitung</span>
+</div>
 
- <div id="dashboardMessage"
-      class="message"
-      role="status"
-      hidden>
- </div>
+<div class="stat">
+<strong id="completedJobs">–</strong>
+<span>Abgeschlossen</span>
+</div>
 
- <!-- PARTNERBETRIEBE -->
+<div class="stat">
+<strong id="timeoutJobs">–</strong>
+<span>Suchzeit abgelaufen</span>
+</div>
 
- <section class="panel">
+<div class="stat fee">
+<strong id="feeTotal">–</strong>
+<span>Bestätigte Demo-Gebühren</span>
+</div>
 
-  <div class="section-title">
+</div>
 
-   <h2>Partnerbetriebe</h2>
+<p id="updated" class="muted subline" aria-live="polite"></p>
 
-   <div class="toolbar">
+<div id="dashboardMessage" class="message" role="status" hidden></div>
 
-    <input id="search"
-           type="search"
-           placeholder="Betrieb, Gewerk, PLZ …"
-           aria-label="Partner suchen">
+<section class="panel">
 
-    <select id="filter"
-            aria-label="Partnerstatus filtern">
+<div class="section-title">
+<h2>Partnerbetriebe</h2>
 
-     <option value="">Alle Status</option>
-     <option value="pending">Wartend</option>
-     <option value="approved">Freigeschaltet</option>
-     <option value="other">Sonstige</option>
+<div class="toolbar">
 
-    </select>
+<input id="search" type="search"
+placeholder="Betrieb, Gewerk, PLZ …"
+aria-label="Partner suchen">
 
-   </div>
+<select id="filter" aria-label="Partnerstatus filtern">
+<option value="">Alle Status</option>
+<option value="pending">Wartend</option>
+<option value="approved">Freigeschaltet</option>
+<option value="suspended">Gesperrt</option>
+<option value="other">Sonstige</option>
+</select>
 
-  </div>
+</div>
+</div>
 
-  <div class="tablewrap">
-
-   <table>
-
-    <thead>
-     <tr>
-      <th>Betrieb / Kontakt</th>
-      <th>Gewerk</th>
-      <th>PLZ</th>
-      <th>Registriert</th>
-      <th>Freischaltung</th>
-      <th>Verfügbarkeit</th>
-      <th>Aktion</th>
-     </tr>
-    </thead>
-
-    <tbody id="partnerRows"></tbody>
-
-   </table>
-
-  </div>
-
- </section>
-
- <!-- KUNDENANFRAGEN -->
-
- <section class="panel">
-
-  <h2>Kundenanfragen</h2>
-
-  <div class="tablewrap">
-
-   <table>
-
-    <thead>
-     <tr>
-      <th>Erstellt</th>
-      <th>Gewerk / PLZ</th>
-      <th>Kunde</th>
-      <th>Beschreibung</th>
-      <th>Status</th>
-      <th>Partner</th>
-      <th>Vermittlungsgebühr</th>
-     </tr>
-    </thead>
-
-    <tbody id="jobRows"></tbody>
-
-   </table>
-
-  </div>
-
- </section>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Betrieb / Kontakt</th>
+<th>Gewerk</th>
+<th>PLZ</th>
+<th>Registriert</th>
+<th>Freischaltung</th>
+<th>Verfügbarkeit</th>
+<th>Aktion</th>
+</tr>
+</thead>
+<tbody id="partnerRows"></tbody>
+</table>
+</div>
 
 </section>
 
-</main>
+<section class="panel">
 
-<!-- SUPABASE -->
+<div class="section-title">
+<h2>Kundenanfragen</h2>
+
+<div class="toolbar">
+
+<input id="jobSearch" type="search"
+placeholder="Kunde, Gewerk, Partner, PLZ …"
+aria-label="Aufträge suchen">
+
+<select id="jobFilter" aria-label="Auftragsstatus filtern">
+<option value="">Alle Auftragsstatus</option>
+<option value="pending">Offen</option>
+<option value="accepted">Angenommen</option>
+<option value="confirmed">Bestätigt</option>
+<option value="in_progress">In Bearbeitung</option>
+<option value="completed">Abgeschlossen</option>
+<option value="timeout">Abgelaufen</option>
+<option value="other">Sonstige</option>
+</select>
+
+<button id="export" type="button" disabled>
+CSV exportieren
+</button>
+
+</div>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Erstellt</th>
+<th>Gewerk / PLZ</th>
+<th>Kunde</th>
+<th>Beschreibung</th>
+<th>Status</th>
+<th>Partner</th>
+<th>Demo-Gebühr</th>
+<th>Auftragsdetails</th>
+</tr>
+</thead>
+<tbody id="jobRows"></tbody>
+</table>
+</div>
+
+<p class="export-note">
+Der CSV-Export enthält die aktuell gefilterten Aufträge ohne Namen,
+Kontaktdaten, Adressen oder Problembeschreibungen der Kunden.
+Es handelt sich ausschließlich um Demo-Gebühren.
+</p>
+
+</section>
+</section>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-
 'use strict';
 
 const SUPABASE_URL =
- 'https://hrrerupphqqtmcnhazud.supabase.co';
+'https://hrrerupphqqtmcnhazud.supabase.co';
 
 const SUPABASE_KEY =
- 'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
+'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
 const $ = id => document.getElementById(id);
 
@@ -471,287 +302,270 @@ let generation = 0;
 let partners = [];
 let jobs = [];
 let timer = null;
+let dataReady = false;
+
+const expandedIds = new Set();
 
 const dateFormat = new Intl.DateTimeFormat(
  'de-DE',
- {
-  dateStyle:'short',
-  timeStyle:'short'
- }
+ {dateStyle:'short',timeStyle:'short'}
 );
 
 const moneyFormat = new Intl.NumberFormat(
  'de-DE',
- {
-  style:'currency',
-  currency:'EUR'
- }
+ {style:'currency',currency:'EUR'}
 );
 
-
-// HILFSFUNKTIONEN
-
 function val(v){
-
- return v == null || v === ''
-  ? '–'
-  : String(v);
-
+ return v == null || v === '' ? '–' : String(v);
 }
 
 function date(v){
-
- if(!v) return '–';
-
- const d = new Date(v);
-
- return Number.isNaN(d.getTime())
-  ? '–'
-  : dateFormat.format(d);
-
+ if(!v)return '–';
+ const d=new Date(v);
+ return Number.isNaN(d.getTime())?'–':dateFormat.format(d);
 }
 
 function msg(id,text='',type=''){
-
- const e = $(id);
-
- e.textContent = text;
-
- e.className =
-  'message' + (type ? ' ' + type : '');
-
- e.hidden = !text;
-
+ const e=$(id);
+ e.textContent=text;
+ e.className='message'+(type?' '+type:'');
+ e.hidden=!text;
 }
 
 function cell(row,text){
-
- const c = document.createElement('td');
-
- if(text !== undefined){
-  c.textContent = val(text);
- }
-
+ const c=document.createElement('td');
+ if(text!==undefined)c.textContent=val(text);
  row.append(c);
-
  return c;
-
 }
 
 function line(parent,text,tag='div'){
-
- const el = document.createElement(tag);
-
- el.textContent = val(text);
-
+ const el=document.createElement(tag);
+ el.textContent=val(text);
  parent.append(el);
-
  return el;
-
 }
 
 function badge(parent,text,style=''){
-
- const el = line(parent,text,'span');
-
- el.className =
-  'badge' + (style ? ' ' + style : '');
-
+ const el=line(parent,text,'span');
+ el.className='badge'+(style?' '+style:'');
 }
 
 function empty(body,cols,text){
-
- const row = document.createElement('tr');
-
- const c = cell(row,text);
-
- c.colSpan = cols;
- c.className = 'empty';
-
+ const row=document.createElement('tr');
+ const c=cell(row,text);
+ c.colSpan=cols;
+ c.className='empty';
  body.append(row);
-
 }
 
 function partnerStatus(p){
-
- if(p.status === 'pending'){
-  return 'Wartend';
- }
-
- if(p.status === 'approved'){
-  return 'Freigeschaltet';
- }
-
- return val(p.status);
-
+ return p.status==='pending'?'Wartend':
+ p.status==='approved'?'Freigeschaltet':
+ p.status==='suspended'?'Gesperrt':
+ val(p.status);
 }
+
+function jobState(j){
+ if(j.status==='confirmed'){
+  if(j.bearbeitungsstatus==='in_progress')
+   return 'in_progress';
+
+  if(j.bearbeitungsstatus==='completed')
+   return 'completed';
+
+  return 'confirmed';
+ }
+
+ return ['pending','accepted','timeout'].includes(j.status)
+ ?j.status:'other';
+}
+
+function jobLabel(j){
+ return ({
+  pending:'Offen',
+  accepted:'Wartet auf Bestätigung',
+  confirmed:'Bestätigt',
+  in_progress:'In Bearbeitung',
+  completed:'Abgeschlossen',
+  timeout:'Abgelaufen',
+  other:val(j.status)
+ })[jobState(j)];
+}
+
+function jobStyle(j){
+ return ({
+  pending:'pending',
+  accepted:'pending',
+  confirmed:'approved',
+  in_progress:'progress',
+  completed:'completed',
+  timeout:'',
+  other:''
+ })[jobState(j)];
+}
+
+function hasActiveOrders(p){
+ return jobs.some(j=>
+  j.partner_id===p.id &&
+  (
+   j.status==='accepted' ||
+   (
+    j.status==='confirmed' &&
+    j.bearbeitungsstatus!=='completed'
+   )
+  )
+ );
+}
+
+function feeCents(j){
+ const v=j.Vermittlungsgebuehr;
+
+ return j.status==='confirmed' &&
+ v!=null &&
+ v!=='' &&
+ Number.isFinite(Number(v))
+ ?Math.round(Number(v)*100):0;
+}
+
+const statsIds=[
+ 'totalPartners',
+ 'pendingPartners',
+ 'onlinePartners',
+ 'suspendedPartners',
+ 'totalJobs',
+ 'openJobs',
+ 'acceptedJobs',
+ 'confirmedJobs',
+ 'progressJobs',
+ 'completedJobs',
+ 'timeoutJobs',
+ 'feeTotal'
+];
 
 function controls(){
+ $('refresh').disabled=busy;
+ $('export').disabled=busy||!dataReady;
 
- $('refresh').disabled = busy;
-
- document.querySelectorAll(
-  '#partnerRows button'
- ).forEach(b => b.disabled = busy);
-
+ document.querySelectorAll('#partnerRows button')
+ .forEach(b=>{
+  b.disabled=busy||b.dataset.blocked==='true';
+ });
 }
 
-
-// ANZEIGE ZURÜCKSETZEN
-
 function clearData(){
-
- partners = [];
- jobs = [];
+ dataReady=false;
+ partners=[];
+ jobs=[];
+ expandedIds.clear();
 
  $('partnerRows').replaceChildren();
  $('jobRows').replaceChildren();
 
- for(const id of [
-  'totalPartners',
-  'pendingPartners',
-  'onlinePartners',
-  'totalJobs'
- ]){
-
-  $(id).textContent = '–';
-
+ for(const id of statsIds){
+  $(id).textContent='–';
  }
 
- $('updated').textContent = '';
+ $('updated').textContent='';
+ $('export').disabled=true;
 
  msg('dashboardMessage');
-
 }
 
 function closeView(){
-
  generation++;
-
- admin = false;
- busy = false;
+ admin=false;
+ busy=false;
 
  clearInterval(timer);
-
- timer = null;
+ timer=null;
 
  clearData();
 
- $('account').textContent = '';
- $('dashboard').hidden = true;
- $('logout').hidden = true;
- $('login').hidden = false;
- $('password').value = '';
+ $('search').value='';
+ $('filter').value='';
+ $('jobSearch').value='';
+ $('jobFilter').value='';
+ $('account').textContent='';
 
+ $('dashboard').hidden=true;
+ $('logout').hidden=true;
+ $('login').hidden=false;
+ $('password').value='';
 }
-
-
-// ADMINISTRATORRECHTE PRÜFEN
 
 async function isAdmin(){
 
- const {data,error} = await client.rpc(
-  'nd24_is_admin'
- );
+ const {data,error}=await client.rpc('nd24_is_admin');
 
- if(error) throw error;
+ if(error)throw error;
 
- return data === true;
-
+ return data===true;
 }
-
-
-// DATEN AUS SUPABASE ABRUFEN
 
 async function allRows(table,columns){
 
- const result = [];
- const size = 200;
+ const result=[];
+ const size=200;
 
  for(let offset=0;;offset+=size){
 
-  const {data,error} = await client
+  const {data,error}=await client
    .from(table)
    .select(columns)
    .order('created_at',{ascending:false})
    .order('id',{ascending:true})
    .range(offset,offset+size-1);
 
-  if(error) throw error;
+  if(error)throw error;
 
-  result.push(...(data || []));
+  result.push(...(data||[]));
 
-  if(!data || data.length < size){
-
+  if(!data||data.length<size)
    return result;
-
-  }
-
  }
-
 }
-
-
-// PARTNERBETRIEBE ANZEIGEN
 
 function renderPartners(){
 
- const body = $('partnerRows');
-
+ const body=$('partnerRows');
  body.replaceChildren();
 
- const term = $('search')
-  .value
-  .trim()
-  .toLocaleLowerCase('de-DE');
+ const term=$('search').value
+  .trim().toLocaleLowerCase('de-DE');
 
- const filter = $('filter').value;
+ const filter=$('filter').value;
 
- const visible = partners.filter(p => {
-
-  const statusMatches =
-   !filter ||
+ const visible=partners.filter(p=>
+  (
+   !filter||
    (
-    filter === 'other'
-     ? !['pending','approved'].includes(p.status)
-     : p.status === filter
-   );
-
-  const searchMatches =
-   !term ||
-   [
-    p.betrieb_name,
-    p.email,
-    p.telefon,
-    p.gewerk,
-    p.plz
-   ].some(v =>
-    String(v ?? '')
-     .toLocaleLowerCase('de-DE')
-     .includes(term)
-   );
-
-  return statusMatches && searchMatches;
-
- });
+    filter==='other'
+    ?!['pending','approved','suspended'].includes(p.status)
+    :p.status===filter
+   )
+  )&&
+  (
+   !term||
+   [p.betrieb_name,p.email,p.telefon,p.gewerk,p.plz]
+   .some(v=>
+    String(v??'')
+    .toLocaleLowerCase('de-DE')
+    .includes(term)
+   )
+  )
+ );
 
  if(!visible.length){
-
-  empty(
-   body,
-   7,
-   'Keine passenden Partnerbetriebe.'
-  );
-
+  empty(body,7,'Keine passenden Partnerbetriebe.');
   return;
-
  }
 
  for(const p of visible){
 
-  const row = document.createElement('tr');
-
-  const contact = cell(row);
+  const row=document.createElement('tr');
+  const contact=cell(row);
 
   line(contact,p.betrieb_name,'strong');
   line(contact,p.email,'small');
@@ -764,162 +578,376 @@ function renderPartners(){
   badge(
    cell(row),
    partnerStatus(p),
-   p.status === 'pending'
-    ? 'pending'
-    : p.status === 'approved'
-     ? 'approved'
-     : ''
+   p.status==='pending'?'pending':
+   p.status==='approved'?'approved':
+   p.status==='suspended'?'suspended':''
   );
 
   badge(
    cell(row),
-   p.online ? 'Online' : 'Offline',
-   p.online ? 'online' : ''
+   p.online?'Online':'Offline',
+   p.online?'online':''
   );
 
-  const action = cell(row);
+  const action=cell(row);
 
-  if(p.status === 'pending'){
+  if(['pending','approved','suspended'].includes(p.status)){
 
-   const b = document.createElement('button');
+   const mode=p.status==='pending'?'approve':
+   p.status==='approved'?'suspend':'restore';
 
-   b.type = 'button';
-   b.className = 'primary';
-   b.textContent = 'Freischalten';
-   b.disabled = busy;
+   const b=document.createElement('button');
 
-   b.addEventListener(
-    'click',
-    () => approve(p)
-   );
+   b.type='button';
+   b.className=mode==='restore'?'':'primary';
+
+   b.textContent=mode==='approve'?'Freischalten':
+   mode==='suspend'?'Sperren':'Erneut freischalten';
+
+   const blocked=mode==='suspend'&&hasActiveOrders(p);
+
+   b.dataset.blocked=String(blocked);
+   b.disabled=busy||blocked;
+
+   b.addEventListener('click',()=>{
+    partnerAction(p,mode);
+   });
 
    action.append(b);
 
+   if(blocked){
+    line(
+     action,
+     'Gesperrt werden kann erst nach Abschluss laufender Aufträge.'
+    ).className='action-note';
+   }
+
   }else{
-
-   action.textContent = '–';
-
+   action.textContent='–';
   }
 
   body.append(row);
-
  }
-
 }
 
+function visibleJobs(){
 
-// DASHBOARD UND AUFTRÄGE ANZEIGEN
+ const term=$('jobSearch').value
+ .trim().toLocaleLowerCase('de-DE');
 
-function render(){
+ const filter=$('jobFilter').value;
 
- $('totalPartners').textContent =
-  partners.length;
-
- $('pendingPartners').textContent =
-  partners.filter(
-   p => p.status === 'pending'
-  ).length;
-
- $('onlinePartners').textContent =
-  partners.filter(
-   p => p.status === 'approved' &&
-        p.online === true
-  ).length;
-
- $('totalJobs').textContent =
-  jobs.length;
-
- renderPartners();
-
- const body = $('jobRows');
-
- body.replaceChildren();
-
- const names = new Map(
-  partners.map(
-   p => [p.id,p.betrieb_name]
-  )
+ const names=new Map(
+  partners.map(p=>[p.id,p.betrieb_name])
  );
 
- for(const j of jobs){
+ return jobs.filter(j=>
+  (!filter||jobState(j)===filter)&&
+  (
+   !term||
+   [
+    j.kunde_name,
+    j.kunde_email,
+    j.kunde_telefon,
+    j.gewerk,
+    j.plz,
+    names.get(j.partner_id),
+    j.id,
+    j.beschreibung
+   ].some(v=>
+    String(v??'')
+    .toLocaleLowerCase('de-DE')
+    .includes(term)
+   )
+  )
+ );
+}
 
-  const row = document.createElement('tr');
+function detail(parent,label,value){
+
+ const p=document.createElement('p');
+ const b=document.createElement('b');
+
+ b.textContent=label+': ';
+
+ p.append(
+  b,
+  document.createTextNode(val(value))
+ );
+
+ parent.append(p);
+}
+
+function renderJobs(){
+
+ const body=$('jobRows');
+ body.replaceChildren();
+
+ const names=new Map(
+  partners.map(p=>[p.id,p.betrieb_name])
+ );
+
+ const visible=visibleJobs();
+
+ for(const j of visible){
+
+  const row=document.createElement('tr');
 
   cell(row,date(j.created_at));
 
-  const trade = cell(row);
+  const trade=cell(row);
 
   line(trade,j.gewerk,'strong');
   line(trade,j.plz,'small');
 
   cell(row,j.kunde_name);
 
-  const desc = cell(row);
+  const desc=cell(row);
 
-  line(desc,j.beschreibung).className =
-   'description';
+  line(desc,j.beschreibung)
+  .className='description';
 
-  badge(cell(row),val(j.status));
+  badge(cell(row),jobLabel(j),jobStyle(j));
 
   cell(
    row,
    j.partner_id
-    ? names.get(j.partner_id) || j.partner_id
-    : 'Nicht zugeordnet'
+   ?(names.get(j.partner_id)||j.partner_id)
+   :'Nicht zugeordnet'
   );
-
-  const fee = j.Vermittlungsgebuehr;
 
   cell(
    row,
-   fee != null &&
-   fee !== '' &&
-   Number.isFinite(Number(fee))
-    ? moneyFormat.format(Number(fee))
-    : '–'
+   j.status==='confirmed'
+   ?moneyFormat.format(feeCents(j)/100)
+   :'–'
   );
 
+  const extra=cell(row);
+
+  const details=document.createElement('details');
+  const summary=document.createElement('summary');
+
+  summary.textContent='Details anzeigen';
+
+  details.append(summary);
+  details.open=expandedIds.has(j.id);
+
+  details.addEventListener('toggle',()=>{
+   if(details.isConnected){
+    if(details.open)
+     expandedIds.add(j.id);
+    else
+     expandedIds.delete(j.id);
+   }
+  });
+
+  const box=document.createElement('div');
+
+  box.className='order-detail';
+
+  detail(box,'Auftrags-ID',j.id);
+  detail(box,'Kunde',j.kunde_name);
+  detail(box,'E-Mail',j.kunde_email);
+  detail(box,'Telefon',j.kunde_telefon);
+
+  detail(
+   box,
+   'Einsatzadresse',
+   [j.adresse,j.plz].filter(Boolean).join(', ')
+  );
+
+  detail(
+   box,
+   'Begonnen',
+   date(j.bearbeitung_begonnen_am)
+  );
+
+  detail(
+   box,
+   'Abgeschlossen',
+   date(j.abgeschlossen_am)
+  );
+
+  details.append(box);
+  extra.append(details);
   body.append(row);
-
  }
 
- if(!jobs.length){
-
-  empty(
-   body,
-   7,
-   'Noch keine Kundenanfragen in Supabase.'
-  );
-
+ if(!visible.length){
+  empty(body,8,'Keine passenden Kundenanfragen.');
  }
-
 }
 
+function render(){
 
-// DATENBANKSPALTEN
+ $('totalPartners').textContent=partners.length;
 
-const partnerColumns =
- 'id,created_at,betrieb_name,email,telefon,gewerk,plz,online,status';
+ $('pendingPartners').textContent=
+ partners.filter(p=>p.status==='pending').length;
 
-const jobColumns =
- 'id,created_at,kunde_name,plz,gewerk,beschreibung,status,partner_id,Vermittlungsgebuehr';
+ $('onlinePartners').textContent=
+ partners.filter(p=>
+  p.status==='approved'&&p.online===true
+ ).length;
 
+ $('suspendedPartners').textContent=
+ partners.filter(p=>p.status==='suspended').length;
 
-// ABMELDUNG
+ $('totalJobs').textContent=jobs.length;
+
+ const states=[
+  ['openJobs','pending'],
+  ['acceptedJobs','accepted'],
+  ['confirmedJobs','confirmed'],
+  ['progressJobs','in_progress'],
+  ['completedJobs','completed'],
+  ['timeoutJobs','timeout']
+ ];
+
+ for(const [id,state] of states){
+
+  $(id).textContent=
+  jobs.filter(j=>jobState(j)===state).length;
+
+ }
+
+ $('feeTotal').textContent=moneyFormat.format(
+  jobs.reduce((sum,j)=>sum+feeCents(j),0)/100
+ );
+
+ renderPartners();
+ renderJobs();
+}
+
+function csvCell(value){
+
+ let v=value==null?'':String(value);
+
+ if(/^[\s]*[=+@-]/.test(v)||/^[\t\r\n]/.test(v)){
+  v="'"+v;
+ }
+
+ return '"'+v.replace(/"/g,'""')+'"';
+}
+
+async function exportJobs(){
+
+ if(!admin||busy||!dataReady)return;
+
+ const gen=generation;
+
+ busy=true;
+ controls();
+
+ try{
+
+  if(!(await isAdmin())){
+   if(gen===generation)
+    await endSession('Keine Administratorberechtigung.');
+   return;
+  }
+
+  if(gen!==generation||!admin)return;
+
+  const names=new Map(
+   partners.map(p=>[p.id,p.betrieb_name])
+  );
+
+  const rows=[[
+   'Auftrags-ID',
+   'Erstellt',
+   'Gewerk',
+   'PLZ',
+   'Status',
+   'Partner',
+   'Demo-Gebühr EUR',
+   'Bearbeitung begonnen',
+   'Abgeschlossen'
+  ]];
+
+  for(const j of visibleJobs()){
+
+   rows.push([
+    j.id,
+    date(j.created_at),
+    j.gewerk,
+    j.plz,
+    jobLabel(j),
+    names.get(j.partner_id)||j.partner_id||'',
+    j.status==='confirmed'
+     ?(feeCents(j)/100).toFixed(2).replace('.',',')
+     :'',
+    date(j.bearbeitung_begonnen_am),
+    date(j.abgeschlossen_am)
+   ]);
+
+  }
+
+  const csv='\uFEFF'+rows
+   .map(row=>row.map(csvCell).join(';'))
+   .join('\r\n');
+
+  const url=URL.createObjectURL(
+   new Blob([csv],{type:'text/csv;charset=utf-8'})
+  );
+
+  const a=document.createElement('a');
+
+  a.href=url;
+  a.download='notdienst24-auftraege.csv';
+
+  document.body.append(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+  msg(
+   'dashboardMessage',
+   'CSV mit '+(rows.length-1)+' Auftrag/Aufträgen erstellt.',
+   'success'
+  );
+
+ }catch(e){
+
+  if(gen===generation){
+   msg(
+    'dashboardMessage',
+    'CSV-Export fehlgeschlagen: '+e.message,
+    'error'
+   );
+  }
+
+ }finally{
+
+  if(gen===generation){
+   busy=false;
+   controls();
+  }
+
+ }
+}
+
+const partnerColumns=
+'id,created_at,betrieb_name,email,telefon,gewerk,plz,online,status';
+
+const jobColumns=
+'id,created_at,kunde_name,kunde_email,kunde_telefon,adresse,plz,gewerk,beschreibung,status,partner_id,Vermittlungsgebuehr,bearbeitungsstatus,bearbeitung_begonnen_am,abgeschlossen_am';
 
 async function endSession(message){
 
  closeView();
 
- $('loginButton').disabled = true;
+ $('loginButton').disabled=true;
 
  try{
 
-  const {error} = await client.auth.signOut({
+  const {error}=await client.auth.signOut({
    scope:'local'
   });
 
-  if(error) throw error;
+  if(error)throw error;
 
  }catch(e){
 
@@ -933,83 +961,52 @@ async function endSession(message){
 
  }finally{
 
-  $('loginButton').disabled = false;
+  $('loginButton').disabled=false;
 
  }
 
- msg(
-  'loginMessage',
-  message,
-  message ? 'error' : ''
- );
-
+ msg('loginMessage',message,message?'error':'');
 }
-
-
-// DATEN LADEN
 
 async function loadData(gen){
 
  if(!(await isAdmin())){
 
-  if(gen === generation){
-
-   await endSession(
-    'Keine Administratorberechtigung.'
-   );
-
-  }
+  if(gen===generation)
+   await endSession('Keine Administratorberechtigung.');
 
   return false;
-
  }
 
- const [p,j] = await Promise.all([
-
-  allRows(
-   'partner',
-   partnerColumns
-  ),
-
-  allRows(
-   'jobs',
-   jobColumns
-  )
-
+ const [p,j]=await Promise.all([
+  allRows('partner',partnerColumns),
+  allRows('jobs',jobColumns)
  ]);
 
- if(gen !== generation || !admin){
+ if(gen!==generation||!admin)return false;
 
-  return false;
-
- }
-
- partners = p;
- jobs = j;
+ partners=p;
+ jobs=j;
+ dataReady=true;
 
  render();
 
- $('updated').textContent =
-  'Zuletzt aktualisiert: ' +
-  new Date().toLocaleTimeString('de-DE');
+ $('updated').textContent=
+ 'Zuletzt aktualisiert: '+
+ new Date().toLocaleTimeString('de-DE');
 
  return true;
-
 }
-
-
-// AKTUALISIERUNG
 
 async function refresh(){
 
- if(!admin || busy) return;
+ if(!admin||busy)return;
 
- const gen = generation;
+ const gen=generation;
 
- busy = true;
+ busy=true;
 
  controls();
-
  msg('dashboardMessage');
 
  try{
@@ -1018,14 +1015,13 @@ async function refresh(){
 
  }catch(e){
 
-  if(gen === generation){
+  if(gen===generation){
 
    clearData();
 
    msg(
     'dashboardMessage',
-    'Daten konnten nicht geladen werden: ' +
-     e.message,
+    'Daten konnten nicht geladen werden: '+e.message,
     'error'
    );
 
@@ -1033,92 +1029,86 @@ async function refresh(){
 
  }finally{
 
-  if(gen === generation){
-
-   busy = false;
-
+  if(gen===generation){
+   busy=false;
    controls();
-
   }
 
  }
-
 }
 
+async function partnerAction(p,mode){
 
-// PARTNER FREISCHALTEN
-
-async function approve(p){
+ if(!admin||busy)return;
 
  if(
-  !admin ||
-  busy ||
-  p.status !== 'pending'
- ){
+  (mode==='approve'&&p.status!=='pending')||
+  (
+   mode==='suspend'&&
+   (p.status!=='approved'||hasActiveOrders(p))
+  )||
+  (mode==='restore'&&p.status!=='suspended')
+ )return;
 
-  return;
+ const label=mode==='suspend'?'sperren':
+ mode==='restore'?'erneut freischalten':'freischalten';
 
- }
+ if(!confirm(
+  'Partnerbetrieb „'+val(p.betrieb_name)+
+  '“ wirklich '+label+'?'
+ ))return;
 
- const confirmed = confirm(
-  'Partnerbetrieb „' +
-  val(p.betrieb_name) +
-  '“ wirklich freischalten?'
- );
+ const gen=generation;
 
- if(!confirmed) return;
-
- const gen = generation;
-
- busy = true;
+ busy=true;
 
  controls();
-
  msg('dashboardMessage');
 
  try{
 
   if(!(await isAdmin())){
 
-   if(gen === generation){
-
-    await endSession(
-     'Keine Administratorberechtigung.'
-    );
-
-   }
+   if(gen===generation)
+    await endSession('Keine Administratorberechtigung.');
 
    return;
+  }
+
+  if(gen!==generation||!admin)return;
+
+  const {data,error}=mode==='approve'
+
+   ?await client.rpc(
+    'approve_partner',
+    {p_partner_id:p.id}
+   )
+
+   :await client.rpc(
+    'nd24_admin_partner_action',
+    {
+     p_partner_id:p.id,
+     p_action:mode
+    }
+   );
+
+  if(error)throw error;
+
+  if(mode!=='approve'&&data!==true){
+
+   throw new Error(
+    'Der Partnerstatus wurde nicht geändert. Bitte aktualisieren.'
+   );
 
   }
 
-  if(gen !== generation || !admin){
-
-   return;
-
-  }
-
-  const {error} = await client.rpc(
-
-   'approve_partner',
-
-   {
-    p_partner_id:p.id
-   }
-
-  );
-
-  if(error) throw error;
-
-  if(gen !== generation || !admin){
-
-   return;
-
-  }
+  if(gen!==generation||!admin)return;
 
   msg(
    'dashboardMessage',
-   'Partnerbetrieb wurde freigeschaltet.',
+   mode==='suspend'
+   ?'Partnerbetrieb wurde gesperrt.'
+   :'Partnerbetrieb wurde freigeschaltet.',
    'success'
   );
 
@@ -1128,14 +1118,13 @@ async function approve(p){
 
   }catch(e){
 
-   if(gen === generation){
+   if(gen===generation){
 
     clearData();
 
     msg(
      'dashboardMessage',
-     'Freischaltung erfolgreich, Übersicht konnte nicht aktualisiert werden: ' +
-      e.message,
+     'Änderung erfolgreich, Übersicht konnte nicht aktualisiert werden: '+e.message,
      'error'
     );
 
@@ -1145,12 +1134,11 @@ async function approve(p){
 
  }catch(e){
 
-  if(gen === generation){
+  if(gen===generation){
 
    msg(
     'dashboardMessage',
-    'Freischaltung fehlgeschlagen: ' +
-     e.message,
+    'Partneraktion fehlgeschlagen: '+e.message,
     'error'
    );
 
@@ -1158,43 +1146,35 @@ async function approve(p){
 
  }finally{
 
-  if(gen === generation){
-
-   busy = false;
-
+  if(gen===generation){
+   busy=false;
    controls();
-
   }
 
  }
-
 }
-
-
-// ADMIN ANMELDUNG
 
 async function login(e){
 
  e.preventDefault();
 
- $('loginButton').disabled = true;
+ $('loginButton').disabled=true;
 
  msg('loginMessage');
 
  try{
 
-  const {data,error} =
-   await client.auth.signInWithPassword({
+  const {data,error}=
+  await client.auth.signInWithPassword({
 
-    email:$('email').value.trim(),
+   email:$('email').value.trim(),
+   password:$('password').value
 
-    password:$('password').value
+  });
 
-   });
+  $('password').value='';
 
-  $('password').value = '';
-
-  if(error) throw error;
+  if(error)throw error;
 
   if(!(await isAdmin())){
 
@@ -1207,28 +1187,21 @@ async function login(e){
   }
 
   generation++;
+  admin=true;
 
-  admin = true;
+  $('account').textContent=
+  data.user?.email||'Administrator';
 
-  $('account').textContent =
-   data.user?.email || 'Administrator';
-
-  $('dashboard').hidden = false;
-  $('logout').hidden = false;
-  $('login').hidden = true;
+  $('dashboard').hidden=false;
+  $('logout').hidden=false;
+  $('login').hidden=true;
 
   await refresh();
 
   if(admin){
 
-   timer = setInterval(() => {
-
-    if(!document.hidden){
-
-     refresh();
-
-    }
-
+   timer=setInterval(()=>{
+    if(!document.hidden)refresh();
    },30000);
 
   }
@@ -1236,22 +1209,16 @@ async function login(e){
  }catch(e){
 
   await endSession(
-   'Anmeldung fehlgeschlagen: ' +
-    e.message
+   'Anmeldung fehlgeschlagen: '+e.message
   );
 
  }finally{
 
-  $('password').value = '';
-
-  $('loginButton').disabled = false;
+  $('password').value='';
+  $('loginButton').disabled=false;
 
  }
-
 }
-
-
-// SUPABASE INITIALISIEREN
 
 try{
 
@@ -1263,15 +1230,9 @@ try{
 
  }
 
- // Separate temporäre Administrator-Sitzung.
- // Die Partner-Anmeldung bleibt unabhängig.
-
- client = window.supabase.createClient(
-
+ client=window.supabase.createClient(
   SUPABASE_URL,
-
   SUPABASE_KEY,
-
   {
    auth:{
     storageKey:'nd24-admin-auth',
@@ -1280,39 +1241,29 @@ try{
     detectSessionInUrl:false
    }
   }
-
  );
 
- $('loginForm').addEventListener(
-  'submit',
-  login
- );
+ $('loginForm').addEventListener('submit',login);
 
- $('logout').addEventListener(
-  'click',
-  async () => {
-   await endSession('');
-  }
- );
+ $('logout').addEventListener('click',async()=>{
+  await endSession('');
+ });
 
- $('refresh').addEventListener(
-  'click',
-  refresh
- );
+ $('refresh').addEventListener('click',refresh);
 
- $('search').addEventListener(
-  'input',
-  renderPartners
- );
+ $('search').addEventListener('input',renderPartners);
 
- $('filter').addEventListener(
-  'change',
-  renderPartners
- );
+ $('filter').addEventListener('change',renderPartners);
 
- client.auth.onAuthStateChange(event => {
+ $('jobSearch').addEventListener('input',renderJobs);
 
-  if(event === 'SIGNED_OUT' && admin){
+ $('jobFilter').addEventListener('change',renderJobs);
+
+ $('export').addEventListener('click',exportJobs);
+
+ client.auth.onAuthStateChange(event=>{
+
+  if(event==='SIGNED_OUT'&&admin){
 
    closeView();
 
@@ -1328,16 +1279,11 @@ try{
 
 }catch(e){
 
- msg(
-  'loginMessage',
-  e.message,
-  'error'
- );
+ msg('loginMessage',e.message,'error');
 
- $('loginButton').disabled = true;
+ $('loginButton').disabled=true;
 
 }
-
 </script>
 
 </body>
