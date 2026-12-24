@@ -5063,8 +5063,1313 @@ $('logoutBtn').addEventListener('click',async()=>{
 
 });
 
+// ND24 – PUSH-BENACHRICHTIGUNGEN
 
-// SITZUNG PRÜFEN
+if (!document.getElementById('pushPanel')) {
+
+ document.head.insertAdjacentHTML('beforeend', `
+  <link rel="manifest" href="./nd24-manifest.json">
+  <link rel="apple-touch-icon" href="./nd24-icon-192.png">
+  <meta name="theme-color" content="#17212b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ND24 Partner">
+
+  <style>
+
+   .settings-nav {
+     grid-template-columns: repeat(3,minmax(0,1fr));
+   }
+
+   @media(max-width:760px) {
+     .settings-nav {
+       grid-template-columns: 1fr;
+     }
+   }
+
+   .push-actions {
+     display:flex;
+     flex-wrap:wrap;
+     gap:8px;
+     margin-top:12px;
+   }
+
+   .push-actions .btn {
+     min-height:44px;
+     margin:0;
+   }
+
+   .push-actions [hidden],
+   #pushInstallHelp[hidden] {
+     display:none!important;
+   }
+
+   #pushInstallHelp {
+     padding:12px 16px;
+     background:#f8fafc;
+     border:1px solid #e4e7ec;
+     border-radius:10px;
+     font-size:14px;
+   }
+
+  </style>
+ `);
+
+ document.querySelector('.settings-nav')
+ .insertAdjacentHTML('beforeend', `
+
+  <button
+    class="settings-toggle"
+    id="pushToggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="pushPanel">
+
+    <span>
+      <strong>Benachrichtigungen</strong>
+      <small id="pushSummary">Status prüfen</small>
+    </span>
+
+  </button>
+
+ `);
+
+ $('postcodePanel').insertAdjacentHTML('beforebegin', `
+
+ <section
+   id="pushPanel"
+   class="panel settings-panel"
+   aria-labelledby="pushHeading"
+   hidden>
+
+  <div class="settings-title">
+
+   <h2 id="pushHeading">Benachrichtigungen</h2>
+
+   <button
+     class="settings-close"
+     id="pushClose"
+     type="button">
+
+     Schließen
+
+   </button>
+
+  </div>
+
+  <p class="muted">
+
+   Erhalte passende neue Notdienstanfragen direkt
+   auf diesem Gerät, auch wenn der Partnerbereich
+   nicht geöffnet ist.
+
+  </p>
+
+  <div id="pushStatus" class="status" role="status">
+
+   Status wird geprüft …
+
+  </div>
+
+  <div id="pushInstallHelp" hidden>
+
+   <strong>
+    Partner-App auf dem iPhone installieren
+   </strong>
+
+   <ol>
+
+    <li>Partnerbereich in Safari öffnen.</li>
+
+    <li>
+     Teilen antippen und „Zum Home-Bildschirm“ auswählen.
+    </li>
+
+    <li>
+     Die App vom Home-Bildschirm öffnen, anmelden
+     und Benachrichtigungen aktivieren.
+    </li>
+
+   </ol>
+
+  </div>
+
+  <div class="push-actions">
+
+   <button
+     class="btn"
+     id="pushEnable"
+     type="button"
+     hidden
+     disabled>
+
+     Benachrichtigungen aktivieren
+
+   </button>
+
+   <button
+     class="btn danger-outline"
+     id="pushDisable"
+     type="button"
+     hidden>
+
+     Auf diesem Gerät deaktivieren
+
+   </button>
+
+   <button
+     class="btn secondary"
+     id="pushRefresh"
+     type="button">
+
+     Status prüfen
+
+   </button>
+
+  </div>
+
+  <p class="muted">
+
+   <small>
+
+    Neue Anfragen werden nur an freigeschaltete,
+    verfügbare Betriebe mit passendem Einsatzgebiet
+    und Gewerk verschickt.
+
+    Beim Abmelden wird dieses Gerät getrennt.
+
+   </small>
+
+  </p>
+
+ </section>
+
+ `);
+
+
+// PUSH-KONFIGURATION
+
+const PUSH_PUBLIC_KEY =
+'BPL8h8HV8mOsUPlY5YI9jFKqxVvQLk2OU-fPndPBF0UhJaJE12kOGLoEp0drwP4Tz_wcJJHqiVwgWIIZ1y24_S0';
+
+const PUSH_RPC_TIMEOUT = 9000;
+
+let pushGeneration = 0;
+let pushBusy = false;
+let pushRegistration = null;
+let pushMode = 'idle';
+let pushDetail = 'Status wird geprüft …';
+let pushHasSubscription = false;
+
+
+// BROWSER-KOMPATIBILITÄT
+
+function pushSupported() {
+
+ return typeof navigator !== 'undefined' &&
+ window.isSecureContext === true &&
+ 'serviceWorker' in navigator &&
+ 'PushManager' in window &&
+ 'Notification' in window;
+
+}
+
+
+function pushNeedsInstall() {
+
+ if(typeof navigator === 'undefined') return false;
+
+ const ios =
+ /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+ (
+  navigator.platform === 'MacIntel' &&
+  navigator.maxTouchPoints > 1
+ );
+
+ const standalone =
+ navigator.standalone === true ||
+ (
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(display-mode: standalone)').matches
+ );
+
+ return ios && !standalone;
+
+}
+
+
+function pushEligible() {
+
+ return !!currentUser &&
+ !!partner &&
+ partner.status === 'approved' &&
+ !accountDeleteBusy &&
+ !accountStateUncertain;
+
+}
+
+
+// ZEITLIMIT FÜR ANFRAGEN
+
+function pushTimed(promise, ms = PUSH_RPC_TIMEOUT) {
+
+ let timer;
+
+ const deadline = new Promise((_, reject) => {
+
+  timer = setTimeout(
+   () => reject(new Error('PUSH_TIMEOUT')),
+   ms
+  );
+
+ });
+
+ return Promise.race([
+  promise,
+  deadline
+ ]).finally(() => clearTimeout(timer));
+
+}
+
+
+// STATUSANZEIGE
+
+function setPushMode(mode, detail) {
+
+ pushMode = mode;
+ pushDetail = detail;
+
+ paintPush();
+
+}
+
+
+function paintPush() {
+
+ const labels = {
+
+  idle: 'Status prüfen',
+
+  loading: 'Wird geprüft …',
+
+  active: 'Auf diesem Gerät aktiv',
+
+  ready: 'Nicht aktiviert',
+
+  repair: 'Erneut aktivieren',
+
+  blocked: 'Berechtigung fehlt',
+
+  unsupported: 'Nicht verfügbar',
+
+  install: 'Zum Home-Bildschirm hinzufügen',
+
+  ineligible: 'Freischaltung erforderlich',
+
+  error: 'Status nicht bestätigt'
+
+ };
+
+ $('pushSummary').textContent =
+ pushBusy
+ ? 'Wird verarbeitet …'
+ : labels[pushMode] || 'Status prüfen';
+
+ $('pushStatus').textContent = pushDetail;
+
+ $('pushStatus').className =
+ 'status' +
+ (
+  pushMode === 'active'
+  ? ' success'
+  : pushMode === 'error'
+  ? ' error'
+  : ''
+ );
+
+ $('pushInstallHelp').hidden =
+ pushMode !== 'install';
+
+ $('pushEnable').hidden =
+ !['ready', 'repair'].includes(pushMode);
+
+ $('pushEnable').disabled =
+ pushBusy ||
+ !pushEligible() ||
+ !pushRegistration;
+
+ $('pushDisable').hidden =
+ !pushHasSubscription &&
+ pushMode !== 'active';
+
+ $('pushDisable').disabled =
+ pushBusy ||
+ accountDeleteBusy ||
+ !currentUser;
+
+ $('pushRefresh').disabled =
+ pushBusy ||
+ accountDeleteBusy;
+
+}
+
+
+function resetPushView() {
+
+ pushGeneration++;
+
+ pushHasSubscription = false;
+
+ pushMode = 'idle';
+
+ pushDetail = 'Status wird geprüft …';
+
+ paintPush();
+
+}
+
+
+// SERVICE WORKER
+
+function matchingWorker(reg) {
+
+ if(!reg || typeof location.href !== 'string') {
+  return false;
+ }
+
+ const script =
+ new URL('./nd24-sw.js', location.href).href;
+
+ const scope =
+ new URL('./', location.href).href;
+
+ return reg.scope === scope &&
+ [
+  reg.active,
+  reg.waiting,
+  reg.installing
+ ].some(w => w?.scriptURL === script);
+
+}
+
+
+async function getPushWorker(install) {
+
+ if(!pushSupported()) return null;
+
+ const scope =
+ new URL('./', location.href).href;
+
+ let reg = await pushTimed(
+  navigator.serviceWorker.getRegistration(scope)
+ );
+
+ // Bestehende fremde Service Worker nicht ersetzen.
+
+ if(
+  reg &&
+  reg.scope === scope &&
+  !matchingWorker(reg)
+ ) {
+
+  throw new Error('OTHER_SERVICE_WORKER');
+
+ }
+
+ if(!install) {
+  return matchingWorker(reg) ? reg : null;
+ }
+
+ if(!matchingWorker(reg)) {
+
+  reg = await pushTimed(
+
+   navigator.serviceWorker.register(
+    './nd24-sw.js',
+    {scope:'./'}
+   )
+
+  );
+
+ }
+
+ if(
+  !reg.active ||
+  reg.active.state !== 'activated'
+ ) {
+
+  reg = await pushTimed(
+   navigator.serviceWorker.ready
+  );
+
+ }
+
+ if(
+  !matchingWorker(reg) ||
+  !reg.active ||
+  reg.active.scriptURL !==
+  new URL('./nd24-sw.js', location.href).href
+ ) {
+
+  throw new Error('PUSH_WORKER_NOT_READY');
+
+ }
+
+ pushRegistration = reg;
+
+ return reg;
+
+}
+
+
+// SUPABASE-VERBINDUNG
+
+async function pushRpc(name, args) {
+
+ const {data, error} =
+ await pushTimed(client.rpc(name, args));
+
+ if(error) {
+  throw new Error('PUSH_RPC_FAILED');
+ }
+
+ return data;
+
+}
+
+
+// VAPID-SCHLÜSSEL
+
+function pushKeyBytes() {
+
+ const b64 = PUSH_PUBLIC_KEY
+ .replace(/-/g, '+')
+ .replace(/_/g, '/');
+
+ const raw = atob(
+  b64 + '='.repeat((4 - b64.length % 4) % 4)
+ );
+
+ return Uint8Array.from(
+  raw,
+  c => c.charCodeAt(0)
+ );
+
+}
+
+
+function pushKey(sub, name) {
+
+ const value = sub.getKey(name);
+
+ if(!value) {
+  throw new Error('PUSH_KEY_MISSING');
+ }
+
+ return btoa(
+  String.fromCharCode(...new Uint8Array(value))
+ )
+ .replace(/\+/g, '-')
+ .replace(/\//g, '_')
+ .replace(/=+$/g, '');
+
+}
+
+
+function canUsePushResult(gen, userId, partnerId) {
+
+ return gen === pushGeneration &&
+ currentUser?.id === userId &&
+ partner?.id === partnerId;
+
+}
+
+
+// GERÄTESTATUS PRÜFEN
+
+async function refreshPushState() {
+
+ if(pushBusy) return;
+
+ const gen = ++pushGeneration;
+
+ const uid = currentUser?.id;
+
+ const pid = partner?.id;
+
+ const current = () =>
+ canUsePushResult(gen, uid, pid);
+
+ pushHasSubscription = false;
+
+ if(!currentUser || !partner) {
+
+  return resetPushView();
+
+ }
+
+ if(pushNeedsInstall()) {
+
+  return setPushMode(
+   'install',
+   'Installiere den Partnerbereich auf deinem Home-Bildschirm und öffne ihn dort.'
+  );
+
+ }
+
+ if(!pushSupported()) {
+
+  return setPushMode(
+   'unsupported',
+   'Dieser Browser unterstützt die Web-Push-Funktion nicht. Verwende einen unterstützten Browser oder ein geeignetes Smartphone.'
+  );
+
+ }
+
+ if(!pushEligible()) {
+
+  return setPushMode(
+   'ineligible',
+   'Die Aktivierung ist nach Freischaltung deines Betriebs möglich.'
+  );
+
+ }
+
+ if(Notification.permission === 'denied') {
+
+  return setPushMode(
+   'blocked',
+   'Benachrichtigungen sind in den Browser- oder Geräteeinstellungen blockiert. Erlaube sie dort und prüfe den Status erneut.'
+  );
+
+ }
+
+ setPushMode(
+  'loading',
+  'Dieses Gerät wird geprüft …'
+ );
+
+ try {
+
+  const reg = await getPushWorker(true);
+
+  if(!current()) return;
+
+  const sub = await pushTimed(
+   reg.pushManager.getSubscription()
+  );
+
+  if(!current()) return;
+
+  pushHasSubscription = !!sub;
+
+  if(!sub) {
+
+   return setPushMode(
+    'ready',
+    'Aktiviere Push-Mitteilungen, um passende neue Notdienstanfragen auf diesem Gerät zu empfangen.'
+   );
+
+  }
+
+  const state = await pushRpc(
+   'nd24_push_get_device',
+   {
+    p_endpoint: sub.endpoint
+   }
+  );
+
+  if(!current()) return;
+
+  if(
+   state?.registered === true &&
+   state?.enabled === true &&
+   state?.notify_new_requests === true &&
+   Notification.permission === 'granted'
+  ) {
+
+   setPushMode(
+    'active',
+    'Dieses Gerät ist für neue passende Notdienstanfragen angemeldet. Dein Betrieb muss dafür verfügbar sein.'
+   );
+
+  } else {
+
+   setPushMode(
+    'repair',
+    'Die bisherige Anmeldung ist nicht aktiv. Aktiviere die Benachrichtigungen erneut.'
+   );
+
+  }
+
+ } catch {
+
+  if(current()) {
+
+   setPushMode(
+    'error',
+    'Der Gerätestatus konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es erneut.'
+   );
+
+  }
+
+ }
+
+}
+
+
+// BENACHRICHTIGUNGEN AKTIVIEREN
+
+async function activatePush() {
+
+ if(
+  pushBusy ||
+  !pushEligible() ||
+  !pushRegistration ||
+  !['ready','repair'].includes(pushMode)
+ ) return;
+
+ const reg = pushRegistration;
+
+ const uid = currentUser.id;
+
+ const pid = partner.id;
+
+ const gen = ++pushGeneration;
+
+ const current = () =>
+ canUsePushResult(gen, uid, pid) &&
+ pushEligible();
+
+ let sub = null;
+
+ let created = false;
+
+ pushBusy = true;
+
+ paintPush();
+
+ try {
+
+  const permission =
+  Notification.permission === 'granted'
+  ? 'granted'
+  : await Notification.requestPermission();
+
+  if(!current()) return;
+
+  if(permission !== 'granted') {
+
+   setPushMode(
+
+    permission === 'denied'
+    ? 'blocked'
+    : 'ready',
+
+    permission === 'denied'
+    ? 'Bitte erlaube Mitteilungen in den Browser- oder Geräteeinstellungen.'
+    : 'Es wurde keine Berechtigung erteilt.'
+
+   );
+
+   return;
+
+  }
+
+  sub = await pushTimed(
+   reg.pushManager.getSubscription()
+  );
+
+  if(sub) {
+
+   const state = await pushRpc(
+    'nd24_push_get_device',
+    {p_endpoint: sub.endpoint}
+   );
+
+   if(!current()) return;
+
+   // Alte oder fremde Anmeldung nicht übernehmen.
+
+   if(
+    state?.registered !== true ||
+    state?.enabled !== true
+   ) {
+
+    await pushTimed(sub.unsubscribe());
+
+    const remaining = await pushTimed(
+     reg.pushManager.getSubscription()
+    );
+
+    if(remaining) {
+
+     throw new Error('OLD_SUBSCRIPTION_REMAINS');
+
+    }
+
+    sub = null;
+
+   }
+
+  }
+
+  if(!current()) return;
+
+  if(!sub) {
+
+   sub = await reg.pushManager.subscribe({
+
+    userVisibleOnly: true,
+
+    applicationServerKey: pushKeyBytes()
+
+   });
+
+   created = true;
+
+  }
+
+  if(!current()) {
+
+   throw new Error('PUSH_ACCOUNT_CHANGED');
+
+  }
+
+  const state = await pushRpc(
+
+   'nd24_push_register_device',
+
+   {
+
+    p_endpoint: sub.endpoint,
+
+    p_p256dh: pushKey(sub,'p256dh'),
+
+    p_auth_key: pushKey(sub,'auth')
+
+   }
+
+  );
+
+  if(!current()) {
+
+   throw new Error('PUSH_ACCOUNT_CHANGED');
+
+  }
+
+  if(
+   state?.registered !== true ||
+   state?.enabled !== true
+  ) {
+
+   throw new Error('PUSH_REGISTER_UNCONFIRMED');
+
+  }
+
+  if(state?.notify_new_requests !== true) {
+
+   const prefs = await pushRpc(
+
+    'nd24_push_set_preferences',
+
+    {
+
+     p_endpoint: sub.endpoint,
+
+     p_new_requests: true,
+
+     p_selected: state.notify_selected !== false,
+
+     p_not_selected:
+     state.notify_not_selected !== false
+
+    }
+
+   );
+
+   if(
+    !current() ||
+    prefs?.notify_new_requests !== true
+   ) {
+
+    throw new Error('PUSH_PREFERENCES_UNCONFIRMED');
+
+   }
+
+  }
+
+  pushHasSubscription = true;
+
+  setPushMode(
+   'active',
+   'Push-Mitteilungen für neue passende Notdienstanfragen sind auf diesem Gerät aktiviert.'
+  );
+
+ } catch {
+
+  if(created && sub) {
+
+   try {
+
+    await pushTimed(sub.unsubscribe());
+
+   } catch {}
+
+  }
+
+  if(current()) {
+
+   setPushMode(
+    'error',
+    'Die Anmeldung des Geräts konnte nicht bestätigt werden. Prüfe den Status erneut.'
+   );
+
+  }
+
+ } finally {
+
+  pushBusy = false;
+
+  paintPush();
+
+ }
+
+}
+
+
+// GERÄT VOM PUSH-SYSTEM TRENNEN
+
+async function disconnectPush(allowServer = true) {
+
+ if(!pushSupported()) return true;
+
+ try {
+
+  const reg = await getPushWorker(false);
+
+  if(!reg) return true;
+
+  // Bereits angezeigte Notdienst-Mitteilungen schließen.
+
+  if(typeof reg.getNotifications === 'function') {
+
+   try {
+
+    const notifications = await pushTimed(
+     reg.getNotifications()
+    );
+
+    for(const notification of notifications) {
+
+     if(
+      String(notification.tag || '')
+      .startsWith('nd24-')
+     ) {
+
+      notification.close();
+
+     }
+
+    }
+
+   } catch {}
+
+  }
+
+  const sub = await pushTimed(
+   reg.pushManager.getSubscription()
+  );
+
+  if(!sub) return true;
+
+  let removed = false;
+
+  if(allowServer && currentUser) {
+
+   try {
+
+    await pushRpc(
+     'nd24_push_remove_device',
+     {p_endpoint: sub.endpoint}
+    );
+
+    const state = await pushRpc(
+     'nd24_push_get_device',
+     {p_endpoint: sub.endpoint}
+    );
+
+    removed =
+    state?.registered === false ||
+    state?.enabled === false;
+
+   } catch {}
+
+  }
+
+  try {
+
+   await pushTimed(sub.unsubscribe());
+
+   const remaining = await pushTimed(
+    reg.pushManager.getSubscription()
+   );
+
+   if(!remaining) return true;
+
+  } catch {}
+
+  return removed;
+
+ } catch {
+
+  return false;
+
+ }
+
+}
+
+
+// BENACHRICHTIGUNGEN DEAKTIVIEREN
+
+async function deactivatePush() {
+
+ if(
+  pushBusy ||
+  accountDeleteBusy ||
+  !currentUser
+ ) return;
+
+ pushGeneration++;
+
+ pushBusy = true;
+
+ paintPush();
+
+ try {
+
+  const removed = await disconnectPush(true);
+
+  if(removed) {
+
+   pushHasSubscription = false;
+
+   setPushMode(
+
+    Notification.permission === 'denied'
+    ? 'blocked'
+    : 'ready',
+
+    'Benachrichtigungen auf diesem Gerät wurden deaktiviert.'
+
+   );
+
+  } else {
+
+   setPushMode(
+    'error',
+    'Die Deaktivierung konnte nicht bestätigt werden. Versuche es erneut oder deaktiviere die Mitteilungen in deinen Geräteeinstellungen.'
+   );
+
+  }
+
+ } finally {
+
+  pushBusy = false;
+
+  paintPush();
+
+ }
+
+}
+
+
+// BUTTON-FUNKTIONEN
+
+$('pushToggle').addEventListener('click', () => {
+
+ toggleSettingsPanel('push');
+
+ if(openSettings === 'push') {
+
+  return refreshPushState();
+
+ }
+
+});
+
+
+$('pushClose').addEventListener('click', () => {
+
+ setSettingsPanel(null);
+
+ $('pushToggle').focus();
+
+});
+
+
+$('pushEnable').addEventListener(
+ 'click',
+ activatePush
+);
+
+
+$('pushDisable').addEventListener(
+ 'click',
+ deactivatePush
+);
+
+
+$('pushRefresh').addEventListener(
+ 'click',
+ refreshPushState
+);
+
+
+// PARTNERBEREICH ÜBER PUSH ÖFFNEN
+
+function openPushOrder() {
+
+ try {
+
+  const url = new URL(location.href);
+
+  const jobId = url.searchParams.get('nd24_job');
+
+  const kind =
+  url.searchParams.get('nd24_notification');
+
+  if(
+   !jobId ||
+   ![
+    'new_request',
+    'offer_selected',
+    'offer_not_selected'
+   ].includes(kind)
+  ) return;
+
+  if(
+   !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(jobId)
+  ) return;
+
+  selectWorkspaceTab('orders');
+
+  setSettingsPanel(null);
+
+  const area = $(
+
+   kind === 'new_request'
+   ? 'offerJobs'
+   : kind === 'offer_selected'
+   ? 'history'
+   : 'offerSent'
+
+  );
+
+  if(
+   area &&
+   typeof area.scrollIntoView === 'function'
+  ) {
+
+   area.scrollIntoView({block:'start'});
+
+  }
+
+  url.searchParams.delete('nd24_job');
+
+  url.searchParams.delete('nd24_notification');
+
+  window.history.replaceState(
+   null,
+   '',
+   url.href
+  );
+
+ } catch {}
+
+}
+
+
+// EINSTELLUNGEN ERWEITERN
+
+const originalSettings = setSettingsPanel;
+
+setSettingsPanel = function(name) {
+
+ originalSettings(
+  name === 'push'
+  ? null
+  : name
+ );
+
+ const opened = name === 'push';
+
+ if(opened) {
+
+  openSettings = 'push';
+
+ }
+
+ $('pushPanel').hidden = !opened;
+
+ $('pushToggle').setAttribute(
+  'aria-expanded',
+  String(opened)
+ );
+
+};
+
+
+// PARTNERDATEN UND PUSH-STATUS LADEN
+
+const originalLoadPartner = loadPartnerOnce;
+
+loadPartnerOnce = async function() {
+
+ await originalLoadPartner();
+
+ if(
+  currentUser &&
+  partner &&
+  !$('dashboardView').classList.contains('hidden')
+ ) {
+
+  openPushOrder();
+
+  void refreshPushState();
+
+ }
+
+};
+
+
+// ANSICHTEN UND KONTOSTATUS
+
+const originalShowView = showView;
+
+showView = function(view) {
+
+ const wasDashboard =
+ !$('dashboardView').classList.contains('hidden');
+
+ originalShowView(view);
+
+ if(view !== 'dashboard') {
+
+  resetPushView();
+
+  if(wasDashboard && !currentUser) {
+
+   void disconnectPush(false);
+
+  }
+
+ }
+
+};
+
+
+// GERÄT BEIM ABMELDEN TRENNEN
+
+let replayLogout = false;
+
+$('logoutBtn').addEventListener(
+
+ 'click',
+
+ async event => {
+
+  if(replayLogout) return;
+
+  event.preventDefault();
+
+  event.stopImmediatePropagation();
+
+  if(accountDeleteBusy) return;
+
+  if(pushBusy) {
+
+   message(
+    'Bitte warte, bis die Benachrichtigungseinstellung verarbeitet wurde.'
+   );
+
+   return;
+
+  }
+
+  pushGeneration++;
+
+  pushBusy = true;
+
+  $('logoutBtn').disabled = true;
+
+  paintPush();
+
+  const disconnected =
+  await disconnectPush(true);
+
+  pushBusy = false;
+
+  $('logoutBtn').disabled = false;
+
+  paintPush();
+
+  if(!disconnected) {
+
+   window.alert(
+    'Die Push-Abmeldung konnte nicht bestätigt werden. Bitte deaktiviere Mitteilungen in den Geräteeinstellungen.'
+   );
+
+  }
+
+  replayLogout = true;
+
+  try {
+
+   $('logoutBtn').click();
+
+  } finally {
+
+   replayLogout = false;
+
+  }
+
+ },
+
+ true
+
+);
+
+
+// KONTOLÖSCHUNG WÄHREND PUSH-AKTIVIERUNG VERHINDERN
+
+$('deleteAccountBtn').addEventListener(
+
+ 'click',
+
+ event => {
+
+  if(!pushBusy) return;
+
+  event.preventDefault();
+
+  event.stopImmediatePropagation();
+
+  message(
+   'Bitte warte, bis die Benachrichtigungseinstellung verarbeitet wurde.'
+  );
+
+ },
+
+ true
+
+);
+
+}
+
+// ENDE ND24 – PUSH-BENACHRICHTIGUNGEN
+ 
+ 
+ // SITZUNG PRÜFEN
 
 (async()=>{
 
