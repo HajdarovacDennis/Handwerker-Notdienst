@@ -254,12 +254,6 @@ textarea{min-height:90px;resize:vertical}
 
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header .home-link{font-size:14px;font-weight:600}
-.testdata{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0 20px}
-.testdata h2{margin:0 0 5px;font-size:17px}
-.testdata p{margin:0 0 8px}
-.testdata dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.testdata dt{color:#475467;font-size:13px}
-.testdata dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .legal-box{border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0;background:#fff}
 .legal-box h2{font-size:18px;margin:0 0 6px}
 .legal-box .check{margin:13px 0;gap:12px}
@@ -268,7 +262,28 @@ header .home-link{font-size:14px;font-weight:600}
 footer{padding:24px 20px;background:#17212b;color:#e4e7ec;font-size:14px}
 footer .footer-inner{max-width:864px;margin:auto}
 footer p{margin:12px 0 0;color:#d0d5dd}
-@media(max-width:600px){.testdata dl{grid-template-columns:1fr}.legal-box{padding:12px}}
+@media(max-width:600px){.legal-box{padding:12px}}
+
+.contact-heading{font-size:20px;margin:12px 0 0}
+.legal-dialog{width:min(780px,calc(100% - 32px));max-width:none;max-height:min(86vh,850px);max-height:min(86dvh,850px);border:1px solid var(--line);border-radius:16px;padding:0;color:var(--dark);background:white;box-shadow:0 16px 70px #17212b55;overflow:hidden}
+.legal-dialog[open]{display:flex;flex-direction:column}
+.legal-dialog::backdrop{background:#17212b88}
+.legal-dialog-head,.legal-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;flex-shrink:0;background:#fff}
+.legal-dialog-head{border-bottom:1px solid var(--line)}
+.legal-dialog-head h2{margin:0;font-size:21px}
+.legal-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px;font-size:15px;line-height:1.55}
+.legal-dialog-body h3{margin:20px 0 6px;font-size:17px}
+.legal-dialog-body p{margin:0 0 12px}
+.legal-dialog-body dt{font-weight:700;margin-top:12px}
+.legal-dialog-body dd{margin:0;overflow-wrap:anywhere}
+.legal-dialog-body .warning{background:#fff3dc;color:#704610;border-radius:8px;padding:12px}
+.legal-dialog-body .version{color:#667085;font-size:13px}
+.legal-dialog-body a{color:#1255a0;text-decoration:underline;overflow-wrap:anywhere}
+.legal-dialog-foot{border-top:1px solid var(--line);justify-content:flex-end}
+.legal-dialog-foot button{width:auto}
+.legal-close{border:1px solid var(--line);background:#fff;color:var(--dark);border-radius:8px;font-size:22px;line-height:1;width:42px;height:42px;cursor:pointer;flex-shrink:0}
+html.legal-open{overflow:hidden}
+@media(max-width:600px){.legal-dialog{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;margin:auto auto 0}.legal-dialog-head,.legal-dialog-foot,.legal-dialog-body{padding:14px 16px}.legal-dialog-head h2{font-size:18px}.legal-dialog-foot button{width:100%}}
 </style>
 </head>
 
@@ -289,10 +304,10 @@ footer p{margin:12px 0 0;color:#d0d5dd}
 
 <section class="panel" id="formPanel">
 
-<h1>Handwerker-Angebote testen</h1>
+<h1>Notdienst anfordern</h1>
 
 <p class="muted">
- Beschreiben Sie ein fiktives Problem und vergleichen Sie die Angebote der Demo-Partner.
+ Beschreiben Sie Ihr Anliegen, geben Sie Ihre Kontaktdaten (Testdaten) ein und vergleichen Sie passende Angebote.
 </p>
 
 <form id="requestForm" autocomplete="off">
@@ -335,17 +350,42 @@ footer p{margin:12px 0 0;color:#d0d5dd}
 </span>
 </div>
 
+<div class="field full"><h2 class="contact-heading">Ihre Kontaktdaten</h2><p class="help">Geben Sie Ihre selbst gewählten Testdaten ein. Bitte verwenden Sie keine echten personenbezogenen Daten.</p></div>
+
+<div class="field full">
+<label for="address">Straße und Hausnummer *</label>
+<input id="address"
+ required
+ maxlength="250"
+ autocomplete="off">
 </div>
 
-<div class="testdata">
-<h2>Automatische Muster-Kontaktdaten</h2>
-<p class="help">Diese festen Testdaten werden für die simulierte Anfrage verwendet. Sie sind nicht editierbar.</p>
-<dl>
-<div><dt>Name</dt><dd>Max Muster</dd></div>
-<div><dt>Straße</dt><dd>Musterstraße 1</dd></div>
-<div><dt>Telefon</dt><dd>0000000000</dd></div>
-<div><dt>E-Mail</dt><dd>demo@example.invalid</dd></div>
-</dl>
+<div class="field">
+<label for="name">Vor- und Nachname *</label>
+<input id="name"
+ required
+ maxlength="120"
+ autocomplete="off">
+</div>
+
+<div class="field">
+<label for="phone">Telefon *</label>
+<input id="phone"
+ required
+ maxlength="40"
+ type="tel"
+ autocomplete="off">
+</div>
+
+<div class="field full">
+<label for="email">E-Mail *</label>
+<input id="email"
+ required
+ maxlength="254"
+ type="email"
+ autocomplete="off">
+</div>
+
 </div>
 
 <p class="demo">
@@ -354,14 +394,14 @@ footer p{margin:12px 0 0;color:#d0d5dd}
 
 <section class="legal-box" aria-labelledby="legalTitle">
 <h2 id="legalTitle">AGB und Datenschutz</h2>
-<p class="help">Bitte lesen Sie die Muster-Rechtstexte. Die Links öffnen in einem neuen Tab, damit Ihre Eingaben erhalten bleiben.</p>
+<p class="help">Lesen Sie die Rechtstexte direkt hier, ohne die Anfrage zu verlassen. Ihre Eingaben bleiben beim Schließen erhalten.</p>
 <div class="check">
 <input type="checkbox" id="agbAccepted" required>
-<div><label for="agbAccepted">Ich akzeptiere die Demo-AGB. *</label> <a href="Rechtliches.html#agb" target="_blank" rel="noopener">AGB lesen</a></div>
+<div><label for="agbAccepted">Ich akzeptiere die Demo-AGB. *</label> <a href="Rechtliches.html#agb" data-legal-section="agb">AGB lesen</a></div>
 </div>
 <div class="check">
 <input type="checkbox" id="privacyAcknowledged" required>
-<div><label for="privacyAcknowledged">Ich habe die Datenschutzhinweise zur Kenntnis genommen. *</label> <a href="Rechtliches.html#datenschutz" target="_blank" rel="noopener">Datenschutz lesen</a></div>
+<div><label for="privacyAcknowledged">Ich habe die Datenschutzhinweise zur Kenntnis genommen. *</label> <a href="Rechtliches.html#datenschutz" data-legal-section="datenschutz">Datenschutz lesen</a></div>
 </div>
 <p class="help">Die Bestätigungen werden mit Zeitstempel und Textversion zur Demo-Anfrage gespeichert. Die Kenntnisnahme ist keine pauschale Einwilligung in zusätzliche Datenverarbeitungen.</p>
 </section>
@@ -496,12 +536,98 @@ footer p{margin:12px 0 0;color:#d0d5dd}
 </section>
 
 </main>
-<footer><div class="footer-inner"><nav class="legal-links" aria-label="Rechtliche Informationen"><a href="Rechtliches.html#impressum">Impressum</a>
-<a href="Rechtliches.html#datenschutz">Datenschutz</a>
-<a href="Rechtliches.html#agb">AGB</a>
-<a href="Rechtliches.html#widerruf">Widerruf</a>
-<a href="Rechtliches.html#kontakt">Kontakt</a></nav><p>Notdienst 24 · Konzeptdemo. Sämtliche Rechtsangaben sind Muster.</p></div></footer>
+<footer><div class="footer-inner"><nav class="legal-links" aria-label="Rechtliche Informationen"><a href="Rechtliches.html#impressum" data-legal-section="impressum">Impressum</a>
+<a href="Rechtliches.html#datenschutz" data-legal-section="datenschutz">Datenschutz</a>
+<a href="Rechtliches.html#agb" data-legal-section="agb">AGB</a>
+<a href="Rechtliches.html#widerruf" data-legal-section="widerruf">Widerruf</a>
+<a href="Rechtliches.html#kontakt" data-legal-section="kontakt">Kontakt</a></nav><p>Notdienst 24 · Konzeptdemo. Sämtliche Rechtsangaben sind Muster.</p></div></footer>
 
+
+<dialog id="legalDialog" class="legal-dialog" aria-labelledby="legalDialogTitle">
+ <div class="legal-dialog-head">
+  <h2 id="legalDialogTitle">Rechtliche Informationen</h2>
+  <button type="button" id="legalCloseTop" class="legal-close" aria-label="Rechtstext schließen">×</button>
+ </div>
+ <div id="legalDialogBody" class="legal-dialog-body" tabindex="0"></div>
+ <div class="legal-dialog-foot">
+  <button type="button" id="legalCloseBottom" class="btn">Zurück zur Anfrage</button>
+ </div>
+</dialog>
+<template id="legalTemplate-impressum" data-title="Impressum (Muster)">
+<p>Beispielangaben zur Anbieterkennzeichnung nach § 5 DDG. Keine dieser Unternehmensangaben bezeichnet einen tatsächlichen Anbieter.</p>
+<dl>
+<dt>Anbieter und Rechtsform</dt><dd>Notdienst 24 GmbH (fiktiv, nicht gegründet)</dd>
+<dt>Anschrift</dt><dd>Musterstraße 1, 00000 Musterstadt, Deutschland (fiktiv)</dd>
+<dt>Vertretungsberechtigte Person</dt><dd>Max Muster (fiktiv)</dd>
+<dt>Kontakt</dt><dd>kontakt@example.invalid · Telefon: 0000000000 (nicht erreichbar)</dd>
+<dt>Registergericht und Registernummer</dt><dd>Amtsgericht Musterstadt, HRB 00000 (fiktiv, nicht vergeben)</dd>
+<dt>USt-IdNr. / Wirtschafts-Identifikationsnummer</dt><dd>DE000000000 (ungültige Musterangabe, nicht vergeben)</dd>
+<dt>Aufsichtsbehörde, sofern erforderlich</dt><dd>Vor Produktivstart zu prüfen</dd>
+</dl>
+<h3>Verbraucherstreitbeilegung</h3>
+<p>Im Demobetrieb werden keine Verbraucherverträge geschlossen. Die tatsächliche Teilnahmebereitschaft oder Verpflichtung zur Verbraucherschlichtung und gegebenenfalls die zuständige Stelle sind vor einem Produktivstart nach dem VSBG zu klären und hier einzutragen.</p>
+<h3>Inhalte und Rechte</h3>
+<p>Die Inhalte zeigen eine fiktive Vermittlungsplattform. Angebote, Preise und Verfügbarkeiten sind Demo-Daten und keine Aussagen über tatsächliche Unternehmen. Gesetzliche Ansprüche und Haftung bleiben unberührt.</p>
+</template>
+<template id="legalTemplate-datenschutz" data-title="Datenschutzhinweise (Muster und technische Beschreibung)">
+<p class="version">Textversion: nd24-demo-datenschutz-2026-12-24-v2</p>
+<p>Die folgenden Informationen beschreiben die vorgesehenen Datenverarbeitungen in dieser Demo. Auch bei einer Demo können beim technischen Zugriff personenbezogene Daten entstehen. Diese Darstellung ersetzt keine vollständige, auf die tatsächlichen Verhältnisse abgestimmte Information nach Art. 13 und 14 DSGVO.</p>
+<h3>1. Verantwortliche Stelle</h3>
+<p>Notdienst 24 GmbH, Musterstraße 1, 00000 Musterstadt, datenschutz@example.invalid (alles fiktiv, nicht erreichbar). Die tatsächliche verantwortliche Stelle, ihre Kontaktdaten und gegebenenfalls Kontaktdaten eines Datenschutzbeauftragten sind vor Verwendung echter Daten einzutragen.</p>
+<h3>2. Website-Aufruf und technische Bereitstellung</h3>
+<p>Die Demo-Seiten werden über GitHub Pages bereitgestellt. Beim Seitenabruf können technische Zugriffsdaten wie IP-Adresse, Zeitpunkt, Browserinformationen und angeforderte Ressourcen vom Hostingdienst verarbeitet werden. Die Kundenseite lädt die Supabase-JavaScript-Bibliothek von jsDelivr; dabei kann auch dieser Dienst Zugriffsdaten erhalten.</p>
+<p>Für den technischen Betrieb, Fehlerdiagnose und Schutz der Website kommt abhängig von der tatsächlichen Verarbeitung insbesondere Art. 6 Abs. 1 lit. f DSGVO in Betracht. Das konkret verfolgte berechtigte Interesse, die tatsächlichen Anbieter, vertraglichen Rollen und Speicherfristen müssen noch festgelegt beziehungsweise überprüft werden.</p>
+<h3>3. Fiktive Anfragen und Angebotssuche</h3>
+<p>Die Demo speichert die ausgewählte Postleitzahl, das Gewerk, die fiktive Problembeschreibung, den Zeitpunkt, den Bearbeitungsverlauf und die vom Kunden eingegebenen Kontaktdaten (Name, E-Mail, Telefonnummer und Straße mit Hausnummer). Im Demobetrieb sind diese Felder frei ausfüllbar, aber ausschließlich mit selbst gewählten fiktiven Testangaben zu befüllen. Passende freigeschaltete Online-Partner können Gewerk, PLZ und Problembeschreibung sehen. Bei Auswahl und Bestätigung eines Angebots wird der simulierte Auftrag dem gewählten Partner zugeordnet. Im Rahmen der Auftragsbearbeitung kann dieser die dafür vorgesehenen Kontaktdaten der Anfrage sehen. Die Verwaltung kann im Rahmen ihrer Berechtigungen Demo-Daten einsehen.</p>
+<p>Die Anfragen und Angebote werden über Supabase verarbeitet. Ein zufälliger Zugangsschlüssel ermöglicht den Zugriff auf die eigene Anfrage; in der Datenbank wird dafür ein Hash verwendet. Die AGB-Bestätigung und Kenntnisnahme der Datenschutzhinweise werden mit Textversion und Zeitstempel zur Anfrage gespeichert. Die beim Absenden eingegebenen Kontakt- und Anfragedaten werden an Supabase übermittelt. Verwenden Sie für die Demo ausschließlich fiktive Testidentitäten und geben Sie auch im Freitext keine echten personenbezogenen Daten ein.</p>
+<p>Bei einer späteren echten Anfrage kann die erforderliche Datenverarbeitung für vorvertragliche Maßnahmen auf Wunsch der betroffenen Person und zur Vertragserfüllung insbesondere auf Art. 6 Abs. 1 lit. b DSGVO beruhen. Diese Grundlage setzt die jeweiligen Voraussetzungen voraus. Für die Demo ist die Rechtsgrundlage einer etwaigen Verarbeitung echter personenbezogener Daten gesondert festzulegen. Die Kenntnisnahme dieses Hinweises ist keine Einwilligung in sachfremde Verarbeitung.</p>
+<h3>4. Partnerkonten und Benachrichtigungen</h3>
+<p>Der Partnerbereich verwendet Supabase für Anmeldung und Kontoverwaltung sowie die Speicherung von Betriebsdaten, Einsatzgebieten, Konditionen, Angeboten und Aufträgen. Im Demobetrieb sollen nur Testkonten und fiktive Unternehmensangaben eingesetzt werden. Bei freiwilliger Aktivierung von Web-Push werden technische Abonnementdaten (Push-Endpunkt und öffentliche Verschlüsselungsinformationen) für den Versand gespeichert. Je nach Gerät kann der Push-Dienst des Browseranbieters beteiligt sein. Die Erlaubnis für Benachrichtigungen lässt sich in den Browsereinstellungen widerrufen. Rechtsgrundlagen, konkrete Empfänger, Speicherfristen und Löschabläufe sind vor dem Realbetrieb zu prüfen.</p>
+<h3>5. Browser-Speicher und Tracking</h3>
+<p>Die Kundenseite nutzt sessionStorage, um den zufälligen Anfragezugang während der Browsersitzung wiederherzustellen. Beim Öffnen der Rechtstexte direkt im Anfrageformular bleiben die noch nicht abgesendeten Eingaben im geöffneten Formular erhalten. Die eingegebenen Kontaktdaten werden dafür nicht zusätzlich im Browser-Speicher gespeichert. Die Anmeldung im Partner- und Verwaltungsbereich kann eigenen Browser-Speicher benötigen. Der Service Worker und Push-Abonnements dienen der App- und Benachrichtigungsfunktion. In den hier bereitgestellten Musterseiten sind keine eigenen Analyse-, Werbe- oder Marketing-Tracker vorgesehen. Ob weitere Dienste Informationen auf dem Endgerät speichern oder auslesen, muss für das vollständige Projekt geprüft werden. Für Zugriffe auf Endgeräte gilt insbesondere § 25 TDDDG; technisch nicht erforderliche Zugriffe dürfen nicht ohne die gegebenenfalls nötige vorherige Einwilligung erfolgen.</p>
+<h3>6. Empfänger und Verarbeitung außerhalb der EU</h3>
+<p>Als beteiligte Dienste sind GitHub Pages, jsDelivr, Supabase und gegebenenfalls der Browser-Push-Dienst vorgesehen. Je nach Verarbeitung können Demo-Partner und berechtigte Verwaltungspersonen Daten erhalten. Tatsächliche Vertragspartner, Serverregionen, Auftragsverarbeitungsverträge, Unterauftragnehmer und eventuelle Drittlandübermittlungen einschließlich ihrer Rechtsgrundlage und Schutzmaßnahmen sind vor einem Realbetrieb zu ermitteln. Eine Verarbeitung ausschließlich in der EU wird hier nicht zugesichert.</p>
+<h3>7. Aufbewahrung und Löschung</h3>
+<p>Demo-Anfragen bleiben derzeit serverseitig gespeichert, solange sie nicht durch eingerichtete Löschmechanismen oder die Verwaltung entfernt werden. Ein abgelaufenes Angebot löscht nicht automatisch seine Daten. Eine verbindliche Löschfrist ist noch nicht eingerichtet. Vorgeschlagenes Muster-Löschkonzept: Demo-Anfragen nach 30 Tagen entfernen, sofern keine berechtigte weitere Aufbewahrung erforderlich ist. Diese Frist ist eine Planung, keine aktuell garantierte automatische Löschung. Für den Produktivbetrieb sind tatsächliche Fristen für Anfragen, Nachweise, Verträge, Konten, Protokolle und Backups festzulegen.</p>
+<h3>8. Rechte betroffener Personen</h3>
+<p>Nach Maßgabe der DSGVO bestehen insbesondere Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Soweit eine Verarbeitung auf Einwilligung beruht, kann diese mit Wirkung für die Zukunft widerrufen werden. Betroffene können sich zudem bei einer zuständigen Datenschutzaufsichtsbehörde beschweren. Die tatsächlich zuständige Stelle und ein funktionierender Kontaktweg müssen vor dem Realbetrieb ergänzt werden. Behördenübersicht: <a href="https://www.datenschutzkonferenz-online.de/datenschutzaufsichtsbehoerden.html" target="_blank" rel="noopener noreferrer">Datenschutzkonferenz</a>.</p>
+<h3>9. Automatisierte Zuordnung und Angebotsreihenfolge</h3>
+<p>Die Demo filtert Angebote anhand von Gewerk, PLZ, Freischaltung, Online-Status und Gültigkeit. Kunden wählen ein Angebot selbst aus. Standardmäßig wird nach dem berechneten Gesamtpreis für eine Arbeitsstunde sortiert, optional nach geschätzter Ankunftszeit. Die Demo verwendet keine bezahlte Vorplatzierung. Für den Realbetrieb ist zu prüfen, ob weitere Informationspflichten über automatisierte Entscheidungen oder Profilbildung bestehen.</p>
+</template>
+<template id="legalTemplate-agb" data-title="Allgemeine Geschäftsbedingungen (Demo-Muster)">
+<p class="version">Textversion: nd24-demo-agb-2026-12-24-v2</p>
+<h3>1. Geltungsbereich und Demobetrieb</h3>
+<p>Diese Musterbedingungen beschreiben die Nutzung der Notdienst24-Konzeptdemo. Sie dient ausschließlich der technischen Erprobung einer Online-Vermittlungsplattform. Sie ist kein tatsächlicher Notdienst. Es werden keine echten entgeltlichen Vermittlungs- oder Handwerkerverträge geschlossen.</p>
+<h3>2. Rolle der Plattform</h3>
+<p>Das vorgesehene Geschäftsmodell ist eine Vermittlungsplattform zwischen Kunden und selbstständigen Handwerksbetrieben. Notdienst24 führt in diesem Modell nicht selbst die handwerklichen Leistungen aus. Im Realbetrieb wären Anbieteridentität, Unternehmereigenschaft, Vertragspartner, Zuständigkeiten und jeweilige Vertragsbedingungen vor einer verbindlichen Bestellung eindeutig darzustellen.</p>
+<h3>3. Anfrage und Angebote</h3>
+<p>Die Abgabe einer Demo-Anfrage ist kostenfrei. Die Auswahl erfolgt nach dem angegebenen Gewerk und der PLZ, freigeschalteten und online verfügbaren Partnern. Partner können innerhalb des vorgegebenen Zeitfensters ein Angebot übermitteln. Die Angebotsliste zeigt die derzeit verfügbaren Angebote. Es besteht kein Anspruch auf eine tatsächliche Vermittlung oder die Lieferung eines Angebots.</p>
+<h3>4. Ranking und Auswahl</h3>
+<p>Die Standardreihenfolge richtet sich nach dem Beispiel-Gesamtpreis für eine Arbeitsstunde einschließlich Vermittlungsgebühr; alternativ kann nach der geschätzten Ankunftszeit sortiert werden. Bei Gleichstand bleibt die übermittelte Reihenfolge bestehen. Der Kunde entscheidet selbst, welches Angebot simuliert ausgewählt wird. Es gibt keine bezahlte Vorplatzierung.</p>
+<h3>5. Preise und simulierte Bestätigung</h3>
+<p>Die Vermittlungsgebühr von 49,00 € wird nur simuliert. Angebote enthalten beispielhafte Anfahrtskosten, Notdienstzuschläge, Arbeits- und Materialkosten sowie gegebenenfalls Umsatzsteuer. Der Beispiel-Gesamtpreis bezieht sich auf eine Arbeitsstunde einschließlich Materialpauschale und Demo-Vermittlungsgebühr. Bei einem realen Einsatz könnten weiterer Aufwand oder Materialbedarf Mehrkosten verursachen. Die Bestätigung im Demo-System löst weder eine Abbuchung noch einen tatsächlichen Auftrag aus.</p>
+<h3>6. Sorgfalt bei der Nutzung</h3>
+<p>Die Demo ist mit selbst gewählten fiktiven Testdaten zu nutzen. Die Kontaktfelder werden wie bei einer späteren echten Anfrage ausgefüllt. Keine echten Notfälle, vertraulichen Informationen, missbräuchlichen Inhalte oder Daten anderer Personen einstellen. Die Demo darf nicht als Ersatz für tatsächlich benötigte Hilfe genutzt werden.</p>
+<h3>7. Widerruf und Verbraucherrechte</h3>
+<p>Da keine echten Verträge zustande kommen, wird kein gesetzlicher vertraglicher Widerrufsvorgang ausgelöst. Die Musterinformationen im Abschnitt <a href="Rechtliches.html#widerruf" data-legal-section="widerruf">Widerruf</a> zeigen die hierfür vorgesehene Struktur. Gesetzliche Rechte bleiben unberührt.</p>
+<h3>8. Verfügbarkeit und Haftung</h3>
+<p>Die Demo kann verändert, unterbrochen oder zu Testzwecken zurückgesetzt werden. Sie bietet keine Zusage einer bestimmten Erreichbarkeit, Ankunftszeit oder tatsächlichen Handwerkerleistung. Die gesetzlichen Haftungsregeln bleiben unberührt. Für den Realbetrieb sind rechtlich geprüfte Vertragsbedingungen für Kunden und Partner erforderlich.</p>
+</template>
+<template id="legalTemplate-widerruf" data-title="Widerrufsinformationen (Muster)">
+<p class="warning">In der Demo gibt es keinen entgeltlichen Vertrag und daher keine tatsächliche Widerrufsabwicklung. Der nachfolgende Abschnitt ist ein nicht verwendbares Muster für die Prüfung des späteren Geschäftsmodells.</p>
+<h3>Vorgesehene Verbraucherinformation</h3>
+<p>Bei widerrufsfähigen Fernabsatz-Dienstleistungsverträgen besteht grundsätzlich eine Widerrufsfrist von 14 Tagen. Beginn, Ausnahmen und Erlöschen hängen unter anderem vom jeweiligen Vertrag, der ordnungsgemäßen Belehrung und gegebenenfalls dem ausdrücklichen Verlangen des Verbrauchers nach Leistungsbeginn ab. Für ausdrücklich verlangte dringende Reparatur- oder Instandhaltungsarbeiten kann eine gesetzliche Ausnahme gelten; diese gilt nicht pauschal für die Vermittlungsleistung oder zusätzliche Leistungen. Vermittlungs- und Handwerkervertrag sind gesondert zu prüfen.</p>
+<h3>Muster für eine Widerrufserklärung (nicht versenden)</h3>
+<p>An: [tatsächlicher Vertragspartner mit ladungsfähiger Anschrift und E-Mail-Adresse]</p>
+<p>Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über [Bezeichnung der Dienstleistung].</p>
+<p>Vertragsdatum: [Datum]<br>Name und Anschrift: [Angaben]<br>Datum: [Datum]</p>
+<p>Im späteren Realbetrieb muss bei anwendbarem Widerrufsrecht insbesondere die elektronische Widerrufsfunktion nach § 356a BGB umgesetzt und die Widerrufsbelehrung auf den konkreten Vertrag abgestimmt werden. Eine klickbare Muster-Schaltfläche ohne tatsächliche Funktion wäre hierfür nicht ausreichend.</p>
+</template>
+<template id="legalTemplate-kontakt" data-title="Kontakt (Muster)">
+<p>Allgemeine Fragen: kontakt@example.invalid<br>Datenschutz: datenschutz@example.invalid<br>Telefon: 0000000000</p>
+<p class="warning">Die Muster-Adressen und Telefonnummern funktionieren nicht. Vor dem Realbetrieb müssen erreichbare Kontaktwege, ein wirksamer Datenschutzkontakt sowie gegebenenfalls die erforderlichen Informationen zur Barrierefreiheit ergänzt werden.</p>
+
+</template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -518,13 +644,55 @@ const SUPABASE_KEY =
 const STORAGE =
  'nd24_customer_demo_token_v2';
 
-const AGB_VERSION = 'nd24-demo-agb-2026-12-24-v1';
-const PRIVACY_VERSION = 'nd24-demo-datenschutz-2026-12-24-v1';
+const AGB_VERSION = 'nd24-demo-agb-2026-12-24-v2';
+const PRIVACY_VERSION = 'nd24-demo-datenschutz-2026-12-24-v2';
 
 const OLD_STORAGE =
  'nd24_customer_demo_token_v1';
 
 const $ = id => document.getElementById(id);
+
+// Rechtstexte lokal lesen: Die Formularfelder bleiben unverändert im DOM.
+const legalDialog = $('legalDialog');
+let legalTrigger = null;
+
+function openLegal(section, trigger){
+ const template = $('legalTemplate-' + section);
+ if(!template) return;
+ if(!legalDialog.open){
+  legalTrigger = trigger;
+ }
+ $('legalDialogTitle').textContent = template.dataset.title;
+ const body = $('legalDialogBody');
+ body.replaceChildren(template.content.cloneNode(true));
+ if(!legalDialog.open){
+  legalDialog.showModal();
+  document.documentElement.classList.add('legal-open');
+ }
+ body.scrollTop = 0;
+ body.focus({preventScroll:true});
+}
+
+function closeLegal(){
+ if(legalDialog.open) legalDialog.close();
+}
+
+legalDialog.addEventListener('close', () => {
+ document.documentElement.classList.remove('legal-open');
+ if(legalTrigger) legalTrigger.focus({preventScroll:true});
+ legalTrigger = null;
+});
+
+$('legalCloseTop').addEventListener('click', closeLegal);
+$('legalCloseBottom').addEventListener('click', closeLegal);
+document.addEventListener('click', event => {
+ const link = event.target.closest('a[data-legal-section]');
+ if(!link || typeof legalDialog.showModal !== 'function') return;
+ event.preventDefault();
+ openLegal(link.dataset.legalSection, link);
+});
+
+
 
 const money = new Intl.NumberFormat(
  'de-DE',
@@ -1298,6 +1466,11 @@ async function submitRequest(e){
 
  }
 
+ if(!['name','email','phone','address','plz','trade','problem'].every(id => $(id).value.trim())){
+  message('Bitte füllen Sie alle Pflichtfelder aus.');
+  return;
+ }
+
  if(!$('agbAccepted').checked || !$('privacyAcknowledged').checked){
   message('Bitte akzeptieren Sie die Demo-AGB und bestätigen Sie die Kenntnisnahme der Datenschutzhinweise.');
   return;
@@ -1321,11 +1494,16 @@ async function submitRequest(e){
 
   await rpc(
 
-   'nd24_create_customer_job_v3',
+   'nd24_create_customer_job_v4',
 
    {
 
     p_token:token,
+
+    p_name:$('name').value.trim(),
+    p_email:$('email').value.trim(),
+    p_telefon:$('phone').value.trim(),
+    p_adresse:$('address').value.trim(),
 
     p_plz:$('plz').value.trim(),
 
