@@ -34,7 +34,6 @@ input,select{width:100%;padding:11px;border:1px solid #ccd2dc;border-radius:6px;
 .order-progress{background:#e8f1ff;color:#1750a3}
 .order-completed{background:#e8f5ee;color:#137547}
 .btn.finish{background:#14804a}
-.order-history{margin-top:24px}
 .order-details{border-top:1px solid #e4e7ec;padding-top:12px;margin-top:12px}
 .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
 .price-totals{border:1px solid #e4e7ec;border-radius:8px;padding:14px;background:#f8fafc;margin:12px 0}
@@ -65,21 +64,235 @@ input,select{width:100%;padding:11px;border:1px solid #ccd2dc;border-radius:6px;
 .status[hidden]{display:none}
 button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
 
-/* MODERNES PARTNER-DASHBOARD */
+/* AUFTRAGSREITER UND TAGESHISTORIE */
+
+.workspace-tabs{
+ display:flex;
+ gap:6px;
+ padding:5px;
+ margin:18px 0;
+ background:#e8edf3;
+ border-radius:12px
+}
+
+.workspace-tab{
+ background:transparent;
+ color:#475467;
+ border:0;
+ border-radius:9px;
+ min-height:46px;
+ flex:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ font:inherit;
+ font-weight:bold;
+ cursor:pointer;
+ padding:9px 10px
+}
+
+.workspace-tab[aria-selected="true"]{
+ background:#fff;
+ color:#17212b;
+ box-shadow:0 1px 5px #17212b13
+}
+
+.workspace-tab:hover:not([aria-selected="true"]){
+ background:#f4f6f9
+}
+
+.history-count{
+ background:#e8edf3;
+ color:#344054;
+ border-radius:16px;
+ padding:2px 8px;
+ font-size:12px
+}
+
+.workspace-panel[hidden],
+.archive-day-body[hidden],
+.archive-filter button[hidden],
+.archive-more[hidden],
+.history-count[hidden]{
+ display:none!important
+}
+
+.archive-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-end;
+ gap:14px;
+ flex-wrap:wrap;
+ margin-bottom:16px
+}
+
+.archive-head h2{
+ margin:0 0 4px;
+ font-size:21px
+}
+
+.archive-head p{
+ margin:0;
+ font-size:13px
+}
+
+.archive-filter{
+ display:flex;
+ align-items:flex-end;
+ gap:8px;
+ flex-wrap:wrap
+}
+
+.archive-filter .field{
+ margin:0;
+ min-width:170px
+}
+
+.archive-filter input{
+ min-height:44px
+}
+
+.archive-filter .settings-close{
+ min-height:44px
+}
+
+.archive-day{
+ border:1px solid #d5dce5;
+ border-radius:12px;
+ margin:0 0 10px;
+ overflow:hidden
+}
+
+.archive-day-toggle{
+ width:100%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ background:#fff;
+ border:0;
+ padding:16px;
+ color:#17212b;
+ font:inherit;
+ text-align:left;
+ cursor:pointer
+}
+
+.archive-day-toggle strong{
+ display:block;
+ font-size:15px;
+ overflow-wrap:anywhere
+}
+
+.archive-day-toggle small{
+ display:block;
+ margin-top:3px
+}
+
+.archive-day-toggle:hover,
+.archive-day-toggle[aria-expanded="true"]{
+ background:#f8fafc
+}
+
+.archive-day-toggle:after{
+ content:"";
+ width:8px;
+ height:8px;
+ flex-shrink:0;
+ border-bottom:2px solid #667085;
+ border-right:2px solid #667085;
+ transform:rotate(45deg);
+ margin-right:4px
+}
+
+.archive-day-toggle[aria-expanded="true"]:after{
+ transform:rotate(225deg)
+}
+
+.archive-day-toggle:focus-visible{
+ outline-offset:-3px
+}
+
+.archive-day-body{
+ padding:10px 12px 0;
+ background:#f8fafc;
+ border-top:1px solid #e4e7ec
+}
+
+.archive-day-body .job:last-child{
+ margin-bottom:12px
+}
+
+.archive-more{
+ display:block;
+ margin:12px auto 0;
+ background:#fff;
+ color:#17212b;
+ border:1px solid #d5dce5;
+ border-radius:8px;
+ padding:12px 16px;
+ font:inherit;
+ font-weight:bold;
+ cursor:pointer
+}
+
+.archive-more:hover{
+ background:#f1f5f9
+}
+
+/* MODERNES DASHBOARD */
 
 .dashboard-head{
  padding:24px 26px;
  border-radius:16px;
  box-shadow:0 3px 14px #17212b08
 }
-.dashboard-head .topline{align-items:flex-start;gap:14px}
-.dashboard-head h1{margin:0;font-size:23px;letter-spacing:-.4px}
-.account-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.account-actions .btn{margin:0;min-height:44px;padding:10px 15px}
-.account-actions .btn.secondary{background:#fff;color:#17212b;border:1px solid #cbd3df}
-.account-actions .btn.secondary:hover:not(:disabled){background:#f1f5f9}
-.account-description{margin:10px 0 0;font-size:13px}
-#businessSummary{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+
+.dashboard-head .topline{
+ align-items:flex-start;
+ gap:14px
+}
+
+.dashboard-head h1{
+ margin:0;
+ font-size:23px;
+ letter-spacing:-.4px
+}
+
+.account-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ align-items:center
+}
+
+.account-actions .btn{
+ margin:0;
+ min-height:44px;
+ padding:10px 15px
+}
+
+.account-actions .btn.secondary{
+ background:#fff;
+ color:#17212b;
+ border:1px solid #cbd3df
+}
+
+.account-actions .btn.secondary:hover:not(:disabled){
+ background:#f1f5f9
+}
+
+.account-description{
+ margin:10px 0 0;
+ font-size:13px
+}
+
+#businessSummary{
+ font-size:15px;
+ font-weight:600;
+ overflow-wrap:anywhere
+}
 
 .availability-row{
  display:flex;
@@ -90,8 +303,20 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
  padding:14px 0 0;
  border-top:1px solid #e4e7ec
 }
-.availability-row label{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px}
-.availability-row small{display:block;font-weight:400;margin-top:3px}
+
+.availability-row label{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ cursor:pointer;
+ font-size:15px
+}
+
+.availability-row small{
+ display:block;
+ font-weight:400;
+ margin-top:3px
+}
 
 #online{
  width:44px;
@@ -108,6 +333,7 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
  cursor:pointer;
  transition:background .15s
 }
+
 #online:before{
  content:"";
  position:absolute;
@@ -120,10 +346,25 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
  box-shadow:0 1px 3px #0002;
  transition:transform .15s
 }
-#online:checked{background:#14804a;border-color:#14804a}
-#online:checked:before{transform:translateX(18px)}
-#online:disabled{opacity:.55;cursor:not-allowed}
-#online:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
+
+#online:checked{
+ background:#14804a;
+ border-color:#14804a
+}
+
+#online:checked:before{
+ transform:translateX(18px)
+}
+
+#online:disabled{
+ opacity:.55;
+ cursor:not-allowed
+}
+
+#online:focus-visible{
+ outline:2px solid #4474ca;
+ outline-offset:3px
+}
 
 .settings-nav{
  display:grid;
@@ -150,8 +391,16 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
  transition:border-color .15s,background .15s
 }
 
-.settings-toggle:hover{border-color:#9daab9;background:#f8fafc}
-.settings-toggle[aria-expanded="true"]{border-color:#17212b;background:#f0f3f7}
+.settings-toggle:hover{
+ border-color:#9daab9;
+ background:#f8fafc
+}
+
+.settings-toggle[aria-expanded="true"]{
+ border-color:#17212b;
+ background:#f0f3f7
+}
+
 .settings-toggle:after{
  content:"";
  width:8px;
@@ -163,11 +412,31 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
  margin-right:3px;
  transition:transform .15s
 }
-.settings-toggle[aria-expanded="true"]:after{transform:rotate(225deg)}
-.settings-toggle strong{display:block;font-size:15px}
-.settings-toggle small{display:block;font-size:12px;margin-top:3px}
-.settings-panel{border-radius:14px}
-.settings-panel[hidden],.account-description[hidden]{display:none!important}
+
+.settings-toggle[aria-expanded="true"]:after{
+ transform:rotate(225deg)
+}
+
+.settings-toggle strong{
+ display:block;
+ font-size:15px
+}
+
+.settings-toggle small{
+ display:block;
+ font-size:12px;
+ margin-top:3px
+}
+
+.settings-panel{
+ border-radius:14px
+}
+
+.settings-panel[hidden],
+.account-description[hidden]{
+ display:none!important
+}
+
 .settings-panel .settings-title{
  display:flex;
  align-items:center;
@@ -175,7 +444,12 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
  gap:12px;
  margin-bottom:12px
 }
-.settings-panel .settings-title h2{margin:0;font-size:20px}
+
+.settings-panel .settings-title h2{
+ margin:0;
+ font-size:20px
+}
+
 .settings-close{
  background:transparent;
  color:#475467;
@@ -188,21 +462,87 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
  cursor:pointer;
  flex-shrink:0
 }
-.settings-close:hover{background:#f1f5f9}
+
+.settings-close:hover{
+ background:#f1f5f9
+}
 
 @media(max-width:760px){
- .layout,.price-grid,.offer-layout{grid-template-columns:1fr}
- .dashboard-head{padding:18px}
- .dashboard-head .topline{flex-direction:column;align-items:stretch}
- .settings-nav{grid-template-columns:1fr}
- .account-actions{display:grid;grid-template-columns:1fr 1fr}
- .account-actions .btn{min-width:0;padding:10px;overflow-wrap:anywhere}
- .settings-panel .settings-title{align-items:flex-start}
- .settings-panel .settings-title h2{font-size:18px}
+
+ .layout,.price-grid,.offer-layout{
+  grid-template-columns:1fr
+ }
+
+ .dashboard-head{
+  padding:18px
+ }
+
+ .dashboard-head .topline{
+  flex-direction:column;
+  align-items:stretch
+ }
+
+ .settings-nav{
+  grid-template-columns:1fr
+ }
+
+ .account-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr
+ }
+
+ .account-actions .btn{
+  min-width:0;
+  padding:10px;
+  overflow-wrap:anywhere
+ }
+
+ .settings-panel .settings-title{
+  align-items:flex-start
+ }
+
+ .settings-panel .settings-title h2{
+  font-size:18px
+ }
+
+}
+
+@media(max-width:420px){
+
+ .workspace-tab{
+  font-size:13px;
+  gap:5px;
+  padding:8px 6px
+ }
+
+ .archive-filter{
+  width:100%
+ }
+
+ .archive-filter .field{
+  flex:1;
+  min-width:140px
+ }
+
+ .archive-day-body{
+  padding:8px 8px 0
+ }
+
+ .archive-day-body .job{
+  padding:14px
+ }
+
 }
 
 @media(prefers-reduced-motion:reduce){
- #online,#online:before,.settings-toggle,.settings-toggle:after{transition:none}
+
+ #online,
+ #online:before,
+ .settings-toggle,
+ .settings-toggle:after{
+  transition:none
+ }
+
 }
 </style>
 </head>
@@ -319,6 +659,7 @@ Betriebsdaten speichern
 <div class="panel dashboard-head">
 
 <div class="topline">
+
 <h1>Mein Partner-Dashboard</h1>
 
 <div class="account-actions" aria-label="Kontoaktionen">
@@ -333,6 +674,7 @@ Konto löschen
 </button>
 
 </div>
+
 </div>
 
 <p id="accountDeleteDescription" class="account-description muted" hidden>
@@ -416,6 +758,7 @@ Haupt-PLZ: <span id="mainPostcode">–</span>
 <form id="postcodeForm" class="postcode-form">
 
 <div class="field">
+
 <label for="postcodeInput">Weitere PLZ hinzufügen</label>
 
 <input id="postcodeInput"
@@ -568,7 +911,35 @@ Preisvorgaben speichern
 
 </section>
 
-<!-- ECHTZEIT-ANGEBOTE -->
+<!-- REITER AUFTRÄGE UND AUFTRAGSHISTORIE -->
+
+<div class="workspace-tabs" role="tablist"
+aria-label="Auftragsbereich">
+
+<button class="workspace-tab" id="ordersTab"
+type="button" role="tab"
+aria-selected="true" aria-controls="ordersPanel">
+Aufträge
+</button>
+
+<button class="workspace-tab" id="archiveTab"
+type="button" role="tab"
+aria-selected="false"
+aria-controls="archivePanel"
+tabindex="-1">
+
+Auftragshistorie
+
+<span id="historyCount" class="history-count" hidden></span>
+
+</button>
+
+</div>
+
+<!-- AKTIVE AUFTRÄGE -->
+
+<section id="ordersPanel" class="workspace-panel"
+role="tabpanel" aria-labelledby="ordersTab">
 
 <section class="offer-layout" aria-label="Echtzeit-Angebote">
 
@@ -599,8 +970,6 @@ Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
 
 </section>
 
-<!-- AUFTRAGSÜBERSICHT -->
-
 <div class="layout">
 
 <section>
@@ -623,21 +992,61 @@ Deine angenommenen Aufträge werden geladen.
 </div>
 </div>
 
-<section class="order-history">
+</section>
+
+</div>
+
+</section>
+
+<!-- TAGESHISTORIE -->
+
+<section id="archivePanel" class="panel workspace-panel"
+role="tabpanel" aria-labelledby="archiveTab" hidden>
+
+<div class="archive-head">
+
+<div>
 
 <h2>Auftragshistorie</h2>
 
+<p class="muted">
+Abgeschlossene Aufträge nach Abschlusstag
+</p>
+
+</div>
+
+<div class="archive-filter">
+
+<div class="field">
+<label for="archiveDate">Nach Datum suchen</label>
+<input id="archiveDate" type="date">
+</div>
+
+<button id="archiveClearDate" class="settings-close"
+type="button" hidden>
+Alle Tage
+</button>
+
+</div>
+
+</div>
+
+<div id="archiveInfo" class="muted" role="status"></div>
+
 <div id="completedHistory">
+
 <div class="empty">
 Abgeschlossene Aufträge werden geladen.
 </div>
-</div>
-
-</section>
-
-</section>
 
 </div>
+
+<button id="archiveMore" class="archive-more"
+type="button" hidden>
+Weitere Tage anzeigen
+</button>
+
+</section>
 
 </div>
 
@@ -659,7 +1068,7 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
-if(!window.supabase) {
+if(!window.supabase){
 
  document.getElementById('notice').textContent =
  'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte lade die Seite erneut.';
@@ -676,23 +1085,58 @@ window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 
-let currentUser = null;
-let partner = null;
-let jobsTimer = null;
-let authBusy = false;
-let accountDeleteBusy = false;
-let accountStateUncertain = false;
+let currentUser=null;
+let partner=null;
+let jobsTimer=null;
+let authBusy=false;
+let accountDeleteBusy=false;
+let accountStateUncertain=false;
+
 let postcodes=[];
 let postcodeReady=false;
 let postcodeBusy=false;
 let postcodeGeneration=0;
-let jobsBusy = false;
-let historyGeneration = 0;
-let historyFlight = null;
 
-const busyActions = new Map();
+let jobsBusy=false;
+let historyGeneration=0;
+let historyFlight=null;
 
-const priceFields = [
+let workspaceTab='orders';
+let archiveOrders=[];
+let archiveReady=false;
+let archiveError='';
+let archiveSignature='';
+let archiveRenderKey='';
+let archiveDayLimit=7;
+
+const archiveDayStates=new Map();
+
+const archiveTimeZone='Europe/Berlin';
+
+const archiveDateKeyFormat=new Intl.DateTimeFormat(
+ 'en-CA',
+ {
+  timeZone:archiveTimeZone,
+  year:'numeric',
+  month:'2-digit',
+  day:'2-digit'
+ }
+);
+
+const archiveDayFormat=new Intl.DateTimeFormat(
+ 'de-DE',
+ {
+  timeZone:archiveTimeZone,
+  weekday:'long',
+  day:'2-digit',
+  month:'long',
+  year:'numeric'
+ }
+);
+
+const busyActions=new Map();
+
+const priceFields=[
  ['priceTravel','anfahrt'],
  ['priceSurcharge','notdienstzuschlag'],
  ['priceHourly','arbeitspreis'],
@@ -700,15 +1144,18 @@ const priceFields = [
  ['priceVat','mwst']
 ];
 
-const priceMoney = new Intl.NumberFormat(
+const priceMoney=new Intl.NumberFormat(
  'de-DE',
- {style:'currency',currency:'EUR'}
+ {
+  style:'currency',
+  currency:'EUR'
+ }
 );
 
-let priceGeneration = 0;
-let pricesReady = false;
-let pricesBusy = false;
-let pricesSaved = null;
+let priceGeneration=0;
+let pricesReady=false;
+let pricesBusy=false;
+let pricesSaved=null;
 
 let offerGeneration=0;
 let offerFlight=null;
@@ -724,13 +1171,14 @@ const offerSubmits=new Map();
 
 // MELDUNGEN
 
-function message(text,type='') {
+function message(text,type=''){
 
- $('notice').textContent = text;
+ $('notice').textContent=text;
+
  $('notice').hidden=!text;
 
- $('notice').className =
- 'status' + (type ? ' ' + type : '');
+ $('notice').className=
+ 'status'+(type?' '+type:'');
 
 }
 
@@ -744,8 +1192,11 @@ function setSettingsPanel(name){
  openSettings=name;
 
  for(const [key,panelId,buttonId] of [
+
   ['postcodes','postcodePanel','postcodeToggle'],
+
   ['prices','pricePanel','priceToggle']
+
  ]){
 
   const opened=name===key;
@@ -805,7 +1256,9 @@ $('priceClose').addEventListener('click',()=>{
 
 function updatePostcodeSummary(){
 
- $('postcodeSummary').textContent=postcodeReady
+ $('postcodeSummary').textContent=
+
+ postcodeReady
 
  ?(postcodes.length+1)+' PLZ im Einsatzgebiet'
 
@@ -846,13 +1299,466 @@ function updatePriceSummary(){
 }
 
 
+// AUFTRAGSREITER
+
+function selectWorkspaceTab(name,focus=false){
+
+ workspaceTab=name==='archive'?'archive':'orders';
+
+ const historyOpen=workspaceTab==='archive';
+
+ $('ordersTab').setAttribute(
+  'aria-selected',
+  String(!historyOpen)
+ );
+
+ $('archiveTab').setAttribute(
+  'aria-selected',
+  String(historyOpen)
+ );
+
+ $('ordersTab').tabIndex=historyOpen?-1:0;
+
+ $('archiveTab').tabIndex=historyOpen?0:-1;
+
+ $('ordersPanel').hidden=historyOpen;
+
+ $('archivePanel').hidden=!historyOpen;
+
+ if(historyOpen){
+
+  setSettingsPanel(null);
+
+  renderDailyArchive();
+
+ }
+
+ if(focus){
+
+  $(historyOpen?'archiveTab':'ordersTab').focus();
+
+ }
+
+}
+
+function canOpenWorkspace(){
+
+ return !!currentUser&&!!partner&&
+ !accountDeleteBusy&&!accountStateUncertain&&
+ partner.status!=='deleted';
+
+}
+
+for(const [id,name] of [
+
+ ['ordersTab','orders'],
+
+ ['archiveTab','archive']
+
+]){
+
+ $(id).addEventListener('click',()=>{
+
+  if(canOpenWorkspace())selectWorkspaceTab(name);
+
+ });
+
+ $(id).addEventListener('keydown',e=>{
+
+  if(!canOpenWorkspace())return;
+
+  if(
+   ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)
+  ){
+
+   e.preventDefault();
+
+   const target=
+
+   e.key==='Home'?'orders':
+
+   e.key==='End'?'archive':
+
+   name==='orders'?'archive':'orders';
+
+   selectWorkspaceTab(target,true);
+
+  }
+
+ });
+
+}
+
+
+// DATUMSBERECHNUNG FÜR TAGESHISTORIE
+
+function archiveDateKey(value){
+
+ if(value==null||value==='')return '';
+
+ const date=new Date(value);
+
+ if(Number.isNaN(date.getTime()))return '';
+
+ const parts=Object.fromEntries(
+
+  archiveDateKeyFormat.formatToParts(date)
+  .map(p=>[p.type,p.value])
+
+ );
+
+ return parts.year+'-'+parts.month+'-'+parts.day;
+
+}
+
+function archiveDateTitle(key,today){
+
+ if(!key)return 'Abschlussdatum unbekannt';
+
+ const label=archiveDayFormat.format(
+
+  new Date(key+'T12:00:00Z')
+
+ );
+
+ return key===today?'Heute · '+label:label;
+
+}
+
+
+// TAGESHISTORIE ZURÜCKSETZEN
+
+function resetDailyArchive(){
+
+ archiveOrders=[];
+
+ archiveReady=false;
+
+ archiveError='';
+
+ archiveSignature='';
+
+ archiveRenderKey='';
+
+ archiveDayLimit=7;
+
+ archiveDayStates.clear();
+
+ $('archiveDate').value='';
+
+ $('archiveInfo').textContent='';
+
+ $('historyCount').textContent='';
+
+ $('historyCount').hidden=true;
+
+ $('archiveClearDate').hidden=true;
+
+ $('archiveMore').hidden=true;
+
+ $('completedHistory').replaceChildren();
+
+ if(workspaceTab==='archive')renderDailyArchive();
+
+}
+
+
+// ABGESCHLOSSENE AUFTRÄGE ÜBERNEHMEN
+
+function setDailyArchive(orders,error=''){
+
+ archiveOrders=[...orders].sort((a,b)=>{
+
+  const at=Date.parse(a.abgeschlossen_am||'')||0;
+
+  const bt=Date.parse(b.abgeschlossen_am||'')||0;
+
+  return bt-at||
+  String(a.id).localeCompare(String(b.id));
+
+ });
+
+ archiveSignature=JSON.stringify(archiveOrders);
+
+ archiveReady=!error;
+
+ archiveError=error;
+
+ $('historyCount').textContent=
+ String(archiveOrders.length);
+
+ $('historyCount').hidden=!archiveReady;
+
+ if(workspaceTab==='archive')renderDailyArchive();
+
+}
+
+
+// TAGESHISTORIE ANZEIGEN
+
+function renderDailyArchive(){
+
+ if(workspaceTab!=='archive')return;
+
+ const today=archiveDateKey(new Date());
+
+ $('archiveDate').max=today;
+
+ const selected=$('archiveDate').value;
+
+ const renderKey=JSON.stringify([
+
+  archiveSignature,
+
+  archiveReady,
+
+  archiveError,
+
+  selected,
+
+  today,
+
+  archiveDayLimit
+
+ ]);
+
+ if(renderKey===archiveRenderKey)return;
+
+ archiveRenderKey=renderKey;
+
+ $('archiveClearDate').hidden=!selected;
+
+ $('archiveMore').hidden=true;
+
+ $('archiveInfo').textContent='';
+
+ if(archiveError){
+
+  historyEmpty(
+   archiveError,
+   'completedHistory'
+  );
+
+  return;
+
+ }
+
+ if(!archiveReady){
+
+  historyEmpty(
+   'Abgeschlossene Aufträge werden geladen.',
+   'completedHistory'
+  );
+
+  return;
+
+ }
+
+ const grouped=new Map();
+
+ for(const order of archiveOrders){
+
+  const key=archiveDateKey(order.abgeschlossen_am);
+
+  if(!grouped.has(key))grouped.set(key,[]);
+
+  grouped.get(key).push(order);
+
+ }
+
+ const allDays=[...grouped.keys()].sort(
+  (a,b)=>b.localeCompare(a)
+ );
+
+ const days=
+
+ selected
+
+ ?allDays.filter(key=>key===selected)
+
+ :allDays;
+
+ const shown=days.slice(0,archiveDayLimit);
+
+ const total=
+
+ selected
+
+ ?(grouped.get(selected)?.length||0)
+
+ :archiveOrders.length;
+
+ $('archiveInfo').textContent=
+
+ total===1
+
+ ?'1 abgeschlossener Auftrag'
+
+ :total+' abgeschlossene Aufträge';
+
+ if(!days.length){
+
+  historyEmpty(
+
+   selected
+
+   ?'An diesem Tag wurden keine Aufträge abgeschlossen.'
+
+   :'Noch keine abgeschlossenen Aufträge.',
+
+   'completedHistory'
+
+  );
+
+  return;
+
+ }
+
+ const fragment=document.createDocumentFragment();
+
+ for(const key of shown){
+
+  const orders=grouped.get(key);
+
+  const group=document.createElement('section');
+
+  group.className='archive-day';
+
+  const button=document.createElement('button');
+
+  button.type='button';
+
+  button.className='archive-day-toggle';
+
+  const content=document.createElement('span');
+
+  const title=document.createElement('strong');
+
+  title.textContent=archiveDateTitle(key,today);
+
+  const count=document.createElement('small');
+
+  count.textContent=
+
+  orders.length===1
+
+  ?'1 Auftrag'
+
+  :orders.length+' Aufträge';
+
+  content.append(title,count);
+
+  button.append(content);
+
+  const body=document.createElement('div');
+
+  body.className='archive-day-body';
+
+  body.id='archive-day-'+(key||'unknown');
+
+  button.setAttribute('aria-controls',body.id);
+
+  let opened=
+
+  archiveDayStates.has(key)
+
+  ?archiveDayStates.get(key)
+
+  :key===today||!!selected;
+
+  const applyOpen=()=>{
+
+   button.setAttribute(
+    'aria-expanded',
+    String(opened)
+   );
+
+   body.hidden=!opened;
+
+   if(opened){
+
+    body.replaceChildren(
+     ...orders.map(buildAssignedCard)
+    );
+
+   }else{
+
+    body.replaceChildren();
+
+   }
+
+  };
+
+  button.addEventListener('click',()=>{
+
+   opened=!opened;
+
+   archiveDayStates.set(key,opened);
+
+   applyOpen();
+
+  });
+
+  applyOpen();
+
+  group.append(button,body);
+
+  fragment.append(group);
+
+ }
+
+ $('completedHistory').replaceChildren(fragment);
+
+ $('archiveMore').hidden=
+ !!selected||shown.length>=days.length;
+
+}
+
+
+// DATUMSSUCHE
+
+$('archiveDate').addEventListener('change',()=>{
+
+ const selected=$('archiveDate').value;
+
+ if(selected)archiveDayStates.set(selected,true);
+
+ archiveDayLimit=7;
+
+ renderDailyArchive();
+
+});
+
+$('archiveClearDate').addEventListener('click',()=>{
+
+ $('archiveDate').value='';
+
+ archiveDayLimit=7;
+
+ renderDailyArchive();
+
+ $('archiveDate').focus();
+
+});
+
+$('archiveMore').addEventListener('click',()=>{
+
+ archiveDayLimit+=7;
+
+ renderDailyArchive();
+
+});
+
+
 // ANSICHTEN
 
-function showView(view) {
+function showView(view){
 
  $('pageHeading').hidden=view==='dashboard';
 
- if(view !== 'dashboard') {
+ if(view!=='dashboard'){
+
+  selectWorkspaceTab('orders');
 
   setSettingsPanel(null);
 
@@ -869,40 +1775,44 @@ function showView(view) {
  }
 
  $('authView').classList.toggle(
- 'hidden',view !== 'auth'
+  'hidden',view!=='auth'
  );
 
  $('profileView').classList.toggle(
- 'hidden',view !== 'profile'
+  'hidden',view!=='profile'
  );
 
  $('dashboardView').classList.toggle(
- 'hidden',view !== 'dashboard'
+  'hidden',view!=='dashboard'
  );
 
 }
 
 
-function esc(value) {
+function esc(value){
 
- return String(value ?? '').replace(/[&<>"']/g,c => ({
+ return String(value??'').replace(/[&<>"']/g,c=>({
+
   '&':'&amp;',
   '<':'&lt;',
   '>':'&gt;',
   '"':'&quot;',
   "'":'&#39;'
+
  }[c]));
 
 }
 
 
-function stopJobsRefresh() {
+function stopJobsRefresh(){
 
- if(jobsTimer) {
+ if(jobsTimer){
+
   clearInterval(jobsTimer);
+
  }
 
- jobsTimer = null;
+ jobsTimer=null;
 
 }
 
@@ -970,7 +1880,8 @@ function renderPostcodes(){
 
  const editable=postcodeEditable();
 
- const locked=!editable||!postcodeReady||postcodeBusy;
+ const locked=
+ !editable||!postcodeReady||postcodeBusy;
 
  $('postcodeInput').disabled=locked;
 
@@ -988,7 +1899,8 @@ function renderPostcodes(){
 
   note.className='muted';
 
-  note.textContent='Noch keine weiteren Einsatzgebiete.';
+  note.textContent=
+  'Noch keine weiteren Einsatzgebiete.';
 
   list.append(note);
 
@@ -1096,10 +2008,13 @@ async function loadPostcodes(){
  }catch(e){
 
   if(valid())postcodeMessage(
+
    'Einsatzgebiete konnten nicht geladen werden: '+
    (e.message||'Unbekannter Fehler')+
    '. Bitte lade die Seite neu.',
+
    'error'
+
   );
 
  }finally{
@@ -1164,7 +2079,10 @@ async function addPostcodes(e){
 
  const entered=raw.split(/[\s,;]+/).filter(Boolean);
 
- if(!entered.length||entered.some(plz=>!/^\d{5}$/.test(plz))){
+ if(
+  !entered.length||
+  entered.some(plz=>!/^\d{5}$/.test(plz))
+ ){
 
   postcodeMessage(
    'Bitte nur fünfstellige PLZ eingeben, getrennt durch Komma oder Leerzeichen.',
@@ -1178,7 +2096,9 @@ async function addPostcodes(e){
  const requested=[...new Set(entered)];
 
  const newCodes=requested.filter(
+
   plz=>plz!==partner.plz&&!postcodes.includes(plz)
+
  );
 
  if(!newCodes.length){
@@ -1227,11 +2147,14 @@ async function addPostcodes(e){
    try{
 
     const {data,error}=await client.rpc(
+
      'nd24_partner_postcode_action',
+
      {
       p_plz:plz,
       p_action:'add'
      }
+
     );
 
     if(!valid())return;
@@ -1254,7 +2177,11 @@ async function addPostcodes(e){
 
     failed.push(plz);
 
-    if(!firstError)firstError=error.message||'Unbekannter Fehler';
+    if(!firstError){
+
+     firstError=error.message||'Unbekannter Fehler';
+
+    }
 
    }
 
@@ -1358,11 +2285,14 @@ async function removePostcode(plz){
  try{
 
   const {data,error}=await client.rpc(
+
    'nd24_partner_postcode_action',
+
    {
     p_plz:plz,
     p_action:'remove'
    }
+
   );
 
   if(!valid())return;
@@ -1400,10 +2330,13 @@ async function removePostcode(plz){
   }else{
 
    postcodeMessage(
+
     'PLZ konnte nicht entfernt werden: '+
     (e.message||'Unbekannter Fehler')+
     (refreshed?'':' Bitte lade die Seite neu.'),
+
     'error'
+
    );
 
   }
@@ -1424,7 +2357,10 @@ async function removePostcode(plz){
 
 }
 
-$('postcodeForm').addEventListener('submit',addPostcodes);
+$('postcodeForm').addEventListener(
+ 'submit',
+ addPostcodes
+);
 
 
 // PREISVORGABEN
@@ -1440,7 +2376,7 @@ function priceMessage(text,type=''){
 
 function priceEditable(){
 
- return !!currentUser && !!partner &&
+ return !!currentUser&&!!partner&&
  !accountDeleteBusy&&!accountStateUncertain&&
  ['approved','pending'].includes(partner.status);
 
@@ -1524,7 +2460,15 @@ function renderPriceTotals(){
  if(!v){
 
   for(const id of [
-   'priceNet','priceTax','priceGross','priceTotal'
+
+   'priceNet',
+
+   'priceTax',
+
+   'priceGross',
+
+   'priceTotal'
+
   ]){
 
    $(id).textContent='–';
@@ -1536,11 +2480,18 @@ function renderPriceTotals(){
  }
 
  const net=[
+
   v.anfahrt,
+
   v.notdienstzuschlag,
+
   v.arbeitspreis,
+
   v.materialpauschale
- ].reduce((a,b)=>a+Math.round(b*100),0);
+
+ ].reduce(
+  (a,b)=>a+Math.round(b*100),0
+ );
 
  const tax=Math.round(net*v.mwst/100);
 
@@ -1581,9 +2532,9 @@ function priceContext(){
 
  const partnerId=partner?.id;
 
- return ()=>generation===priceGeneration &&
- !!userId && !!partnerId &&
- currentUser?.id===userId &&
+ return ()=>generation===priceGeneration&&
+ !!userId&&!!partnerId&&
+ currentUser?.id===userId&&
  partner?.id===partnerId;
 
 }
@@ -1620,9 +2571,11 @@ async function loadPrices(){
   priceMessage(
 
    !priceEditable()
+
    ?'Dein Betrieb kann derzeit keine Preise ändern.'
 
    :pricesSaved
+
    ?'Deine gespeicherten Preisvorgaben wurden geladen.'
 
    :'Noch keine Preise hinterlegt. Bitte alle Felder ausfüllen.'
@@ -1632,10 +2585,13 @@ async function loadPrices(){
  }catch(e){
 
   if(valid())priceMessage(
+
    'Preise konnten nicht geladen werden: '+
    (e.message||'Unbekannter Fehler')+
    '. Bitte Seite neu laden.',
+
    'error'
+
   );
 
  }finally{
@@ -1689,11 +2645,17 @@ async function savePrices(event){
    'nd24_save_partner_prices',
 
    {
+
     p_anfahrt:v.anfahrt,
+
     p_notdienstzuschlag:v.notdienstzuschlag,
+
     p_arbeitspreis:v.arbeitspreis,
+
     p_materialpauschale:v.materialpauschale,
+
     p_mwst:v.mwst
+
    }
 
   );
@@ -1726,9 +2688,12 @@ async function savePrices(event){
  }catch(e){
 
   if(valid())priceMessage(
+
    'Preise konnten nicht gespeichert werden: '+
    (e.message||'Unbekannter Fehler'),
+
    'error'
+
   );
 
  }finally{
@@ -1767,7 +2732,10 @@ for(const [id] of priceFields){
 
 }
 
-$('priceForm').addEventListener('submit',savePrices);
+$('priceForm').addEventListener(
+ 'submit',
+ savePrices
+);
 
 
 // ANGEBOTSVERWALTUNG
@@ -1777,13 +2745,19 @@ function resetOffers(){
  offerGeneration++;
 
  offerFlight=null;
+
  offerJobsCache=[];
+
  offerJobError='';
+
  offerListReady=false;
+
  offerSignature='';
+
  sentSignature='';
 
  offerDrafts.clear();
+
  offerSubmits.clear();
 
  $('offerJobs').replaceChildren();
@@ -1801,9 +2775,9 @@ function offerContext(){
 
  const partnerId=partner?.id;
 
- return ()=>generation===offerGeneration &&
- !!userId && !!partnerId &&
- currentUser?.id===userId &&
+ return ()=>generation===offerGeneration&&
+ !!userId&&!!partnerId&&
+ currentUser?.id===userId&&
  partner?.id===partnerId;
 
 }
@@ -1827,14 +2801,23 @@ function offerEmpty(id,text){
 function grossOffer(v){
 
  const net=[
+
   v.anfahrt,
+
   v.notdienstzuschlag,
+
   v.arbeitspreis,
+
   v.materialpauschale
- ].reduce((a,b)=>a+Math.round(Number(b)*100),0);
+
+ ].reduce(
+  (a,b)=>a+Math.round(Number(b)*100),0
+ );
 
  return (
+
   net+Math.round(net*Number(v.mwst)/100)
+
  )/100;
 
 }
@@ -1892,8 +2875,11 @@ function offerHeading(card,j){
  const h=document.createElement('h3');
 
  h.textContent=
+
  (j.gewerk||'Notdienst')+
+
  ' · PLZ '+
+
  (j.plz||'–');
 
  card.append(h);
@@ -1908,17 +2894,25 @@ function paintOfferJobs(){
  if(!currentUser||!partner)return;
 
  const available=
+
  partner.status==='approved'&&partner.online;
 
  const signature=JSON.stringify([
 
   available,
+
   offerListReady,
+
   offerJobError,
+
   offerJobsCache,
+
   pricesReady,
+
   pricesBusy,
+
   pricesSaved,
+
   [...offerSubmits.keys()]
 
  ]);
@@ -1948,7 +2942,10 @@ function paintOfferJobs(){
 
  if(!offerListReady){
 
-  offerEmpty('offerJobs','Anfragen werden geladen.');
+  offerEmpty(
+   'offerJobs',
+   'Anfragen werden geladen.'
+  );
 
   return;
 
@@ -2016,10 +3013,15 @@ function paintOfferJobs(){
    const input=document.createElement('input');
 
    input.type='number';
+
    input.min='1';
+
    input.max='1440';
+
    input.step='1';
+
    input.required=true;
+
    input.placeholder='z. B. 30';
 
    input.value=offerDrafts.get(j.id)||'';
@@ -2052,6 +3054,7 @@ function paintOfferJobs(){
    :'Angebot übermitteln';
 
    button.disabled=
+
    pricesBusy||offerSubmits.has(j.id);
 
    form.append(button);
@@ -2142,7 +3145,7 @@ function paintSentOffers(list){
   const badge=document.createElement('span');
 
   const label=labels[o.status]||
-   ['Status unbekannt','order-waiting'];
+  ['Status unbekannt','order-waiting'];
 
   badge.className='order-badge '+label[1];
 
@@ -2185,8 +3188,14 @@ function paintSentOffers(list){
 
 async function renderOfferArea(){
 
- if(!currentUser||!partner||offerFlight||accountDeleteBusy||
-  accountStateUncertain||partner.status==='deleted')return;
+ if(
+  !currentUser||
+  !partner||
+  offerFlight||
+  accountDeleteBusy||
+  accountStateUncertain||
+  partner.status==='deleted'
+ )return;
 
  const valid=offerContext();
 
@@ -2252,7 +3261,9 @@ async function renderOfferArea(){
   if(valid()&&offerFlight===request){
 
    offerJobError=
+
    'Angebote konnten nicht geladen werden: '+
+
    (e.message||'Unbekannter Fehler');
 
    offerJobsCache=[];
@@ -2386,9 +3397,13 @@ async function submitOffer(job,raw,snapshot){
   if(valid()){
 
    message(
+
     'Angebot konnte nicht übermittelt werden: '+
+
     (e.message||'Unbekannter Fehler'),
+
     'error'
+
    );
 
   }
@@ -2414,7 +3429,7 @@ async function submitOffer(job,raw,snapshot){
 
 // PARTNERDATEN LADEN
 
-async function loadPartnerOnce() {
+async function loadPartnerOnce(){
 
  const userId=currentUser?.id;
 
@@ -2451,18 +3466,24 @@ async function loadPartnerOnce() {
  showView('dashboard');
 
  if(
+
   $('notice').textContent.trim()===
+
   'Bitte anmelden oder einen Partnerzugang registrieren.'
+
  ){
 
   message('');
 
  }
 
- $('businessSummary').textContent =
-  partner.betrieb_name+
-  ' · '+partner.gewerk+
-  ' · PLZ '+partner.plz;
+ $('businessSummary').textContent=
+
+ partner.betrieb_name+
+
+ ' · '+partner.gewerk+
+
+ ' · PLZ '+partner.plz;
 
  const approved=partner.status==='approved';
 
@@ -2500,8 +3521,7 @@ async function loadPartnerOnce() {
   $('approvalText').textContent=
    'Dein Betrieb ist freigeschaltet.';
 
-  $('approvalText').className=
-   'status success';
+  $('approvalText').className='status success';
 
  }else if(partner.status==='suspended'){
 
@@ -2529,7 +3549,12 @@ async function loadPartnerOnce() {
 
  ]);
 
- if(currentUser&&partner&&partner.status!=='deleted'&&!accountDeleteBusy){
+ if(
+  currentUser&&
+  partner&&
+  partner.status!=='deleted'&&
+  !accountDeleteBusy
+ ){
 
   startJobsRefresh();
 
@@ -2547,6 +3572,8 @@ async function enterAuthenticatedArea(user){
  authBusy=true;
 
  accountStateUncertain=false;
+
+ selectWorkspaceTab('orders');
 
  setSettingsPanel(null);
 
@@ -2585,9 +3612,13 @@ async function enterAuthenticatedArea(user){
   showView('auth');
 
   message(
+
    'Partnerdaten konnten nicht geladen werden: '+
+
    (e.message||'Unbekannter Fehler'),
+
    'error'
+
   );
 
  }finally{
@@ -2635,12 +3666,19 @@ async function saveProfile(){
    .insert({
 
     user_id:currentUser.id,
+
     betrieb_name:business,
+
     email:currentUser.email,
+
     telefon:phone,
+
     gewerk:trade,
+
     plz:plz,
+
     online:false,
+
     status:'pending'
 
    })
@@ -2663,9 +3701,13 @@ async function saveProfile(){
  }catch(e){
 
   message(
+
    'Speichern fehlgeschlagen: '+
+
    (e.message||'Unbekannter Fehler'),
+
    'error'
+
   );
 
  }finally{
@@ -2689,7 +3731,7 @@ function clearAssignedJobs(){
 
  $('history').replaceChildren();
 
- $('completedHistory').replaceChildren();
+ resetDailyArchive();
 
 }
 
@@ -2734,6 +3776,208 @@ function detail(parent,label,value){
 }
 
 
+// AUFTRAGSKARTE ERSTELLEN
+
+function buildAssignedCard(order){
+
+ const card=document.createElement('article');
+
+ card.className='job';
+
+ const confirmed=order.status==='confirmed';
+
+ const progress=
+
+ order.bearbeitungsstatus||'not_started';
+
+ const completed=
+
+ confirmed&&progress==='completed';
+
+ const inProgress=
+
+ confirmed&&progress==='in_progress';
+
+ const badge=document.createElement('span');
+
+ badge.className='order-badge '+(
+
+  completed?'order-completed':
+
+  inProgress?'order-progress':
+
+  confirmed?'order-confirmed':
+
+  'order-waiting'
+
+ );
+
+ badge.textContent=
+
+ completed?'Abgeschlossen · Demo-Zahlung':
+
+ inProgress?'In Bearbeitung · Demo-Zahlung':
+
+ confirmed?'Vom Kunden bestätigt · Demo-Zahlung':
+
+ 'Wartet auf Kundenbestätigung';
+
+ card.append(badge);
+
+ const title=document.createElement('h3');
+
+ title.textContent=
+
+ (order.gewerk||'Auftrag')+
+
+ ' · PLZ '+
+
+ (order.plz||'–');
+
+ card.append(title);
+
+ detail(card,'Problem',order.beschreibung);
+
+ const created=new Date(order.created_at);
+
+ if(!Number.isNaN(created.getTime())){
+
+  detail(
+   card,
+   'Eingegangen',
+   created.toLocaleString('de-DE')
+  );
+
+ }
+
+ const details=document.createElement('div');
+
+ details.className='order-details';
+
+ if(confirmed){
+
+  detail(details,'Kundenname',order.kunde_name);
+
+  detail(details,'Telefon',order.kunde_telefon);
+
+  detail(details,'E-Mail',order.kunde_email);
+
+  detail(
+
+   details,
+
+   'Einsatzadresse',
+
+   [order.adresse,order.plz]
+   .filter(Boolean)
+   .join(', ')
+
+  );
+
+ }else{
+
+  const note=document.createElement('p');
+
+  note.textContent=
+  'Die Kontaktdaten werden nach der Kundenbestätigung freigegeben.';
+
+  details.append(note);
+
+ }
+
+ card.append(details);
+
+ if(confirmed&&order.bearbeitung_begonnen_am){
+
+  const started=
+  new Date(order.bearbeitung_begonnen_am);
+
+  if(!Number.isNaN(started.getTime())){
+
+   detail(
+    details,
+    'Begonnen',
+    started.toLocaleString('de-DE')
+   );
+
+  }
+
+ }
+
+ if(completed&&order.abgeschlossen_am){
+
+  const finished=
+  new Date(order.abgeschlossen_am);
+
+  if(!Number.isNaN(finished.getTime())){
+
+   detail(
+
+    details,
+
+    'Abgeschlossen',
+
+    finished.toLocaleString(
+     'de-DE',
+     {timeZone:archiveTimeZone}
+    )
+
+   );
+
+  }
+
+ }
+
+ if(
+
+  confirmed&&
+
+  (
+   progress==='not_started'||
+   progress==='in_progress'
+  )
+
+ ){
+
+  const button=document.createElement('button');
+
+  const action=inProgress?'complete':'start';
+
+  button.type='button';
+
+  button.className=
+
+  inProgress?'btn finish':'btn';
+
+  button.textContent=
+
+  inProgress
+
+  ?'Auftrag abschließen'
+
+  :'Auftrag starten';
+
+  button.disabled=busyActions.has(order.id);
+
+  button.addEventListener(
+
+   'click',
+
+   ()=>updateOrder(order,action,button)
+
+  );
+
+  card.append(button);
+
+ }
+
+ return card;
+
+}
+
+
+// AUFTRÄGE UND HISTORIE LADEN
+
 async function renderAssignedJobs(){
 
  if(
@@ -2748,9 +3992,9 @@ async function renderAssignedJobs(){
    'Deine Aufträge werden nach der Freischaltung angezeigt.'
   );
 
-  historyEmpty(
-   'Nach Freischaltung verfügbar.',
-   'completedHistory'
+  setDailyArchive(
+   [],
+   'Nach Freischaltung verfügbar.'
   );
 
   return;
@@ -2773,13 +4017,13 @@ async function renderAssignedJobs(){
 
  const stillCurrent=()=>
 
-  historyFlight===request&&
+ historyFlight===request&&
 
-  request.generation===historyGeneration&&
+ request.generation===historyGeneration&&
 
-  currentUser?.id===request.userId&&
+ currentUser?.id===request.userId&&
 
-  partner?.id===request.partnerId;
+ partner?.id===request.partnerId;
 
  try{
 
@@ -2791,207 +4035,27 @@ async function renderAssignedJobs(){
 
   if(error)throw error;
 
-  if(!data||!data.length){
-
-   historyEmpty(
-    'Du hast noch keine laufenden Aufträge.'
-   );
-
-   historyEmpty(
-    'Noch keine abgeschlossenen Aufträge.',
-    'completedHistory'
-   );
-
-   return;
-
-  }
-
   const cards=document.createDocumentFragment();
 
-  const completedCards=document.createDocumentFragment();
+  const completedOrders=[];
 
   let activeCount=0;
 
-  let completedCount=0;
-
-  for(const order of data){
-
-   const card=document.createElement('article');
-
-   card.className='job';
-
-   const confirmed=order.status==='confirmed';
-
-   const progress=
-   order.bearbeitungsstatus||'not_started';
-
-   const completed=
-   confirmed&&progress==='completed';
-
-   const inProgress=
-   confirmed&&progress==='in_progress';
-
-   const badge=document.createElement('span');
-
-   badge.className='order-badge '+(
-
-    completed?'order-completed':
-
-    inProgress?'order-progress':
-
-    confirmed?'order-confirmed':
-
-    'order-waiting'
-
-   );
-
-   badge.textContent=
-
-    completed?'Abgeschlossen · Demo-Zahlung':
-
-    inProgress?'In Bearbeitung · Demo-Zahlung':
-
-    confirmed?'Vom Kunden bestätigt · Demo-Zahlung':
-
-    'Wartet auf Kundenbestätigung';
-
-   card.append(badge);
-
-   const title=document.createElement('h3');
-
-   title.textContent=
-   (order.gewerk||'Auftrag')+
-   ' · PLZ '+
-   (order.plz||'–');
-
-   card.append(title);
-
-   detail(card,'Problem',order.beschreibung);
-
-   const created=new Date(order.created_at);
-
-   if(!Number.isNaN(created.getTime())){
-
-    detail(
-     card,
-     'Eingegangen',
-     created.toLocaleString('de-DE')
-    );
-
-   }
-
-   const details=document.createElement('div');
-
-   details.className='order-details';
-
-   if(confirmed){
-
-    detail(details,'Kundenname',order.kunde_name);
-
-    detail(details,'Telefon',order.kunde_telefon);
-
-    detail(details,'E-Mail',order.kunde_email);
-
-    detail(
-     details,
-     'Einsatzadresse',
-     [order.adresse,order.plz]
-      .filter(Boolean)
-      .join(', ')
-    );
-
-   }else{
-
-    const note=document.createElement('p');
-
-    note.textContent=
-    'Die Kontaktdaten werden nach der Kundenbestätigung freigegeben.';
-
-    details.append(note);
-
-   }
-
-   card.append(details);
-
-   if(confirmed&&order.bearbeitung_begonnen_am){
-
-    const started=
-    new Date(order.bearbeitung_begonnen_am);
-
-    if(!Number.isNaN(started.getTime())){
-
-     detail(
-      details,
-      'Begonnen',
-      started.toLocaleString('de-DE')
-     );
-
-    }
-
-   }
-
-   if(completed&&order.abgeschlossen_am){
-
-    const finished=
-    new Date(order.abgeschlossen_am);
-
-    if(!Number.isNaN(finished.getTime())){
-
-     detail(
-      details,
-      'Abgeschlossen',
-      finished.toLocaleString('de-DE')
-     );
-
-    }
-
-   }
+  for(const order of (Array.isArray(data)?data:[])){
 
    if(
-    confirmed&&
-    (
-     progress==='not_started'||
-     progress==='in_progress'
-    )
+
+    order.status==='confirmed'&&
+
+    order.bearbeitungsstatus==='completed'
+
    ){
 
-    const button=document.createElement('button');
-
-    const action=inProgress?'complete':'start';
-
-    button.type='button';
-
-    button.className=
-    inProgress?'btn finish':'btn';
-
-    button.textContent=
-
-    inProgress
-
-    ?'Auftrag abschließen'
-
-    :'Auftrag starten';
-
-    button.disabled=busyActions.has(order.id);
-
-    button.addEventListener(
-     'click',
-     ()=>updateOrder(order,action,button)
-    );
-
-    card.append(button);
-
-   }
-
-   if(completed){
-
-    completedCards.append(card);
-
-    completedCount++;
+    completedOrders.push(order);
 
    }else{
 
-    cards.append(card);
+    cards.append(buildAssignedCard(order));
 
     activeCount++;
 
@@ -3013,18 +4077,7 @@ async function renderAssignedJobs(){
 
    }
 
-   if(completedCount){
-
-    $('completedHistory').replaceChildren(completedCards);
-
-   }else{
-
-    historyEmpty(
-     'Noch keine abgeschlossenen Aufträge.',
-     'completedHistory'
-    );
-
-   }
+   setDailyArchive(completedOrders);
 
   }
 
@@ -3033,13 +4086,16 @@ async function renderAssignedJobs(){
   if(stillCurrent()){
 
    historyEmpty(
+
     'Eigene Aufträge konnten nicht geladen werden: '+
+
     (e.message||'Unbekannter Fehler')
+
    );
 
-   historyEmpty(
-    'Auftragshistorie konnte nicht geladen werden.',
-    'completedHistory'
+   setDailyArchive(
+    [],
+    'Auftragshistorie konnte nicht geladen werden.'
    );
 
   }
@@ -3070,8 +4126,11 @@ async function updateOrder(order,action,button){
  )return;
 
  if(
+
   action==='complete'&&
+
   !confirm('Diesen Auftrag wirklich abschließen?')
+
  )return;
 
  const request={
@@ -3101,8 +4160,11 @@ async function updateOrder(order,action,button){
    'nd24_update_partner_job',
 
    {
+
     p_job_id:order.id,
+
     p_action:action
+
    }
 
   );
@@ -3114,8 +4176,11 @@ async function updateOrder(order,action,button){
   if(data!==true){
 
    message(
+
     'Der Auftrag konnte nicht geändert werden. Der aktuelle Stand wird neu geladen.',
+
     'error'
+
    );
 
   }else{
@@ -3139,9 +4204,13 @@ async function updateOrder(order,action,button){
   if(stillCurrent()){
 
    message(
+
     'Auftragsbearbeitung fehlgeschlagen: '+
+
     (e.message||'Unbekannter Fehler'),
+
     'error'
+
    );
 
   }
@@ -3169,7 +4238,15 @@ async function updateOrder(order,action,button){
 
 async function refreshAllJobs(){
 
- if(accountDeleteBusy||accountStateUncertain||partner?.status==='deleted')return;
+ if(
+
+  accountDeleteBusy||
+
+  accountStateUncertain||
+
+  partner?.status==='deleted'
+
+ )return;
 
  await Promise.all([
 
@@ -3195,9 +4272,13 @@ async function renderJobs(){
  try{
 
   if(
+
    !partner||
+
    partner.status!=='approved'||
+
    !partner.online
+
   ){
 
    $('jobs').innerHTML=
@@ -3233,8 +4314,11 @@ async function renderJobs(){
    const heading=document.createElement('h3');
 
    heading.textContent=
+
    (job.gewerk||'Auftrag')+
+
    ' · '+
+
    (job.plz||'–');
 
    el.appendChild(heading);
@@ -3276,8 +4360,10 @@ async function renderJobs(){
  }catch(e){
 
   $('jobs').innerHTML=
-   '<div class="empty">Fehler beim Laden: '+
-   esc(e.message)+'</div>';
+
+  '<div class="empty">Fehler beim Laden: '+
+
+  esc(e.message)+'</div>';
 
  }finally{
 
@@ -3287,14 +4373,25 @@ async function renderJobs(){
 
 }
 
-
 function startJobsRefresh(){
 
  stopJobsRefresh();
 
  jobsTimer=setInterval(()=>{
 
-  if(currentUser&&partner&&partner.status!=='deleted'&&!accountDeleteBusy&&!accountStateUncertain){
+  if(
+
+   currentUser&&
+
+   partner&&
+
+   partner.status!=='deleted'&&
+
+   !accountDeleteBusy&&
+
+   !accountStateUncertain
+
+  ){
 
    refreshAllJobs();
 
@@ -3309,7 +4406,11 @@ function startJobsRefresh(){
 
 async function acceptJob(jobId,button){
 
- if(accountDeleteBusy||accountStateUncertain||partner?.status==='deleted')return;
+ if(
+  accountDeleteBusy||
+  accountStateUncertain||
+  partner?.status==='deleted'
+ )return;
 
  button.disabled=true;
 
@@ -3324,9 +4425,13 @@ async function acceptJob(jobId,button){
  if(error){
 
   message(
+
    'Auftrag konnte nicht angenommen werden: '+
+
    error.message,
+
    'error'
+
   );
 
   button.disabled=false;
@@ -3388,9 +4493,13 @@ async function setOnline(isOnline){
   $('online').checked=!!partner.online;
 
   message(
+
    'Verfügbarkeit konnte nicht geändert werden: '+
+
    error.message,
+
    'error'
+
   );
 
   return;
@@ -3437,8 +4546,7 @@ $('loginBtn').addEventListener('click',async()=>{
 
  $('loginBtn').disabled=true;
 
- const {data,error}=
- await client.auth.signInWithPassword({
+ const {data,error}=await client.auth.signInWithPassword({
 
   email,
 
@@ -3499,7 +4607,9 @@ $('signupBtn').addEventListener('click',async()=>{
   options:{
 
    emailRedirectTo:
+
    window.location.origin+
+
    window.location.pathname
 
   }
@@ -3551,8 +4661,11 @@ $('saveProfileBtn').addEventListener(
 // ONLINE-SCHALTER
 
 $('online').addEventListener(
+
  'change',
+
  e=>setOnline(e.target.checked)
+
 );
 
 
@@ -3574,19 +4687,38 @@ function renderAccountControls(){
 
  const deleted=partner?.status==='deleted';
 
- const locked=accountDeleteBusy||accountStateUncertain||deleted;
+ const locked=
 
- $('partnerOperations').classList.toggle('hidden',locked);
+ accountDeleteBusy||
 
- if(locked)setSettingsPanel(null);
+ accountStateUncertain||
 
- $('accountDeleteDescription').hidden=!deleted&&!accountStateUncertain;
+ deleted;
+
+ $('partnerOperations').classList.toggle(
+  'hidden',
+  locked
+ );
+
+ if(locked){
+
+  selectWorkspaceTab('orders');
+
+  setSettingsPanel(null);
+
+ }
+
+ $('accountDeleteDescription').hidden=
+
+ !deleted&&!accountStateUncertain;
 
  $('deleteAccountBtn').disabled=accountDeleteBusy;
 
  $('logoutBtn').disabled=accountDeleteBusy;
 
- $('online').disabled=locked||partner?.status!=='approved';
+ $('online').disabled=
+
+ locked||partner?.status!=='approved';
 
  renderPostcodes();
 
@@ -3620,15 +4752,21 @@ async function deletionError(error){
 
  try{
 
-  if(error?.context&&typeof error.context.json==='function'){
+  if(
+   error?.context&&
+   typeof error.context.json==='function'
+  ){
 
    const body=await error.context.json();
 
    if(body&&typeof body.error==='string'){
 
     return {
+
      text:body.error,
+
      pending:body.pending===true
+
     };
 
    }
@@ -3649,7 +4787,12 @@ async function deletionError(error){
 
 async function deletePartnerAccount(){
 
- if(!currentUser||!partner||accountDeleteBusy||authBusy)return;
+ if(
+  !currentUser||
+  !partner||
+  accountDeleteBusy||
+  authBusy
+ )return;
 
  const confirmed=window.confirm(
 
@@ -3755,7 +4898,9 @@ async function deletePartnerAccount(){
 
   try{
 
-   const {error}=await client.auth.signOut({scope:'local'});
+   const {error}=await client.auth.signOut(
+    {scope:'local'}
+   );
 
    if(error)throw error;
 
@@ -3836,11 +4981,13 @@ async function deletePartnerAccount(){
    (failure?.text||'Kontolöschung nicht bestätigt.')+
 
    (
+
     accountStateUncertain
 
     ?' Bitte lade die Seite neu, bevor du andere Kontoaktionen ausführst.'
 
     :''
+
    ),
 
    'error'
@@ -3870,8 +5017,11 @@ async function deletePartnerAccount(){
 }
 
 $('deleteAccountBtn').addEventListener(
+
  'click',
+
  deletePartnerAccount
+
 );
 
 
@@ -3896,9 +5046,13 @@ $('logoutBtn').addEventListener('click',async()=>{
  if(error){
 
   message(
+
    'Abmeldung konnte nicht bestätigt werden. Bitte schließe die Seite. '+
+
    error.message,
+
    'error'
+
   );
 
   return;
@@ -3919,9 +5073,13 @@ $('logoutBtn').addEventListener('click',async()=>{
  if(error){
 
   message(
+
    'Anmeldestatus konnte nicht geprüft werden: '+
+
    error.message,
+
    'error'
+
   );
 
   return;
@@ -3929,7 +5087,9 @@ $('logoutBtn').addEventListener('click',async()=>{
  }
 
  await enterAuthenticatedArea(
+
   data.session?.user||null
+
  );
 
 })();
@@ -3940,14 +5100,21 @@ $('logoutBtn').addEventListener('click',async()=>{
 client.auth.onAuthStateChange((event,session)=>{
 
  if(
+
   event==='SIGNED_IN'&&
+
   session?.user&&
+
   session.user.id!==currentUser?.id
+
  ){
 
   setTimeout(
+
    ()=>enterAuthenticatedArea(session.user),
+
    0
+
   );
 
  }
@@ -3963,8 +5130,11 @@ client.auth.onAuthStateChange((event,session)=>{
   clearAssignedJobs();
 
   setTimeout(
+
    ()=>enterAuthenticatedArea(null),
+
    0
+
   );
 
  }
