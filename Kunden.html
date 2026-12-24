@@ -4,7 +4,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Notdienst anfordern – Notdienst 24</title>
+<title>Handwerker-Angebote anfragen | Notdienst 24 – Demo</title>
+<meta name="description" content="Notdienst 24 testen: Gewerk und Postleitzahl auswählen, fiktive Handwerker-Angebote vergleichen und eine Beauftragung simulieren.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://hajdarovacdennis.github.io/Handwerker-Notdienst/Kunden.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Notdienst 24 – Konzeptdemo">
+<meta property="og:title" content="Handwerker-Angebote anfragen | Notdienst 24 – Demo">
+<meta property="og:description" content="Notdienst 24 testen: Gewerk und Postleitzahl auswählen, fiktive Handwerker-Angebote vergleichen und eine Beauftragung simulieren.">
+<meta property="og:url" content="https://hajdarovacdennis.github.io/Handwerker-Notdienst/Kunden.html">
+<meta name="theme-color" content="#17212b">
 
 <style>
 :root{
@@ -234,16 +244,44 @@ textarea{min-height:90px;resize:vertical}
  h1{font-size:26px}
  .offerActions{grid-template-columns:1fr}
 }
+ .demo-banner{background:#fff3dc;color:#704610;padding:9px 20px;text-align:center;font-size:13px;font-weight:700}
+ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #2859ac;outline-offset:3px}
+ .skip-link{position:absolute;top:-100px;left:8px;z-index:10;background:#17212b;color:white;padding:12px}
+ .skip-link:focus{top:8px}
+ .legal-links{display:flex;flex-wrap:wrap;gap:12px 20px}
+ .legal-links a{text-decoration:underline;text-underline-offset:3px}
+ @media(max-width:600px){.demo-banner{font-size:12px}}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header .home-link{font-size:14px;font-weight:600}
+.testdata{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0 20px}
+.testdata h2{margin:0 0 5px;font-size:17px}
+.testdata p{margin:0 0 8px}
+.testdata dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.testdata dt{color:#475467;font-size:13px}
+.testdata dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.legal-box{border:1px solid var(--line);border-radius:10px;padding:16px;margin:20px 0;background:#fff}
+.legal-box h2{font-size:18px;margin:0 0 6px}
+.legal-box .check{margin:13px 0;gap:12px}
+.legal-box .check input{width:20px;height:20px;flex-shrink:0;accent-color:var(--red)}
+.legal-box a,.inline-link{color:#1255a0;text-decoration:underline;text-underline-offset:3px}
+footer{padding:24px 20px;background:#17212b;color:#e4e7ec;font-size:14px}
+footer .footer-inner{max-width:864px;margin:auto}
+footer p{margin:12px 0 0;color:#d0d5dd}
+@media(max-width:600px){.testdata dl{grid-template-columns:1fr}.legal-box{padding:12px}}
 </style>
 </head>
 
 <body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="demo-banner" role="note">Konzeptdemo · Keine echten Notdienste, Aufträge oder Zahlungen · Nur Testdaten verwenden</div>
 
 <header>
  <a href="index.html">NOTDIENST <span>24</span></a>
+ <a class="home-link" href="index.html">Zur Startseite</a>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
 
 <p id="notice" class="notice" role="status" hidden></p>
 
@@ -251,13 +289,13 @@ textarea{min-height:90px;resize:vertical}
 
 <section class="panel" id="formPanel">
 
-<h1>Notdienst anfordern</h1>
+<h1>Handwerker-Angebote testen</h1>
 
 <p class="muted">
- Beschreiben Sie kurz, wobei Sie dringend Hilfe benötigen.
+ Beschreiben Sie ein fiktives Problem und vergleichen Sie die Angebote der Demo-Partner.
 </p>
 
-<form id="requestForm">
+<form id="requestForm" autocomplete="off">
 
 <div class="grid">
 
@@ -281,7 +319,7 @@ textarea{min-height:90px;resize:vertical}
  inputmode="numeric"
  pattern="[0-9]{5}"
  maxlength="5"
- autocomplete="postal-code"
+ autocomplete="off"
  placeholder="z. B. 80331">
 </div>
 
@@ -290,61 +328,48 @@ textarea{min-height:90px;resize:vertical}
 <textarea id="problem"
  required
  maxlength="3000"
- placeholder="Beschreiben Sie das Problem …"></textarea>
+ placeholder="Beispiel: Eine Lampe funktioniert nicht mehr."></textarea>
 
 <span class="help">
- Bitte keine Namen, Adressen oder Telefonnummern
- in die Problembeschreibung schreiben.
- Passende Partner können diese vor der Annahme sehen.
+ Nur fiktive Probleme beschreiben. Keine echten Namen, Adressen, Telefonnummern oder sonstigen personenbezogenen Daten eingeben. Passende Demo-Partner können die Problembeschreibung vor der Auswahl sehen.
 </span>
 </div>
 
-<div class="field full">
-<label for="address">Straße und Hausnummer *</label>
-<input id="address"
- required
- maxlength="250"
- autocomplete="street-address">
 </div>
 
-<div class="field">
-<label for="name">Vor- und Nachname *</label>
-<input id="name"
- required
- maxlength="120"
- autocomplete="name">
-</div>
-
-<div class="field">
-<label for="phone">Telefon *</label>
-<input id="phone"
- required
- maxlength="40"
- type="tel"
- autocomplete="tel">
-</div>
-
-<div class="field full">
-<label for="email">E-Mail *</label>
-<input id="email"
- required
- maxlength="254"
- type="email"
- autocomplete="email">
-</div>
-
+<div class="testdata">
+<h2>Automatische Muster-Kontaktdaten</h2>
+<p class="help">Diese festen Testdaten werden für die simulierte Anfrage verwendet. Sie sind nicht editierbar.</p>
+<dl>
+<div><dt>Name</dt><dd>Max Muster</dd></div>
+<div><dt>Straße</dt><dd>Musterstraße 1</dd></div>
+<div><dt>Telefon</dt><dd>0000000000</dd></div>
+<div><dt>E-Mail</dt><dd>demo@example.invalid</dd></div>
+</dl>
 </div>
 
 <p class="demo">
- Konzeptdemo: Bitte nur Testdaten verwenden.
- Die spätere Vermittlungsgebühr von 49,00 €
- wird nicht tatsächlich abgebucht.
+ Die Angebotsanfrage ist kostenlos. Die spätere Vermittlungsgebühr von 49,00 € und alle Handwerkerkosten sind reine Rechenbeispiele. Es wird nichts abgebucht.
 </p>
+
+<section class="legal-box" aria-labelledby="legalTitle">
+<h2 id="legalTitle">AGB und Datenschutz</h2>
+<p class="help">Bitte lesen Sie die Muster-Rechtstexte. Die Links öffnen in einem neuen Tab, damit Ihre Eingaben erhalten bleiben.</p>
+<div class="check">
+<input type="checkbox" id="agbAccepted" required>
+<div><label for="agbAccepted">Ich akzeptiere die Demo-AGB. *</label> <a href="Rechtliches.html#agb" target="_blank" rel="noopener">AGB lesen</a></div>
+</div>
+<div class="check">
+<input type="checkbox" id="privacyAcknowledged" required>
+<div><label for="privacyAcknowledged">Ich habe die Datenschutzhinweise zur Kenntnis genommen. *</label> <a href="Rechtliches.html#datenschutz" target="_blank" rel="noopener">Datenschutz lesen</a></div>
+</div>
+<p class="help">Die Bestätigungen werden mit Zeitstempel und Textversion zur Demo-Anfrage gespeichert. Die Kenntnisnahme ist keine pauschale Einwilligung in zusätzliche Datenverarbeitungen.</p>
+</section>
 
 <button class="btn"
  type="submit"
  id="submitRequest">
- Angebote von Handwerkern einholen
+ Kostenlose Demo-Anfrage absenden
 </button>
 
 </form>
@@ -391,6 +416,7 @@ textarea{min-height:90px;resize:vertical}
 <div class="offerGrid" id="offerList"></div>
 
 <p class="mini">
+ Die Liste enthält passende und verfügbare Demo-Partner mit gültigen Angeboten. Standardmäßig wird nach dem berechneten Gesamtpreis für eine Arbeitsstunde sortiert; alternativ nach Ankunftszeit. Bei Gleichstand bleibt die übermittelte Reihenfolge erhalten.
  Sie können ein Angebot sofort auswählen
  oder weitere Angebote abwarten.
  Bitte lassen Sie diese Seite geöffnet.
@@ -407,7 +433,7 @@ textarea{min-height:90px;resize:vertical}
 <h1>Angebot bestätigen</h1>
 
 <p class="muted">
- Prüfen Sie die Konditionen vor der Beauftragung.
+ Prüfen Sie die Konditionen vor der simulierten Beauftragung. Es entsteht kein echter Vertrag.
 </p>
 
 <p class="mini" id="confirmTime"></p>
@@ -433,7 +459,7 @@ textarea{min-height:90px;resize:vertical}
 <div class="actions">
 
 <button class="btn" type="button" id="confirm">
- Auftrag bestätigen &amp; Demo-Zahlung abschließen
+ Demo-Auftrag bestätigen – keine Zahlung
 </button>
 
 <button class="btn outline" type="button" id="back">
@@ -470,6 +496,11 @@ textarea{min-height:90px;resize:vertical}
 </section>
 
 </main>
+<footer><div class="footer-inner"><nav class="legal-links" aria-label="Rechtliche Informationen"><a href="Rechtliches.html#impressum">Impressum</a>
+<a href="Rechtliches.html#datenschutz">Datenschutz</a>
+<a href="Rechtliches.html#agb">AGB</a>
+<a href="Rechtliches.html#widerruf">Widerruf</a>
+<a href="Rechtliches.html#kontakt">Kontakt</a></nav><p>Notdienst 24 · Konzeptdemo. Sämtliche Rechtsangaben sind Muster.</p></div></footer>
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -486,6 +517,9 @@ const SUPABASE_KEY =
 
 const STORAGE =
  'nd24_customer_demo_token_v2';
+
+const AGB_VERSION = 'nd24-demo-agb-2026-12-24-v1';
+const PRIVACY_VERSION = 'nd24-demo-datenschutz-2026-12-24-v1';
 
 const OLD_STORAGE =
  'nd24_customer_demo_token_v1';
@@ -966,7 +1000,7 @@ function display(data){
 
    ok
 
-    ? 'Auftrag erfolgreich bestätigt'
+    ? 'Demo-Auftrag erfolgreich bestätigt'
 
     : 'Suche beendet';
 
@@ -978,7 +1012,7 @@ function display(data){
 
    ok
 
-    ? 'Ihre Beauftragung und die Demo-Zahlung wurden bestätigt. Es wurde kein Geld abgebucht.'
+    ? 'Der Demo-Auftrag wurde bestätigt. Es ist kein echter Vertrag entstanden und es wurde kein Geld abgebucht.'
 
     : 'Es wurde kein Angebot bestätigt. Es wird keine Vermittlungsgebühr berechnet.';
 
@@ -1264,6 +1298,11 @@ async function submitRequest(e){
 
  }
 
+ if(!$('agbAccepted').checked || !$('privacyAcknowledged').checked){
+  message('Bitte akzeptieren Sie die Demo-AGB und bestätigen Sie die Kenntnisnahme der Datenschutzhinweise.');
+  return;
+ }
+
  busy = true;
 
  $('submitRequest').disabled = true;
@@ -1282,25 +1321,25 @@ async function submitRequest(e){
 
   await rpc(
 
-   'nd24_create_customer_job_v2',
+   'nd24_create_customer_job_v3',
 
    {
 
     p_token:token,
 
-    p_name:$('name').value.trim(),
-
-    p_email:$('email').value.trim(),
-
-    p_telefon:$('phone').value.trim(),
-
-    p_adresse:$('address').value.trim(),
-
     p_plz:$('plz').value.trim(),
 
     p_gewerk:$('trade').value,
 
-    p_beschreibung:$('problem').value.trim()
+    p_beschreibung:$('problem').value.trim(),
+
+    p_agb_version:AGB_VERSION,
+
+    p_datenschutz_version:PRIVACY_VERSION,
+
+    p_agb_accepted:$('agbAccepted').checked,
+
+    p_datenschutz_acknowledged:$('privacyAcknowledged').checked
 
    }
 
@@ -1593,6 +1632,8 @@ function newRequest(){
  offset = 0;
 
  $('requestForm').reset();
+ $('agbAccepted').checked = false;
+ $('privacyAcknowledged').checked = false;
 
  $('consent').checked = false;
 
