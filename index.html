@@ -1,11 +1,20 @@
-
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>Notdienst 24 – Handwerker schnell finden</title>
+<title>Handwerker-Notdienst online finden | Notdienst 24 – Demo</title>
+<meta name="description" content="Notdienst 24 als Konzeptdemo: Elektriker, Sanitär, Heizung, Schlüsseldienst und weitere Gewerke finden, Angebote vergleichen und einen Auftrag simulieren.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://hajdarovacdennis.github.io/Handwerker-Notdienst/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Notdienst 24 – Konzeptdemo">
+<meta property="og:title" content="Handwerker-Notdienst online finden | Notdienst 24 – Demo">
+<meta property="og:description" content="Notdienst 24 als Konzeptdemo: Elektriker, Sanitär, Heizung, Schlüsseldienst und weitere Gewerke finden, Angebote vergleichen und einen Auftrag simulieren.">
+<meta property="og:url" content="https://hajdarovacdennis.github.io/Handwerker-Notdienst/">
+<meta name="theme-color" content="#17212b">
 
 <style>
 
@@ -287,7 +296,7 @@ a:focus-visible{
  outline-offset:4px
 }
 
-@media(max-width:760px){
+@media(max-width:920px){
 
  .wrap{
   padding-left:20px;
@@ -338,11 +347,28 @@ a:focus-visible{
  html{scroll-behavior:auto}
 }
 
+ .demo-banner{background:#fff3dc;color:#704610;padding:9px 20px;text-align:center;font-size:13px;font-weight:700}
+ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #2859ac;outline-offset:3px}
+ .skip-link{position:absolute;top:-100px;left:8px;z-index:10;background:#17212b;color:white;padding:12px}
+ .skip-link:focus{top:8px}
+ .legal-links{display:flex;flex-wrap:wrap;gap:12px 20px}
+ .legal-links a{text-decoration:underline;text-underline-offset:3px}
+ @media(max-width:600px){.demo-banner{font-size:12px}}
+
+.faq{max-width:800px}
+.faq details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:white;padding:17px 20px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq details p{color:#475467;margin:12px 0 0}
+.section-intro{max-width:750px;color:#475467;margin:-10px 0 24px}
+.notice-line{font-size:14px!important;color:#475467!important;margin-top:18px!important}
+footer .legal-links{margin-top:22px;border-top:1px solid #52606d;padding-top:20px}
 </style>
 
 </head>
 
 <body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="demo-banner" role="note">Konzeptdemo · Keine echten Notdienste, Aufträge oder Zahlungen · Nur Testdaten verwenden</div>
 
 <!-- HAUPTNAVIGATION -->
 
@@ -361,12 +387,16 @@ a:focus-visible{
    </a>
 
    <a href="Kunden.html">
-    Notdienst
+    Demo-Anfrage
    </a>
+
+   <a href="#leistungen">Leistungen</a>
 
    <a href="#ablauf">
     So funktioniert's
    </a>
+
+   <a href="#faq">FAQ</a>
 
    <a class="partner-tab" href="Partner.html">
     Partnerbereich
@@ -379,7 +409,7 @@ a:focus-visible{
 </header>
 
 
-<main>
+<main id="main">
 
 <!-- STARTBEREICH -->
 
@@ -388,18 +418,15 @@ a:focus-visible{
  <div class="wrap">
 
   <h1>
-   Den passenden Handwerker finden.
-   Einfach und zuverlässig.
+   Handwerker-Notdienst online finden.
   </h1>
 
   <p>
-   Beschreiben Sie Ihr Problem und suchen Sie
-   einen verfügbaren Handwerksbetrieb
-   in Ihrer Nähe.
+   Testen Sie, wie Sie in Ihrer Region passende Handwerksbetriebe finden, Notdienstangebote vergleichen und einen Auftrag online auswählen können.
   </p>
 
   <a class="btn" href="Kunden.html">
-   Handwerker finden
+   Demo-Anfrage starten
   </a>
 
  </div>
@@ -415,23 +442,37 @@ a:focus-visible{
 
   <div>
 
-   <h2>NOTDIENST JETZT</h2>
+   <h2>Notdienst-Anfrage ausprobieren</h2>
 
    <p>
-    Dringende Hilfe benötigt?
-    Starten Sie Ihre Anfrage direkt online.
+    Testen Sie die Angebotsvermittlung mit fiktiven Daten. Bei einem echten Notfall nutzen Sie diese Demo nicht.
    </p>
 
   </div>
 
   <a class="btn white" href="Kunden.html">
-   Notdienst anfordern
+   Kostenlos testen
   </a>
 
  </div>
 
 </section>
 
+
+<section class="section" id="leistungen">
+<div class="wrap">
+<h2>Handwerker und Notdienst-Gewerke</h2>
+<p class="section-intro">Diese Gewerke können Sie in der Demo auswählen. Es wird keine tatsächliche Verfügbarkeit eines Betriebs zugesichert.</p>
+<div class="cards">
+<article class="card"><h3>Elektriker</h3><p>Fiktive Störungen an Elektroinstallationen, Licht oder Stromversorgung anfragen.</p></article>
+<article class="card"><h3>Sanitär</h3><p>Beispielanfragen rund um Wasserleitungen, Abflüsse und Sanitärinstallationen.</p></article>
+<article class="card"><h3>Heizung</h3><p>Eine simulierte Heizungsstörung an einen passenden Partner melden.</p></article>
+<article class="card"><h3>Schlüsseldienst</h3><p>Notdienstangebote für eine fiktive Türöffnung vergleichen.</p></article>
+<article class="card"><h3>Schreiner</h3><p>Beispielaufträge für Türen, Fenster und Holzarbeiten erstellen.</p></article>
+<article class="card"><h3>Weitere Gewerke</h3><p>Weitere fiktive handwerkliche Probleme zur Vermittlung einstellen.</p></article>
+</div>
+</div>
+</section>
 
 <!-- SO FUNKTIONIERT NOTDIENST 24 -->
 
@@ -448,8 +489,7 @@ a:focus-visible{
     <h3>1. Auftrag beschreiben</h3>
 
     <p>
-     Gewerk, Postleitzahl, Problem
-     und Einsatzadresse angeben.
+     Gewerk, Postleitzahl und ein fiktives Problem angeben. Kontaktdaten werden durch Musterwerte ersetzt.
     </p>
 
    </article>
@@ -460,8 +500,7 @@ a:focus-visible{
     <h3>2. Handwerker suchen</h3>
 
     <p>
-     Wir suchen einen passenden,
-     freigeschalteten und verfügbaren Partner.
+     Passende freigeschaltete Online-Partner können ein Angebot mit Preis und Ankunftszeit abgeben.
     </p>
 
    </article>
@@ -472,9 +511,7 @@ a:focus-visible{
     <h3>3. Auftrag bestätigen</h3>
 
     <p>
-     Nach der Annahme können Sie den Auftrag
-     und die Vermittlungsgebühr von 49 €
-     in der Demo bestätigen.
+     Angebote vergleichen und einen Demo-Auftrag mit einer simulierten Vermittlungsgebühr von 49 € bestätigen.
     </p>
 
    </article>
@@ -499,9 +536,9 @@ a:focus-visible{
    </h2>
 
    <p>
-    Werden Sie Partner von Notdienst 24
-    und erhalten Sie passende Kundenanfragen
-    für Ihr Gewerk und Ihr Einsatzgebiet.
+    Testen Sie den Partnerbereich von Notdienst 24
+    und erhalten Sie passende Demo-Anfragen
+    für Ihr Gewerk und Ihr Einsatzgebiet. Nutzen Sie ausschließlich fiktive Betriebsdaten.
    </p>
 
    <p>
@@ -560,6 +597,17 @@ a:focus-visible{
 
 </section>
 
+<section class="section" id="faq">
+<div class="wrap faq">
+<h2>Häufige Fragen zum Handwerker-Notdienst</h2>
+<details><summary>Kostet eine Anfrage etwas?</summary><p>Nein. In der Demo ist die Anfrage kostenlos. Die Vermittlungsgebühr von 49 € und sämtliche Handwerkerkosten werden ausschließlich simuliert; es wird kein Geld eingezogen.</p></details>
+<details><summary>Welche Handwerker erhalten eine Anfrage?</summary><p>Die Demo berücksichtigt das gewählte Gewerk, die Postleitzahl, freigeschaltete Partner und deren Online-Status. Nur passende Betriebe können ein gültiges Angebot abgeben.</p></details>
+<details><summary>Wie werden die Angebote sortiert?</summary><p>Standardmäßig nach dem berechneten Gesamtpreis für eine Arbeitsstunde einschließlich Vermittlungsgebühr, alternativ nach Ankunftszeit. Sie wählen selbst aus. Es gibt keine bezahlte Vorplatzierung in dieser Demo.</p></details>
+<details><summary>Ist Notdienst 24 selbst ein Handwerksbetrieb?</summary><p>Nein. Das Konzept zeigt eine Vermittlungsplattform. Im Demobetrieb kommen weder echte Vermittlungs- noch Handwerkerverträge zustande.</p></details>
+<details><summary>Welche Daten darf ich eingeben?</summary><p>Nur fiktive Testdaten. Die Adresse, der Name, die Telefonnummer und E-Mail-Adresse werden durch festgelegte Musterwerte ersetzt. Geben Sie auch im Freitext keine echten personenbezogenen Daten ein. Weitere Informationen im <a style="text-decoration:underline" href="Rechtliches.html#datenschutz">Datenschutz</a>.</p></details>
+</div>
+</section>
+
 </main>
 
 
@@ -576,7 +624,7 @@ a:focus-visible{
    <div class="footer-links">
 
     <a href="Kunden.html">
-     Notdienst
+     Demo-Anfrage
     </a>
 
     <a href="Partner.html">
@@ -590,6 +638,12 @@ a:focus-visible{
    </div>
 
   </div>
+
+  <nav class="legal-links" aria-label="Rechtliche Informationen"><a href="Rechtliches.html#impressum">Impressum</a>
+<a href="Rechtliches.html#datenschutz">Datenschutz</a>
+<a href="Rechtliches.html#agb">AGB</a>
+<a href="Rechtliches.html#widerruf">Widerruf</a>
+<a href="Rechtliches.html#kontakt">Kontakt</a></nav>
 
   <p class="footer-note">
    Konzeptdemo – keine echte Vermittlung
