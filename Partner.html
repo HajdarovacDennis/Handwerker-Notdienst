@@ -50,7 +50,6 @@ input,select{width:100%;padding:11px;border:1px solid #ccd2dc;border-radius:6px;
 .offer-card .btn{width:100%;margin-right:0}
 .offer-note{font-size:13px;color:#667085}
 .offer-label{display:block;margin-bottom:8px}
-
 .postcode-panel h2{margin:0 0 10px}
 .postcode-main{font-weight:bold;margin:8px 0 14px}
 .postcode-form{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
@@ -61,17 +60,149 @@ input,select{width:100%;padding:11px;border:1px solid #ccd2dc;border-radius:6px;
 .postcode-remove{border:0;background:transparent;color:#a61b1b;font:inherit;font-weight:bold;padding:2px 6px;cursor:pointer}
 .postcode-remove:disabled{opacity:.55;cursor:not-allowed}
 .postcode-help{margin:8px 0;color:#667085;font-size:13px}
-
-.account-panel{margin-top:24px;border-color:#efc4c6}
-.account-panel h2{margin-top:0;font-size:20px}
-.account-panel p{max-width:760px}
 .btn.danger-outline{background:#fff;color:#a61b1b;border:1px solid #d71920}
 .btn.danger-outline:hover:not(:disabled){background:#fff0f0}
 .status[hidden]{display:none}
 button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
 
+/* MODERNES PARTNER-DASHBOARD */
+
+.dashboard-head{
+ padding:24px 26px;
+ border-radius:16px;
+ box-shadow:0 3px 14px #17212b08
+}
+.dashboard-head .topline{align-items:flex-start;gap:14px}
+.dashboard-head h1{margin:0;font-size:23px;letter-spacing:-.4px}
+.account-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.account-actions .btn{margin:0;min-height:44px;padding:10px 15px}
+.account-actions .btn.secondary{background:#fff;color:#17212b;border:1px solid #cbd3df}
+.account-actions .btn.secondary:hover:not(:disabled){background:#f1f5f9}
+.account-description{margin:10px 0 0;font-size:13px}
+#businessSummary{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+
+.availability-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:16px;
+ margin-top:18px;
+ padding:14px 0 0;
+ border-top:1px solid #e4e7ec
+}
+.availability-row label{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px}
+.availability-row small{display:block;font-weight:400;margin-top:3px}
+
+#online{
+ width:44px;
+ height:26px;
+ margin:0;
+ flex-shrink:0;
+ appearance:none;
+ -webkit-appearance:none;
+ background:#d0d5dd;
+ border:1px solid #b7c0cc;
+ border-radius:40px;
+ padding:0;
+ position:relative;
+ cursor:pointer;
+ transition:background .15s
+}
+#online:before{
+ content:"";
+ position:absolute;
+ left:3px;
+ top:3px;
+ width:18px;
+ height:18px;
+ background:#fff;
+ border-radius:50%;
+ box-shadow:0 1px 3px #0002;
+ transition:transform .15s
+}
+#online:checked{background:#14804a;border-color:#14804a}
+#online:checked:before{transform:translateX(18px)}
+#online:disabled{opacity:.55;cursor:not-allowed}
+#online:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
+
+.settings-nav{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin:0 0 16px
+}
+
+.settings-toggle{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ text-align:left;
+ gap:12px;
+ min-height:70px;
+ width:100%;
+ padding:14px 18px;
+ font:inherit;
+ color:#17212b;
+ background:#fff;
+ border:1px solid #d5dce5;
+ border-radius:12px;
+ cursor:pointer;
+ transition:border-color .15s,background .15s
+}
+
+.settings-toggle:hover{border-color:#9daab9;background:#f8fafc}
+.settings-toggle[aria-expanded="true"]{border-color:#17212b;background:#f0f3f7}
+.settings-toggle:after{
+ content:"";
+ width:8px;
+ height:8px;
+ flex-shrink:0;
+ border-bottom:2px solid #667085;
+ border-right:2px solid #667085;
+ transform:rotate(45deg);
+ margin-right:3px;
+ transition:transform .15s
+}
+.settings-toggle[aria-expanded="true"]:after{transform:rotate(225deg)}
+.settings-toggle strong{display:block;font-size:15px}
+.settings-toggle small{display:block;font-size:12px;margin-top:3px}
+.settings-panel{border-radius:14px}
+.settings-panel[hidden],.account-description[hidden]{display:none!important}
+.settings-panel .settings-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:12px
+}
+.settings-panel .settings-title h2{margin:0;font-size:20px}
+.settings-close{
+ background:transparent;
+ color:#475467;
+ border:1px solid #d5dce5;
+ border-radius:7px;
+ min-height:36px;
+ padding:6px 12px;
+ font:inherit;
+ font-weight:bold;
+ cursor:pointer;
+ flex-shrink:0
+}
+.settings-close:hover{background:#f1f5f9}
+
 @media(max-width:760px){
  .layout,.price-grid,.offer-layout{grid-template-columns:1fr}
+ .dashboard-head{padding:18px}
+ .dashboard-head .topline{flex-direction:column;align-items:stretch}
+ .settings-nav{grid-template-columns:1fr}
+ .account-actions{display:grid;grid-template-columns:1fr 1fr}
+ .account-actions .btn{min-width:0;padding:10px;overflow-wrap:anywhere}
+ .settings-panel .settings-title{align-items:flex-start}
+ .settings-panel .settings-title h2{font-size:18px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ #online,#online:before,.settings-toggle,.settings-toggle:after{transition:none}
 }
 </style>
 </head>
@@ -85,7 +216,7 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
 
 <main class="wrap">
 
-<h1>Partnerbereich</h1>
+<h1 id="pageHeading">Partnerbereich</h1>
 
 <div id="notice" class="status">
 Bitte anmelden oder einen Partnerzugang registrieren.
@@ -98,26 +229,37 @@ Bitte anmelden oder einen Partnerzugang registrieren.
 <h2>Partner-Anmeldung</h2>
 
 <p class="muted">
-Melde dich mit deinem persönlichen Zugang an oder registriere deinen Handwerksbetrieb.
+Melde dich mit deinem persönlichen Zugang an
+oder registriere deinen Handwerksbetrieb.
 </p>
 
 <div class="field">
 <label for="email">E-Mail-Adresse</label>
-<input id="email" type="email" autocomplete="username" placeholder="name@betrieb.de">
+<input id="email" type="email"
+autocomplete="username"
+placeholder="name@betrieb.de">
 </div>
 
 <div class="field">
 <label for="password">Passwort</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="Mindestens 8 Zeichen">
+<input id="password" type="password"
+autocomplete="current-password"
+placeholder="Mindestens 8 Zeichen">
 </div>
 
-<button class="btn" id="loginBtn" type="button">Anmelden</button>
+<button class="btn" id="loginBtn" type="button">
+Anmelden
+</button>
 
 <button class="btn secondary" id="signupBtn" type="button">
 Neuen Betrieb registrieren
 </button>
 
-<p><small>Bitte verwende ein sicheres Passwort und teile es niemals mit anderen.</small></p>
+<p>
+<small>
+Bitte verwende ein sicheres Passwort und teile es niemals mit anderen.
+</small>
+</p>
 
 </section>
 
@@ -128,12 +270,14 @@ Neuen Betrieb registrieren
 <h2>Betriebsdaten</h2>
 
 <p class="muted">
-Bitte trage deine Unternehmensdaten ein. Diese Angaben werden gespeichert und anschließend von Notdienst 24 geprüft.
+Bitte trage deine Unternehmensdaten ein.
+Diese Angaben werden gespeichert und anschließend von Notdienst 24 geprüft.
 </p>
 
 <div class="field">
 <label for="business">Betriebsname</label>
-<input id="business" autocomplete="organization" placeholder="z. B. Muster Elektro GmbH">
+<input id="business" autocomplete="organization"
+placeholder="z. B. Muster Elektro GmbH">
 </div>
 
 <div class="field">
@@ -152,12 +296,14 @@ Bitte trage deine Unternehmensdaten ein. Diese Angaben werden gespeichert und an
 
 <div class="field">
 <label for="phone">Telefonnummer</label>
-<input id="phone" type="tel" autocomplete="tel" placeholder="Telefonnummer">
+<input id="phone" type="tel"
+autocomplete="tel" placeholder="Telefonnummer">
 </div>
 
 <div class="field">
 <label for="plz">Haupt-PLZ des Einsatzgebiets</label>
-<input id="plz" inputmode="numeric" maxlength="5" placeholder="z. B. 80331">
+<input id="plz" inputmode="numeric"
+maxlength="5" placeholder="z. B. 80331">
 </div>
 
 <button class="btn" id="saveProfileBtn" type="button">
@@ -170,35 +316,98 @@ Betriebsdaten speichern
 
 <section id="dashboardView" class="hidden">
 
-<div class="panel">
+<div class="panel dashboard-head">
 
 <div class="topline">
-<h2>Mein Partner-Dashboard</h2>
-<button class="btn secondary" id="logoutBtn" type="button">Abmelden</button>
+<h1>Mein Partner-Dashboard</h1>
+
+<div class="account-actions" aria-label="Kontoaktionen">
+
+<button class="btn secondary" id="logoutBtn" type="button">
+Abmelden
+</button>
+
+<button class="btn danger-outline" id="deleteAccountBtn"
+type="button" aria-describedby="accountDeleteDescription">
+Konto löschen
+</button>
+
 </div>
+</div>
+
+<p id="accountDeleteDescription" class="account-description muted" hidden>
+Wenn du dein Partnerkonto löschst, endet der Zugriff auf den Partnerbereich.
+Bereits abgeschlossene Aufträge und Angebote bleiben in der Historie erhalten.
+Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
+</p>
+
+<div id="accountDeleteMessage" class="status" role="status" hidden></div>
 
 <p id="approvalText" class="status"></p>
 
 <div id="businessSummary"></div>
 
-<div style="margin-top:20px">
-<label style="display:flex;align-items:center;gap:10px">
-<input style="width:auto" type="checkbox" id="online">
-Jetzt verfügbar
-</label>
-</div>
+<div class="availability-row">
 
-<p><small>Nur freigeschaltete Betriebe können Aufträge erhalten.</small></p>
+<label for="online">
+
+<input type="checkbox" role="switch" id="online">
+
+<span>
+Jetzt verfügbar
+<small>Nur freigeschaltete Betriebe können Aufträge erhalten.</small>
+</span>
+
+</label>
+
+</div>
 
 </div>
 
 <div id="partnerOperations">
 
+<!-- EINSTELLUNGSBUTTONS -->
+
+<div class="settings-nav" role="group" aria-label="Meine Einstellungen">
+
+<button class="settings-toggle" id="postcodeToggle"
+type="button" aria-expanded="false" aria-controls="postcodePanel">
+
+<span>
+<strong>Meine Einsatzgebiete</strong>
+<small id="postcodeSummary">Wird geladen …</small>
+</span>
+
+</button>
+
+<button class="settings-toggle" id="priceToggle"
+type="button" aria-expanded="false" aria-controls="pricePanel">
+
+<span>
+<strong>Meine Notdienstkonditionen</strong>
+<small id="priceSummary">Wird geladen …</small>
+</span>
+
+</button>
+
+</div>
+
 <!-- EINSATZGEBIETE -->
 
-<section class="panel postcode-panel" aria-labelledby="postcodeHeading">
+<section id="postcodePanel"
+class="panel postcode-panel settings-panel"
+aria-labelledby="postcodeHeading" hidden>
+
+<div class="settings-title">
 
 <h2 id="postcodeHeading">Meine Einsatzgebiete</h2>
+
+<button class="settings-close" id="postcodeClose"
+type="button" aria-label="Einsatzgebiete schließen">
+Schließen
+</button>
+
+</div>
 
 <div class="postcode-main">
 Haupt-PLZ: <span id="mainPostcode">–</span>
@@ -209,14 +418,14 @@ Haupt-PLZ: <span id="mainPostcode">–</span>
 <div class="field">
 <label for="postcodeInput">Weitere PLZ hinzufügen</label>
 
-<input
- id="postcodeInput"
- type="text"
- inputmode="numeric"
- autocomplete="off"
- placeholder="z. B. 80333, 80335"
- aria-describedby="postcodeHelp"
- disabled>
+<input id="postcodeInput"
+type="text"
+inputmode="numeric"
+autocomplete="off"
+placeholder="z. B. 80333, 80335"
+aria-describedby="postcodeHelp"
+disabled>
+
 </div>
 
 <button class="btn" id="postcodeAddBtn" type="submit" disabled>
@@ -234,18 +443,30 @@ Eine PLZ eingeben oder mehrere durch Komma bzw. Leerzeichen trennen.
 Einsatzgebiete werden geladen.
 </div>
 
-<div id="postcodeList" class="postcode-list" aria-label="Weitere Einsatzgebiete"></div>
+<div id="postcodeList" class="postcode-list"
+aria-label="Weitere Einsatzgebiete"></div>
 
 </section>
 
-<!-- PREISVORGABEN -->
+<!-- NOTDIENSTKONDITIONEN -->
 
-<section class="panel" aria-labelledby="priceHeading">
+<section id="pricePanel" class="panel settings-panel"
+aria-labelledby="priceHeading" hidden>
+
+<div class="settings-title">
 
 <h2 id="priceHeading">Meine Notdienstkonditionen</h2>
 
+<button class="settings-close" id="priceClose"
+type="button" aria-label="Notdienstkonditionen schließen">
+Schließen
+</button>
+
+</div>
+
 <p class="muted">
-Hinterlege deine Standardpreise netto. Sie werden als Grundlage für neue Angebote verwendet.
+Hinterlege deine Standardpreise netto.
+Sie werden als Grundlage für neue Angebote verwendet.
 </p>
 
 <div id="priceMessage" class="status" role="status">
@@ -258,36 +479,46 @@ Preisvorgaben werden geladen.
 
 <div class="field">
 <label for="priceTravel">Anfahrtspauschale (€ netto)</label>
-<input id="priceTravel" type="number" min="0" max="100000" step="0.01"
-inputmode="decimal" placeholder="z. B. 39,00" required disabled>
+<input id="priceTravel" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 39,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceSurcharge">Notdienstzuschlag (€ netto)</label>
-<input id="priceSurcharge" type="number" min="0" max="100000" step="0.01"
-inputmode="decimal" placeholder="z. B. 49,00" required disabled>
+<input id="priceSurcharge" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 49,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceHourly">Arbeitspreis pro Stunde (€ netto)</label>
-<input id="priceHourly" type="number" min="0" max="100000" step="0.01"
-inputmode="decimal" placeholder="z. B. 89,00" required disabled>
+<input id="priceHourly" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 89,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceMaterial">Materialpauschale (€ netto)</label>
-<input id="priceMaterial" type="number" min="0" max="100000" step="0.01"
-inputmode="decimal" placeholder="z. B. 15,00" required disabled>
+<input id="priceMaterial" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 15,00" required disabled>
 </div>
 
 <div class="field">
 <label for="priceVat">Mehrwertsteuersatz</label>
+
 <select id="priceVat" required disabled>
 <option value="">Bitte auswählen</option>
 <option value="19">19 %</option>
 <option value="7">7 %</option>
 <option value="0">0 % / keine MwSt. berechnet</option>
 </select>
+
 </div>
 
 </div>
@@ -325,7 +556,8 @@ inputmode="decimal" placeholder="z. B. 15,00" required disabled>
 
 <p class="price-help">
 Zusätzliche Arbeitszeit und Material außerhalb der Pauschale werden separat abgestimmt.
-Diese gespeicherten Preisvorgaben werden bei einer Angebotsabgabe als feste Konditionen übernommen.
+Diese gespeicherten Preisvorgaben werden bei einer Angebotsabgabe
+als feste Konditionen übernommen.
 </p>
 
 <button class="btn" type="submit" id="priceSave" disabled>
@@ -336,7 +568,7 @@ Preisvorgaben speichern
 
 </section>
 
-<!-- ANGEBOTE -->
+<!-- ECHTZEIT-ANGEBOTE -->
 
 <section class="offer-layout" aria-label="Echtzeit-Angebote">
 
@@ -386,7 +618,9 @@ Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
 <h2>Meine laufenden Aufträge</h2>
 
 <div id="history">
-<div class="empty">Deine angenommenen Aufträge werden geladen.</div>
+<div class="empty">
+Deine angenommenen Aufträge werden geladen.
+</div>
 </div>
 
 <section class="order-history">
@@ -394,7 +628,9 @@ Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
 <h2>Auftragshistorie</h2>
 
 <div id="completedHistory">
-<div class="empty">Abgeschlossene Aufträge werden geladen.</div>
+<div class="empty">
+Abgeschlossene Aufträge werden geladen.
+</div>
 </div>
 
 </section>
@@ -404,26 +640,6 @@ Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
 </div>
 
 </div>
-
-<!-- KONTO LÖSCHEN -->
-
-<section class="panel account-panel" aria-labelledby="accountHeading">
-
-<h2 id="accountHeading">Konto und Einstellungen</h2>
-
-<p id="accountDeleteDescription" class="muted">
-Wenn du dein Partnerkonto löschst, endet der Zugriff auf den Partnerbereich.
-Bereits abgeschlossene Aufträge und Angebote bleiben in der Historie erhalten.
-Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
-</p>
-
-<div id="accountDeleteMessage" class="status" role="status" hidden></div>
-
-<button class="btn danger-outline" id="deleteAccountBtn" type="button">
-Partnerkonto endgültig löschen
-</button>
-
-</section>
 
 </section>
 
@@ -432,47 +648,51 @@ Partnerkonto endgültig löschen
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 (() => {
 
 'use strict';
 
-const SUPABASE_URL='https://hrrerupphqqtmcnhazud.supabase.co';
+const SUPABASE_URL =
+'https://hrrerupphqqtmcnhazud.supabase.co';
 
-const SUPABASE_KEY='sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
+const SUPABASE_KEY =
+'sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 
-if(!window.supabase){
+if(!window.supabase) {
 
- document.getElementById('notice').textContent=
+ document.getElementById('notice').textContent =
  'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte lade die Seite erneut.';
 
- document.getElementById('notice').className='status error';
+ document.getElementById('notice').className =
+ 'status error';
 
  return;
+
 }
 
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client =
+window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-let currentUser=null;
-let partner=null;
-let jobsTimer=null;
-let authBusy=false;
-let accountDeleteBusy=false;
-let accountStateUncertain=false;
-
+let currentUser = null;
+let partner = null;
+let jobsTimer = null;
+let authBusy = false;
+let accountDeleteBusy = false;
+let accountStateUncertain = false;
 let postcodes=[];
 let postcodeReady=false;
 let postcodeBusy=false;
 let postcodeGeneration=0;
+let jobsBusy = false;
+let historyGeneration = 0;
+let historyFlight = null;
 
-let jobsBusy=false;
-let historyGeneration=0;
-let historyFlight=null;
+const busyActions = new Map();
 
-const busyActions=new Map();
-
-const priceFields=[
+const priceFields = [
  ['priceTravel','anfahrt'],
  ['priceSurcharge','notdienstzuschlag'],
  ['priceHourly','arbeitspreis'],
@@ -480,15 +700,15 @@ const priceFields=[
  ['priceVat','mwst']
 ];
 
-const priceMoney=new Intl.NumberFormat(
+const priceMoney = new Intl.NumberFormat(
  'de-DE',
  {style:'currency',currency:'EUR'}
 );
 
-let priceGeneration=0;
-let pricesReady=false;
-let pricesBusy=false;
-let pricesSaved=null;
+let priceGeneration = 0;
+let pricesReady = false;
+let pricesBusy = false;
+let pricesSaved = null;
 
 let offerGeneration=0;
 let offerFlight=null;
@@ -501,59 +721,191 @@ let sentSignature='';
 const offerDrafts=new Map();
 const offerSubmits=new Map();
 
+
 // MELDUNGEN
 
-function message(text,type=''){
+function message(text,type='') {
 
- $('notice').textContent=text;
+ $('notice').textContent = text;
+ $('notice').hidden=!text;
 
- $('notice').className='status'+(type?' '+type:'');
+ $('notice').className =
+ 'status' + (type ? ' ' + type : '');
+
 }
+
+
+// EINSTELLUNGSBEREICHE
+
+let openSettings=null;
+
+function setSettingsPanel(name){
+
+ openSettings=name;
+
+ for(const [key,panelId,buttonId] of [
+  ['postcodes','postcodePanel','postcodeToggle'],
+  ['prices','pricePanel','priceToggle']
+ ]){
+
+  const opened=name===key;
+
+  $(panelId).hidden=!opened;
+
+  $(buttonId).setAttribute(
+   'aria-expanded',
+   String(opened)
+  );
+
+ }
+
+}
+
+function toggleSettingsPanel(name){
+
+ if(
+  !currentUser||
+  !partner||
+  accountDeleteBusy||
+  accountStateUncertain||
+  partner.status==='deleted'
+ )return;
+
+ setSettingsPanel(
+  openSettings===name?null:name
+ );
+
+}
+
+$('postcodeToggle').addEventListener(
+ 'click',
+ ()=>toggleSettingsPanel('postcodes')
+);
+
+$('priceToggle').addEventListener(
+ 'click',
+ ()=>toggleSettingsPanel('prices')
+);
+
+$('postcodeClose').addEventListener('click',()=>{
+
+ setSettingsPanel(null);
+
+ $('postcodeToggle').focus();
+
+});
+
+$('priceClose').addEventListener('click',()=>{
+
+ setSettingsPanel(null);
+
+ $('priceToggle').focus();
+
+});
+
+function updatePostcodeSummary(){
+
+ $('postcodeSummary').textContent=postcodeReady
+
+ ?(postcodes.length+1)+' PLZ im Einsatzgebiet'
+
+ :postcodeBusy
+
+ ?'Wird geladen …'
+
+ :'Einsatzgebiete ansehen';
+
+}
+
+function updatePriceSummary(){
+
+ const draft=readPrices();
+
+ const changed=pricesReady&&priceFields.some(
+  ([id,key])=>
+
+  pricesSaved
+
+  ?draft?.[key]!==pricesSaved[key]
+
+  :$(id).value!==''
+ );
+
+ $('priceSummary').textContent=
+
+ pricesBusy?'Wird verarbeitet …'
+
+ :!pricesReady?'Konditionen ansehen'
+
+ :changed?'Ungespeicherte Änderungen'
+
+ :pricesSaved?'Konditionen hinterlegt'
+
+ :'Konditionen noch nicht hinterlegt';
+
+}
+
 
 // ANSICHTEN
 
-function showView(view){
+function showView(view) {
 
- if(view!=='dashboard'){
+ $('pageHeading').hidden=view==='dashboard';
+
+ if(view !== 'dashboard') {
+
+  setSettingsPanel(null);
 
   $('accountDeleteMessage').hidden=true;
 
   resetPostcodes();
+
   clearAssignedJobs();
+
   resetOffers();
+
   resetPrices();
+
  }
 
- $('authView').classList.toggle('hidden',view!=='auth');
+ $('authView').classList.toggle(
+ 'hidden',view !== 'auth'
+ );
 
- $('profileView').classList.toggle('hidden',view!=='profile');
+ $('profileView').classList.toggle(
+ 'hidden',view !== 'profile'
+ );
 
- $('dashboardView').classList.toggle('hidden',view!=='dashboard');
+ $('dashboardView').classList.toggle(
+ 'hidden',view !== 'dashboard'
+ );
+
 }
 
-function esc(value){
 
- return String(value??'').replace(/[&<>"']/g,c=>({
+function esc(value) {
 
+ return String(value ?? '').replace(/[&<>"']/g,c => ({
   '&':'&amp;',
   '<':'&lt;',
   '>':'&gt;',
   '"':'&quot;',
   "'":'&#39;'
-
  }[c]));
+
 }
 
-function stopJobsRefresh(){
 
- if(jobsTimer){
+function stopJobsRefresh() {
 
+ if(jobsTimer) {
   clearInterval(jobsTimer);
-
  }
 
- jobsTimer=null;
+ jobsTimer = null;
+
 }
+
 
 // EINSATZGEBIETE
 
@@ -562,8 +914,11 @@ function postcodeMessage(text,type=''){
  const e=$('postcodeMessage');
 
  e.textContent=text;
+
  e.className='status'+(type?' '+type:'');
+
  e.hidden=!text;
+
 }
 
 function postcodeEditable(){
@@ -571,6 +926,7 @@ function postcodeEditable(){
  return !!currentUser&&!!partner&&
  !accountDeleteBusy&&!accountStateUncertain&&
  ['pending','approved'].includes(partner.status);
+
 }
 
 function postcodeContext(){
@@ -583,8 +939,8 @@ function postcodeContext(){
 
  return ()=>generation===postcodeGeneration&&
  !!userId&&!!partnerId&&
- currentUser?.id===userId&&
- partner?.id===partnerId;
+ currentUser?.id===userId&&partner?.id===partnerId;
+
 }
 
 function readPostcodeResponse(data){
@@ -594,16 +950,21 @@ function readPostcodeResponse(data){
   data.some(v=>typeof v!=='string'||!/^\d{5}$/.test(v))
  ){
 
-  throw new Error('Die PLZ-Liste konnte nicht bestätigt werden.');
+  throw new Error(
+   'Die PLZ-Liste konnte nicht bestätigt werden.'
+  );
 
  }
 
  return [...new Set(data)]
  .filter(plz=>plz!==partner?.plz)
  .sort();
+
 }
 
 function renderPostcodes(){
+
+ updatePostcodeSummary();
 
  $('mainPostcode').textContent=partner?.plz||'–';
 
@@ -612,6 +973,7 @@ function renderPostcodes(){
  const locked=!editable||!postcodeReady||postcodeBusy;
 
  $('postcodeInput').disabled=locked;
+
  $('postcodeAddBtn').disabled=locked;
 
  const list=$('postcodeList');
@@ -631,6 +993,7 @@ function renderPostcodes(){
   list.append(note);
 
   return;
+
  }
 
  for(const plz of postcodes){
@@ -650,20 +1013,30 @@ function renderPostcodes(){
    const remove=document.createElement('button');
 
    remove.type='button';
+
    remove.className='postcode-remove';
+
    remove.textContent='×';
+
    remove.ariaLabel='PLZ '+plz+' entfernen';
+
    remove.title='PLZ '+plz+' entfernen';
+
    remove.disabled=locked;
 
-   remove.addEventListener('click',()=>removePostcode(plz));
+   remove.addEventListener(
+    'click',
+    ()=>removePostcode(plz)
+   );
 
    chip.append(remove);
 
   }
 
   list.append(chip);
+
  }
+
 }
 
 function resetPostcodes(){
@@ -671,7 +1044,9 @@ function resetPostcodes(){
  postcodeGeneration++;
 
  postcodes=[];
+
  postcodeReady=false;
+
  postcodeBusy=false;
 
  $('postcodeInput').value='';
@@ -679,9 +1054,8 @@ function resetPostcodes(){
  renderPostcodes();
 
  postcodeMessage('Einsatzgebiete werden geladen.');
-}
 
-// EINSATZGEBIETE LADEN
+}
 
 async function loadPostcodes(){
 
@@ -697,7 +1071,9 @@ async function loadPostcodes(){
 
  try{
 
-  const {data,error}=await client.rpc('nd24_get_partner_postcodes');
+  const {data,error}=await client.rpc(
+   'nd24_get_partner_postcodes'
+  );
 
   if(!valid())return;
 
@@ -708,23 +1084,23 @@ async function loadPostcodes(){
   postcodeReady=true;
 
   postcodeMessage(
+
    postcodeEditable()
+
    ?''
+
    :'Dein Betrieb kann derzeit keine Einsatzgebiete ändern.'
+
   );
 
  }catch(e){
 
-  if(valid()){
-
-   postcodeMessage(
-    'Einsatzgebiete konnten nicht geladen werden: '+
-    (e.message||'Unbekannter Fehler')+
-    '. Bitte lade die Seite neu.',
-    'error'
-   );
-
-  }
+  if(valid())postcodeMessage(
+   'Einsatzgebiete konnten nicht geladen werden: '+
+   (e.message||'Unbekannter Fehler')+
+   '. Bitte lade die Seite neu.',
+   'error'
+  );
 
  }finally{
 
@@ -737,13 +1113,16 @@ async function loadPostcodes(){
   }
 
  }
+
 }
 
 async function refreshPostcodesAfterError(valid){
 
  try{
 
-  const {data,error}=await client.rpc('nd24_get_partner_postcodes');
+  const {data,error}=await client.rpc(
+   'nd24_get_partner_postcodes'
+  );
 
   if(!valid())return false;
 
@@ -762,9 +1141,8 @@ async function refreshPostcodesAfterError(valid){
   return false;
 
  }
-}
 
-// EINE ODER MEHRERE PLZ HINZUFÜGEN
+}
 
 async function addPostcodes(e){
 
@@ -781,14 +1159,12 @@ async function addPostcodes(e){
   postcodeMessage('Bitte gib eine PLZ ein.','error');
 
   return;
+
  }
 
  const entered=raw.split(/[\s,;]+/).filter(Boolean);
 
- if(
-  !entered.length||
-  entered.some(plz=>!/^\d{5}$/.test(plz))
- ){
+ if(!entered.length||entered.some(plz=>!/^\d{5}$/.test(plz))){
 
   postcodeMessage(
    'Bitte nur fünfstellige PLZ eingeben, getrennt durch Komma oder Leerzeichen.',
@@ -796,12 +1172,13 @@ async function addPostcodes(e){
   );
 
   return;
+
  }
 
  const requested=[...new Set(entered)];
 
- const newCodes=requested.filter(plz=>
-  plz!==partner.plz&&!postcodes.includes(plz)
+ const newCodes=requested.filter(
+  plz=>plz!==partner.plz&&!postcodes.includes(plz)
  );
 
  if(!newCodes.length){
@@ -813,6 +1190,7 @@ async function addPostcodes(e){
   );
 
   return;
+
  }
 
  if(postcodes.length+newCodes.length>200){
@@ -823,6 +1201,7 @@ async function addPostcodes(e){
   );
 
   return;
+
  }
 
  const valid=postcodeContext();
@@ -862,7 +1241,9 @@ async function addPostcodes(e){
     postcodes=readPostcodeResponse(data);
 
     if(!postcodes.includes(plz)){
+
      throw new Error('Speicherung nicht bestätigt.');
+
     }
 
     added++;
@@ -873,13 +1254,12 @@ async function addPostcodes(e){
 
     failed.push(plz);
 
-    if(!firstError){
-     firstError=error.message||'Unbekannter Fehler';
-    }
+    if(!firstError)firstError=error.message||'Unbekannter Fehler';
 
    }
 
    renderPostcodes();
+
   }
 
   if(!valid())return;
@@ -892,7 +1272,9 @@ async function addPostcodes(e){
 
    if(refreshed){
 
-    failed=failed.filter(plz=>!postcodes.includes(plz));
+    failed=failed.filter(
+     plz=>!postcodes.includes(plz)
+    );
 
    }
 
@@ -908,11 +1290,14 @@ async function addPostcodes(e){
    }else{
 
     postcodeMessage(
+
      added+' PLZ hinzugefügt. Nicht bestätigt: '+
      failed.join(', ')+'. '+
      firstError+
      (refreshed?'':' Bitte lade die Seite neu.'),
+
      'error'
+
     );
 
    }
@@ -922,10 +1307,15 @@ async function addPostcodes(e){
    input.value='';
 
    postcodeMessage(
+
     added===1
+
     ?'PLZ wurde gespeichert.'
+
     :added+' PLZ wurden gespeichert.',
+
     'success'
+
    );
 
   }
@@ -938,24 +1328,15 @@ async function addPostcodes(e){
 
    renderPostcodes();
 
-   if(postcodeReady&&postcodeEditable()){
+   if(postcodeReady&&postcodeEditable())input.focus();
 
-    input.focus();
-
-   }
-
-   if(added||failed.length){
-
-    await refreshAllJobs();
-
-   }
+   if(added||failed.length)await refreshAllJobs();
 
   }
 
  }
-}
 
-// EINZELNE PLZ ENTFERNEN
+}
 
 async function removePostcode(plz){
 
@@ -991,7 +1372,9 @@ async function removePostcode(plz){
   postcodes=readPostcodeResponse(data);
 
   if(postcodes.includes(plz)){
+
    throw new Error('Entfernung nicht bestätigt.');
+
   }
 
   postcodeMessage(
@@ -1038,28 +1421,35 @@ async function removePostcode(plz){
   }
 
  }
+
 }
 
 $('postcodeForm').addEventListener('submit',addPostcodes);
+
 
 // PREISVORGABEN
 
 function priceMessage(text,type=''){
 
  $('priceMessage').textContent=text;
- $('priceMessage').className='status'+(type?' '+type:'');
+
+ $('priceMessage').className=
+ 'status'+(type?' '+type:'');
+
 }
 
 function priceEditable(){
 
- return !!currentUser&&!!partner&&
+ return !!currentUser && !!partner &&
  !accountDeleteBusy&&!accountStateUncertain&&
  ['approved','pending'].includes(partner.status);
+
 }
 
 function priceControls(){
 
- const locked=!pricesReady||pricesBusy||!priceEditable();
+ const locked=
+ !pricesReady||pricesBusy||!priceEditable();
 
  for(const [id] of priceFields){
 
@@ -1069,7 +1459,10 @@ function priceControls(){
 
  $('priceSave').disabled=locked;
 
+ updatePriceSummary();
+
  paintOfferJobs();
+
 }
 
 function resetPrices(){
@@ -1077,7 +1470,9 @@ function resetPrices(){
  priceGeneration++;
 
  pricesReady=false;
+
  pricesBusy=false;
+
  pricesSaved=null;
 
  for(const [id] of priceFields){
@@ -1091,6 +1486,7 @@ function resetPrices(){
  renderPriceTotals();
 
  priceMessage('Preisvorgaben werden geladen.');
+
 }
 
 function readPrices(){
@@ -1113,10 +1509,13 @@ function readPrices(){
   )return null;
 
   v[key]=n;
+
  }
 
  return [0,7,19].includes(v.mwst)?v:null;
+
 }
+
 
 function renderPriceTotals(){
 
@@ -1124,13 +1523,16 @@ function renderPriceTotals(){
 
  if(!v){
 
-  for(const id of ['priceNet','priceTax','priceGross','priceTotal']){
+  for(const id of [
+   'priceNet','priceTax','priceGross','priceTotal'
+  ]){
 
    $(id).textContent='–';
 
   }
 
   return;
+
  }
 
  const net=[
@@ -1142,26 +1544,33 @@ function renderPriceTotals(){
 
  const tax=Math.round(net*v.mwst/100);
 
- $('priceNet').textContent=priceMoney.format(net/100);
+ $('priceNet').textContent=
+ priceMoney.format(net/100);
 
- $('priceTax').textContent=priceMoney.format(tax/100);
+ $('priceTax').textContent=
+ priceMoney.format(tax/100);
 
- $('priceGross').textContent=priceMoney.format((net+tax)/100);
+ $('priceGross').textContent=
+ priceMoney.format((net+tax)/100);
 
- $('priceTotal').textContent=priceMoney.format((net+tax+4900)/100);
+ $('priceTotal').textContent=
+ priceMoney.format((net+tax+4900)/100);
+
 }
 
 function fillPrices(data){
 
  for(const [id,key] of priceFields){
 
-  $(id).value=data?.[key]==null?'':String(data[key]);
+  $(id).value=
+  data?.[key]==null?'':String(data[key]);
 
  }
 
  renderPriceTotals();
 
  pricesSaved=readPrices();
+
 }
 
 function priceContext(){
@@ -1172,11 +1581,15 @@ function priceContext(){
 
  const partnerId=partner?.id;
 
- return ()=>generation===priceGeneration&&
- !!userId&&!!partnerId&&
- currentUser?.id===userId&&
+ return ()=>generation===priceGeneration &&
+ !!userId && !!partnerId &&
+ currentUser?.id===userId &&
  partner?.id===partnerId;
+
 }
+
+
+// PREISE LADEN
 
 async function loadPrices(){
 
@@ -1205,25 +1618,25 @@ async function loadPrices(){
   pricesReady=true;
 
   priceMessage(
+
    !priceEditable()
    ?'Dein Betrieb kann derzeit keine Preise ändern.'
+
    :pricesSaved
    ?'Deine gespeicherten Preisvorgaben wurden geladen.'
+
    :'Noch keine Preise hinterlegt. Bitte alle Felder ausfüllen.'
+
   );
 
  }catch(e){
 
-  if(valid()){
-
-   priceMessage(
-    'Preise konnten nicht geladen werden: '+
-    (e.message||'Unbekannter Fehler')+
-    '. Bitte Seite neu laden.',
-    'error'
-   );
-
-  }
+  if(valid())priceMessage(
+   'Preise konnten nicht geladen werden: '+
+   (e.message||'Unbekannter Fehler')+
+   '. Bitte Seite neu laden.',
+   'error'
+  );
 
  }finally{
 
@@ -1236,7 +1649,11 @@ async function loadPrices(){
   }
 
  }
+
 }
+
+
+// PREISE SPEICHERN
 
 async function savePrices(event){
 
@@ -1254,6 +1671,7 @@ async function savePrices(event){
   );
 
   return;
+
  }
 
  const valid=priceContext();
@@ -1267,7 +1685,9 @@ async function savePrices(event){
  try{
 
   const {data,error}=await client.rpc(
+
    'nd24_save_partner_prices',
+
    {
     p_anfahrt:v.anfahrt,
     p_notdienstzuschlag:v.notdienstzuschlag,
@@ -1275,6 +1695,7 @@ async function savePrices(event){
     p_materialpauschale:v.materialpauschale,
     p_mwst:v.mwst
    }
+
   );
 
   if(!valid())return;
@@ -1283,7 +1704,9 @@ async function savePrices(event){
 
   if(!data||priceFields.some(([,key])=>data[key]==null)){
 
-   throw new Error('Speicherung konnte nicht bestätigt werden');
+   throw new Error(
+    'Speicherung konnte nicht bestätigt werden'
+   );
 
   }
 
@@ -1295,19 +1718,18 @@ async function savePrices(event){
 
   }
 
-  priceMessage('Deine Preisvorgaben wurden gespeichert.','success');
+  priceMessage(
+   'Deine Preisvorgaben wurden gespeichert.',
+   'success'
+  );
 
  }catch(e){
 
-  if(valid()){
-
-   priceMessage(
-    'Preise konnten nicht gespeichert werden: '+
-    (e.message||'Unbekannter Fehler'),
-    'error'
-   );
-
-  }
+  if(valid())priceMessage(
+   'Preise konnten nicht gespeichert werden: '+
+   (e.message||'Unbekannter Fehler'),
+   'error'
+  );
 
  }finally{
 
@@ -1320,6 +1742,7 @@ async function savePrices(event){
   }
 
  }
+
 }
 
 for(const [id] of priceFields){
@@ -1332,6 +1755,8 @@ for(const [id] of priceFields){
 
    priceMessage('Noch nicht gespeicherte Änderungen.');
 
+   updatePriceSummary();
+
   }
 
  };
@@ -1339,11 +1764,13 @@ for(const [id] of priceFields){
  $(id).addEventListener('input',changed);
 
  $(id).addEventListener('change',changed);
+
 }
 
 $('priceForm').addEventListener('submit',savePrices);
 
-// ANGEBOTE
+
+// ANGEBOTSVERWALTUNG
 
 function resetOffers(){
 
@@ -1362,7 +1789,9 @@ function resetOffers(){
  $('offerJobs').replaceChildren();
 
  $('offerSent').replaceChildren();
+
 }
+
 
 function offerContext(){
 
@@ -1372,11 +1801,13 @@ function offerContext(){
 
  const partnerId=partner?.id;
 
- return ()=>generation===offerGeneration&&
- !!userId&&!!partnerId&&
- currentUser?.id===userId&&
+ return ()=>generation===offerGeneration &&
+ !!userId && !!partnerId &&
+ currentUser?.id===userId &&
  partner?.id===partnerId;
+
 }
+
 
 function offerEmpty(id,text){
 
@@ -1387,7 +1818,11 @@ function offerEmpty(id,text){
  el.textContent=text;
 
  $(id).replaceChildren(el);
+
 }
+
+
+// BRUTTOPREIS EINES ANGEBOTS
 
 function grossOffer(v){
 
@@ -1398,8 +1833,12 @@ function grossOffer(v){
   v.materialpauschale
  ].reduce((a,b)=>a+Math.round(Number(b)*100),0);
 
- return (net+Math.round(net*Number(v.mwst)/100))/100;
+ return (
+  net+Math.round(net*Number(v.mwst)/100)
+ )/100;
+
 }
+
 
 function offerDetails(card,v){
 
@@ -1407,37 +1846,72 @@ function offerDetails(card,v){
 
  box.className='order-details';
 
- detail(box,'Anfahrt netto',priceMoney.format(Number(v.anfahrt)));
+ detail(
+  box,
+  'Anfahrt netto',
+  priceMoney.format(Number(v.anfahrt))
+ );
 
- detail(box,'Notdienstzuschlag netto',priceMoney.format(Number(v.notdienstzuschlag)));
+ detail(
+  box,
+  'Notdienstzuschlag netto',
+  priceMoney.format(Number(v.notdienstzuschlag))
+ );
 
- detail(box,'Arbeitspreis pro Std. netto',priceMoney.format(Number(v.arbeitspreis)));
+ detail(
+  box,
+  'Arbeitspreis pro Std. netto',
+  priceMoney.format(Number(v.arbeitspreis))
+ );
 
- detail(box,'Materialpauschale netto',priceMoney.format(Number(v.materialpauschale)));
+ detail(
+  box,
+  'Materialpauschale netto',
+  priceMoney.format(Number(v.materialpauschale))
+ );
 
- detail(box,'MwSt.',String(v.mwst)+' %');
+ detail(
+  box,
+  'MwSt.',
+  String(v.mwst)+' %'
+ );
 
- detail(box,'Handwerkerkosten bei 1 Std. brutto',priceMoney.format(grossOffer(v)));
+ detail(
+  box,
+  'Handwerkerkosten bei 1 Std. brutto',
+  priceMoney.format(grossOffer(v))
+ );
 
  card.append(box);
+
 }
+
 
 function offerHeading(card,j){
 
  const h=document.createElement('h3');
 
- h.textContent=(j.gewerk||'Notdienst')+' · PLZ '+(j.plz||'–');
+ h.textContent=
+ (j.gewerk||'Notdienst')+
+ ' · PLZ '+
+ (j.plz||'–');
 
  card.append(h);
+
 }
+
+
+// NEUE ANGEBOTSANFRAGEN ANZEIGEN
 
 function paintOfferJobs(){
 
  if(!currentUser||!partner)return;
 
- const available=partner.status==='approved'&&partner.online;
+ const available=
+ partner.status==='approved'&&partner.online;
 
  const signature=JSON.stringify([
+
   available,
   offerListReady,
   offerJobError,
@@ -1446,6 +1920,7 @@ function paintOfferJobs(){
   pricesBusy,
   pricesSaved,
   [...offerSubmits.keys()]
+
  ]);
 
  if(signature===offerSignature)return;
@@ -1454,9 +1929,13 @@ function paintOfferJobs(){
 
  if(!available){
 
-  offerEmpty('offerJobs','Du bist offline oder noch nicht freigeschaltet.');
+  offerEmpty(
+   'offerJobs',
+   'Du bist offline oder noch nicht freigeschaltet.'
+  );
 
   return;
+
  }
 
  if(offerJobError){
@@ -1464,6 +1943,7 @@ function paintOfferJobs(){
   offerEmpty('offerJobs',offerJobError);
 
   return;
+
  }
 
  if(!offerListReady){
@@ -1471,13 +1951,18 @@ function paintOfferJobs(){
   offerEmpty('offerJobs','Anfragen werden geladen.');
 
   return;
+
  }
 
  if(!offerJobsCache.length){
 
-  offerEmpty('offerJobs','Aktuell keine passenden Angebotsanfragen.');
+  offerEmpty(
+   'offerJobs',
+   'Aktuell keine passenden Angebotsanfragen.'
+  );
 
   return;
+
  }
 
  const fragment=document.createDocumentFragment();
@@ -1508,7 +1993,8 @@ function paintOfferJobs(){
 
    const note=document.createElement('p');
 
-   note.textContent='Bitte zuerst deine Preisvorgaben speichern.';
+   note.textContent=
+   'Bitte zuerst deine Preisvorgaben speichern.';
 
    card.append(note);
 
@@ -1535,9 +2021,11 @@ function paintOfferJobs(){
    input.step='1';
    input.required=true;
    input.placeholder='z. B. 30';
+
    input.value=offerDrafts.get(j.id)||'';
 
-   input.disabled=pricesBusy||offerSubmits.has(j.id);
+   input.disabled=
+   pricesBusy||offerSubmits.has(j.id);
 
    input.addEventListener('input',()=>{
 
@@ -1556,11 +2044,15 @@ function paintOfferJobs(){
    button.className='btn';
 
    button.textContent=
+
    offerSubmits.has(j.id)
+
    ?'Wird gespeichert …'
+
    :'Angebot übermitteln';
 
-   button.disabled=pricesBusy||offerSubmits.has(j.id);
+   button.disabled=
+   pricesBusy||offerSubmits.has(j.id);
 
    form.append(button);
 
@@ -1581,10 +2073,15 @@ function paintOfferJobs(){
   }
 
   fragment.append(card);
+
  }
 
  $('offerJobs').replaceChildren(fragment);
+
 }
+
+
+// EIGENE ABGEGEBENE ANGEBOTE ANZEIGEN
 
 function paintSentOffers(list){
 
@@ -1602,6 +2099,7 @@ function paintSentOffers(list){
   );
 
   return;
+
  }
 
  const fragment=document.createDocumentFragment();
@@ -1643,7 +2141,8 @@ function paintSentOffers(list){
 
   const badge=document.createElement('span');
 
-  const label=labels[o.status]||['Status unbekannt','order-waiting'];
+  const label=labels[o.status]||
+   ['Status unbekannt','order-waiting'];
 
   badge.className='order-badge '+label[1];
 
@@ -1653,7 +2152,11 @@ function paintSentOffers(list){
 
   offerHeading(card,o);
 
-  detail(card,'Ankunft ab Angebotsabgabe',o.ankunft_minuten+' Minuten');
+  detail(
+   card,
+   'Ankunft ab Angebotsabgabe',
+   o.ankunft_minuten+' Minuten'
+  );
 
   const created=new Date(o.created_at);
 
@@ -1670,21 +2173,20 @@ function paintSentOffers(list){
   offerDetails(card,o);
 
   fragment.append(card);
+
  }
 
  $('offerSent').replaceChildren(fragment);
+
 }
+
+
+// ANGEBOTE AUS SUPABASE LADEN
 
 async function renderOfferArea(){
 
- if(
-  !currentUser||
-  !partner||
-  offerFlight||
-  accountDeleteBusy||
-  accountStateUncertain||
-  partner.status==='deleted'
- )return;
+ if(!currentUser||!partner||offerFlight||accountDeleteBusy||
+  accountStateUncertain||partner.status==='deleted')return;
 
  const valid=offerContext();
 
@@ -1698,9 +2200,9 @@ async function renderOfferArea(){
 
    partner.status==='approved'&&partner.online
 
-   ?client.rpc('nd24_get_offer_jobs')
+    ?client.rpc('nd24_get_offer_jobs')
 
-   :Promise.resolve({data:[],error:null}),
+    :Promise.resolve({data:[],error:null}),
 
    client.rpc('nd24_get_my_offers')
 
@@ -1711,13 +2213,19 @@ async function renderOfferArea(){
   offerListReady=true;
 
   offerJobError=
+
   matching.error
+
   ?'Anfragen konnten nicht geladen werden: '+matching.error.message
+
   :'';
 
   offerJobsCache=
+
   matching.error
+
   ?[]
+
   :(Array.isArray(matching.data)?matching.data:[]);
 
   paintOfferJobs();
@@ -1733,7 +2241,9 @@ async function renderOfferArea(){
 
   }else{
 
-   paintSentOffers(Array.isArray(own.data)?own.data:[]);
+   paintSentOffers(
+    Array.isArray(own.data)?own.data:[]
+   );
 
   }
 
@@ -1746,6 +2256,7 @@ async function renderOfferArea(){
    (e.message||'Unbekannter Fehler');
 
    offerJobsCache=[];
+
    offerListReady=true;
 
    paintOfferJobs();
@@ -1765,7 +2276,11 @@ async function renderOfferArea(){
   }
 
  }
+
 }
+
+
+// ANGEBOT VERBINDLICH ÜBERMITTELN
 
 async function submitOffer(job,raw,snapshot){
 
@@ -1795,17 +2310,24 @@ async function submitOffer(job,raw,snapshot){
   );
 
   return;
+
  }
 
- if(priceFields.some(([,key])=>snapshot[key]!==pricesSaved[key])){
+ if(priceFields.some(
+  ([,key])=>snapshot[key]!==pricesSaved[key]
+ )){
 
   offerSignature='';
 
   paintOfferJobs();
 
-  message('Bitte prüfe die aktualisierten Preisvorgaben.','error');
+  message(
+   'Bitte prüfe die aktualisierten Preisvorgaben.',
+   'error'
+  );
 
   return;
+
  }
 
  const valid=offerContext();
@@ -1821,12 +2343,19 @@ async function submitOffer(job,raw,snapshot){
  try{
 
   const {data,error}=await client.rpc(
+
    'nd24_submit_job_offer_checked',
+
    {
+
     p_job_id:job.id,
+
     p_ankunft_minuten:arrival,
+
     p_expected_prices:snapshot
+
    }
+
   );
 
   if(!valid())return;
@@ -1843,7 +2372,9 @@ async function submitOffer(job,raw,snapshot){
 
   offerDrafts.delete(job.id);
 
-  offerJobsCache=offerJobsCache.filter(j=>j.id!==job.id);
+  offerJobsCache=offerJobsCache.filter(
+   j=>j.id!==job.id
+  );
 
   message(
    'Angebot übermittelt. Du wartest jetzt auf die Kundenentscheidung.',
@@ -1877,11 +2408,13 @@ async function submitOffer(job,raw,snapshot){
   }
 
  }
+
 }
+
 
 // PARTNERDATEN LADEN
 
-async function loadPartnerOnce(){
+async function loadPartnerOnce() {
 
  const userId=currentUser?.id;
 
@@ -1907,17 +2440,29 @@ async function loadPartnerOnce(){
 
   showView('profile');
 
-  message('Bitte vervollständige jetzt deine Betriebsdaten.');
+  message(
+   'Bitte vervollständige jetzt deine Betriebsdaten.'
+  );
 
   return;
+
  }
 
  showView('dashboard');
 
- $('businessSummary').textContent=
- partner.betrieb_name+
- ' · '+partner.gewerk+
- ' · PLZ '+partner.plz;
+ if(
+  $('notice').textContent.trim()===
+  'Bitte anmelden oder einen Partnerzugang registrieren.'
+ ){
+
+  message('');
+
+ }
+
+ $('businessSummary').textContent =
+  partner.betrieb_name+
+  ' · '+partner.gewerk+
+  ' · PLZ '+partner.plz;
 
  const approved=partner.status==='approved';
 
@@ -1942,31 +2487,33 @@ async function loadPartnerOnce(){
   resetPostcodes();
 
   $('approvalText').textContent=
-  'Dein Betrieb ist deaktiviert. Falls die Kontolöschung noch nicht abgeschlossen ist, kannst du sie unten erneut versuchen.';
+   'Dein Betrieb ist deaktiviert. Falls die Kontolöschung noch nicht abgeschlossen ist, kannst du sie oben bei den Kontoaktionen erneut versuchen.';
 
   $('approvalText').className='status error';
 
   return;
+
  }
 
  if(approved){
 
   $('approvalText').textContent=
-  'Dein Betrieb ist freigeschaltet.';
+   'Dein Betrieb ist freigeschaltet.';
 
-  $('approvalText').className='status success';
+  $('approvalText').className=
+   'status success';
 
  }else if(partner.status==='suspended'){
 
   $('approvalText').textContent=
-  'Dein Betrieb ist gesperrt.';
+   'Dein Betrieb ist gesperrt.';
 
   $('approvalText').className='status error';
 
  }else{
 
   $('approvalText').textContent=
-  'Dein Betrieb wartet auf die Freischaltung durch Notdienst 24.';
+   'Dein Betrieb wartet auf die Freischaltung durch Notdienst 24.';
 
   $('approvalText').className='status';
 
@@ -1982,17 +2529,16 @@ async function loadPartnerOnce(){
 
  ]);
 
- if(
-  currentUser&&
-  partner&&
-  partner.status!=='deleted'&&
-  !accountDeleteBusy
- ){
+ if(currentUser&&partner&&partner.status!=='deleted'&&!accountDeleteBusy){
 
   startJobsRefresh();
 
  }
+
 }
+
+
+// ANMELDUNG UND SITZUNG
 
 async function enterAuthenticatedArea(user){
 
@@ -2001,6 +2547,8 @@ async function enterAuthenticatedArea(user){
  authBusy=true;
 
  accountStateUncertain=false;
+
+ setSettingsPanel(null);
 
  $('accountDeleteMessage').hidden=true;
 
@@ -2025,6 +2573,7 @@ async function enterAuthenticatedArea(user){
   authBusy=false;
 
   return;
+
  }
 
  try{
@@ -2046,7 +2595,9 @@ async function enterAuthenticatedArea(user){
   authBusy=false;
 
  }
+
 }
+
 
 // BETRIEBSDATEN SPEICHERN
 
@@ -2070,6 +2621,7 @@ async function saveProfile(){
   );
 
   return;
+
  }
 
  const button=$('saveProfileBtn');
@@ -2079,30 +2631,23 @@ async function saveProfile(){
  try{
 
   const {data,error}=await client
-  .from('partner')
-  .insert({
+   .from('partner')
+   .insert({
 
-   user_id:currentUser.id,
+    user_id:currentUser.id,
+    betrieb_name:business,
+    email:currentUser.email,
+    telefon:phone,
+    gewerk:trade,
+    plz:plz,
+    online:false,
+    status:'pending'
 
-   betrieb_name:business,
-
-   email:currentUser.email,
-
-   telefon:phone,
-
-   gewerk:trade,
-
-   plz:plz,
-
-   online:false,
-
-   status:'pending'
-
-  })
-  .select(
-   'id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status'
-  )
-  .single();
+   })
+   .select(
+    'id,user_id,betrieb_name,email,telefon,gewerk,plz,online,status'
+   )
+   .single();
 
   if(error)throw error;
 
@@ -2128,7 +2673,9 @@ async function saveProfile(){
   button.disabled=false;
 
  }
+
 }
+
 
 // AUFTRAGSVERWALTUNG
 
@@ -2143,6 +2690,7 @@ function clearAssignedJobs(){
  $('history').replaceChildren();
 
  $('completedHistory').replaceChildren();
+
 }
 
 function historyEmpty(text,target='history'){
@@ -2154,6 +2702,7 @@ function historyEmpty(text,target='history'){
  el.textContent=text;
 
  $(target).replaceChildren(el);
+
 }
 
 function detail(parent,label,value){
@@ -2169,15 +2718,21 @@ function detail(parent,label,value){
   bold,
 
   document.createTextNode(
+
    value==null||value===''
+
    ?'–'
+
    :String(value)
+
   )
 
  );
 
  parent.append(p);
+
 }
+
 
 async function renderAssignedJobs(){
 
@@ -2189,11 +2744,17 @@ async function renderAssignedJobs(){
 
   clearAssignedJobs();
 
-  historyEmpty('Deine Aufträge werden nach der Freischaltung angezeigt.');
+  historyEmpty(
+   'Deine Aufträge werden nach der Freischaltung angezeigt.'
+  );
 
-  historyEmpty('Nach Freischaltung verfügbar.','completedHistory');
+  historyEmpty(
+   'Nach Freischaltung verfügbar.',
+   'completedHistory'
+  );
 
   return;
+
  }
 
  if(historyFlight)return;
@@ -2212,13 +2773,13 @@ async function renderAssignedJobs(){
 
  const stillCurrent=()=>
 
- historyFlight===request&&
+  historyFlight===request&&
 
- request.generation===historyGeneration&&
+  request.generation===historyGeneration&&
 
- currentUser?.id===request.userId&&
+  currentUser?.id===request.userId&&
 
- partner?.id===request.partnerId;
+  partner?.id===request.partnerId;
 
  try{
 
@@ -2232,7 +2793,9 @@ async function renderAssignedJobs(){
 
   if(!data||!data.length){
 
-   historyEmpty('Du hast noch keine laufenden Aufträge.');
+   historyEmpty(
+    'Du hast noch keine laufenden Aufträge.'
+   );
 
    historyEmpty(
     'Noch keine abgeschlossenen Aufträge.',
@@ -2240,6 +2803,7 @@ async function renderAssignedJobs(){
    );
 
    return;
+
   }
 
   const cards=document.createDocumentFragment();
@@ -2258,26 +2822,38 @@ async function renderAssignedJobs(){
 
    const confirmed=order.status==='confirmed';
 
-   const progress=order.bearbeitungsstatus||'not_started';
+   const progress=
+   order.bearbeitungsstatus||'not_started';
 
-   const completed=confirmed&&progress==='completed';
+   const completed=
+   confirmed&&progress==='completed';
 
-   const inProgress=confirmed&&progress==='in_progress';
+   const inProgress=
+   confirmed&&progress==='in_progress';
 
    const badge=document.createElement('span');
 
    badge.className='order-badge '+(
+
     completed?'order-completed':
+
     inProgress?'order-progress':
+
     confirmed?'order-confirmed':
+
     'order-waiting'
+
    );
 
    badge.textContent=
-   completed?'Abgeschlossen · Demo-Zahlung':
-   inProgress?'In Bearbeitung · Demo-Zahlung':
-   confirmed?'Vom Kunden bestätigt · Demo-Zahlung':
-   'Wartet auf Kundenbestätigung';
+
+    completed?'Abgeschlossen · Demo-Zahlung':
+
+    inProgress?'In Bearbeitung · Demo-Zahlung':
+
+    confirmed?'Vom Kunden bestätigt · Demo-Zahlung':
+
+    'Wartet auf Kundenbestätigung';
 
    card.append(badge);
 
@@ -2319,7 +2895,9 @@ async function renderAssignedJobs(){
     detail(
      details,
      'Einsatzadresse',
-     [order.adresse,order.plz].filter(Boolean).join(', ')
+     [order.adresse,order.plz]
+      .filter(Boolean)
+      .join(', ')
     );
 
    }else{
@@ -2337,7 +2915,8 @@ async function renderAssignedJobs(){
 
    if(confirmed&&order.bearbeitung_begonnen_am){
 
-    const started=new Date(order.bearbeitung_begonnen_am);
+    const started=
+    new Date(order.bearbeitung_begonnen_am);
 
     if(!Number.isNaN(started.getTime())){
 
@@ -2353,7 +2932,8 @@ async function renderAssignedJobs(){
 
    if(completed&&order.abgeschlossen_am){
 
-    const finished=new Date(order.abgeschlossen_am);
+    const finished=
+    new Date(order.abgeschlossen_am);
 
     if(!Number.isNaN(finished.getTime())){
 
@@ -2381,10 +2961,16 @@ async function renderAssignedJobs(){
 
     button.type='button';
 
-    button.className=inProgress?'btn finish':'btn';
+    button.className=
+    inProgress?'btn finish':'btn';
 
     button.textContent=
-    inProgress?'Auftrag abschließen':'Auftrag starten';
+
+    inProgress
+
+    ?'Auftrag abschließen'
+
+    :'Auftrag starten';
 
     button.disabled=busyActions.has(order.id);
 
@@ -2421,7 +3007,9 @@ async function renderAssignedJobs(){
 
    }else{
 
-    historyEmpty('Du hast aktuell keine laufenden Aufträge.');
+    historyEmpty(
+     'Du hast aktuell keine laufenden Aufträge.'
+    );
 
    }
 
@@ -2465,7 +3053,11 @@ async function renderAssignedJobs(){
   }
 
  }
+
 }
+
+
+// AUFTRÄGE STARTEN UND ABSCHLIESSEN
 
 async function updateOrder(order,action,button){
 
@@ -2505,11 +3097,14 @@ async function updateOrder(order,action,button){
  try{
 
   const {data,error}=await client.rpc(
+
    'nd24_update_partner_job',
+
    {
     p_job_id:order.id,
     p_action:action
    }
+
   );
 
   if(!stillCurrent())return;
@@ -2526,10 +3121,15 @@ async function updateOrder(order,action,button){
   }else{
 
    message(
+
     action==='start'
+
     ?'Der Auftrag ist jetzt in Bearbeitung.'
+
     :'Der Auftrag wurde abgeschlossen und in die Historie verschoben.',
+
     'success'
+
    );
 
   }
@@ -2561,15 +3161,15 @@ async function updateOrder(order,action,button){
   }
 
  }
+
 }
+
+
+// AUTOMATISCHE AKTUALISIERUNG
 
 async function refreshAllJobs(){
 
- if(
-  accountDeleteBusy||
-  accountStateUncertain||
-  partner?.status==='deleted'
- )return;
+ if(accountDeleteBusy||accountStateUncertain||partner?.status==='deleted')return;
 
  await Promise.all([
 
@@ -2580,9 +3180,11 @@ async function refreshAllJobs(){
   renderOfferArea()
 
  ]);
+
 }
 
-// OFFENE ANFRAGEN
+
+// OFFENE AUFTRÄGE
 
 async function renderJobs(){
 
@@ -2602,9 +3204,12 @@ async function renderJobs(){
    '<div class="empty">Du bist offline oder noch nicht freigeschaltet.</div>';
 
    return;
+
   }
 
-  const {data,error}=await client.rpc('get_matching_jobs');
+  const {data,error}=await client.rpc(
+   'get_matching_jobs'
+  );
 
   if(error)throw error;
 
@@ -2614,6 +3219,7 @@ async function renderJobs(){
    '<div class="empty">Aktuell keine passenden offenen Anfragen.</div>';
 
    return;
+
   }
 
   $('jobs').innerHTML='';
@@ -2657,10 +3263,11 @@ async function renderJobs(){
 
    el.appendChild(button);
 
-   button.addEventListener(
-    'click',
-    ()=>acceptJob(job.id,button)
-   );
+   button.addEventListener('click',()=>{
+
+    acceptJob(job.id,button);
+
+   });
 
    $('jobs').appendChild(el);
 
@@ -2669,15 +3276,17 @@ async function renderJobs(){
  }catch(e){
 
   $('jobs').innerHTML=
-  '<div class="empty">Fehler beim Laden: '+
-  esc(e.message)+'</div>';
+   '<div class="empty">Fehler beim Laden: '+
+   esc(e.message)+'</div>';
 
  }finally{
 
   jobsBusy=false;
 
  }
+
 }
+
 
 function startJobsRefresh(){
 
@@ -2685,46 +3294,45 @@ function startJobsRefresh(){
 
  jobsTimer=setInterval(()=>{
 
-  if(
-   currentUser&&
-   partner&&
-   partner.status!=='deleted'&&
-   !accountDeleteBusy&&
-   !accountStateUncertain
-  ){
+  if(currentUser&&partner&&partner.status!=='deleted'&&!accountDeleteBusy&&!accountStateUncertain){
 
    refreshAllJobs();
 
   }
 
  },5000);
+
 }
+
+
+// AUFTRAGSANNAHME
 
 async function acceptJob(jobId,button){
 
- if(
-  accountDeleteBusy||
-  accountStateUncertain||
-  partner?.status==='deleted'
- )return;
+ if(accountDeleteBusy||accountStateUncertain||partner?.status==='deleted')return;
 
  button.disabled=true;
 
  const {data,error}=await client.rpc(
+
   'accept_job',
+
   {p_job_id:jobId}
+
  );
 
  if(error){
 
   message(
-   'Auftrag konnte nicht angenommen werden: '+error.message,
+   'Auftrag konnte nicht angenommen werden: '+
+   error.message,
    'error'
   );
 
   button.disabled=false;
 
   return;
+
  }
 
  if(data===true){
@@ -2744,9 +3352,11 @@ async function acceptJob(jobId,button){
  }
 
  await refreshAllJobs();
+
 }
 
-// ONLINE / OFFLINE
+
+// ONLINE- UND OFFLINE-FUNKTION
 
 async function setOnline(isOnline){
 
@@ -2762,11 +3372,15 @@ async function setOnline(isOnline){
   );
 
   return;
+
  }
 
  const {error}=await client.rpc(
+
   'set_partner_online',
+
   {p_online:isOnline}
+
  );
 
  if(error){
@@ -2774,26 +3388,35 @@ async function setOnline(isOnline){
   $('online').checked=!!partner.online;
 
   message(
-   'Verfügbarkeit konnte nicht geändert werden: '+error.message,
+   'Verfügbarkeit konnte nicht geändert werden: '+
+   error.message,
    'error'
   );
 
   return;
+
  }
 
  partner.online=isOnline;
 
  message(
+
   isOnline
+
   ?'Du bist jetzt als verfügbar markiert.'
+
   :'Du bist jetzt offline.',
+
   'success'
+
  );
 
  await refreshAllJobs();
+
 }
 
-// ANMELDUNG
+
+// PARTNER ANMELDEN
 
 $('loginBtn').addEventListener('click',async()=>{
 
@@ -2803,14 +3426,19 @@ $('loginBtn').addEventListener('click',async()=>{
 
  if(!email||!password){
 
-  message('Bitte E-Mail und Passwort eingeben.','error');
+  message(
+   'Bitte E-Mail und Passwort eingeben.',
+   'error'
+  );
 
   return;
+
  }
 
  $('loginBtn').disabled=true;
 
- const {data,error}=await client.auth.signInWithPassword({
+ const {data,error}=
+ await client.auth.signInWithPassword({
 
   email,
 
@@ -2828,14 +3456,20 @@ $('loginBtn').addEventListener('click',async()=>{
   );
 
   return;
+
  }
 
- message('Erfolgreich angemeldet.','success');
+ message(
+  'Erfolgreich angemeldet.',
+  'success'
+ );
 
  await enterAuthenticatedArea(data.user);
+
 });
 
-// REGISTRIERUNG
+
+// NEUEN BETRIEB REGISTRIEREN
 
 $('signupBtn').addEventListener('click',async()=>{
 
@@ -2851,6 +3485,7 @@ $('signupBtn').addEventListener('click',async()=>{
   );
 
   return;
+
  }
 
  $('signupBtn').disabled=true;
@@ -2881,6 +3516,7 @@ $('signupBtn').addEventListener('click',async()=>{
   );
 
   return;
+
  }
 
  if(!data.session){
@@ -2900,14 +3536,25 @@ $('signupBtn').addEventListener('click',async()=>{
   await enterAuthenticatedArea(data.user);
 
  }
+
 });
 
-$('saveProfileBtn').addEventListener('click',saveProfile);
+
+// BETRIEBSDATEN SPEICHERN
+
+$('saveProfileBtn').addEventListener(
+ 'click',
+ saveProfile
+);
+
+
+// ONLINE-SCHALTER
 
 $('online').addEventListener(
  'change',
  e=>setOnline(e.target.checked)
 );
+
 
 // PARTNERKONTO LÖSCHEN
 
@@ -2920,6 +3567,7 @@ function accountDeleteMessage(text,type=''){
  e.className='status'+(type?' '+type:'');
 
  e.hidden=!text;
+
 }
 
 function renderAccountControls(){
@@ -2930,6 +3578,10 @@ function renderAccountControls(){
 
  $('partnerOperations').classList.toggle('hidden',locked);
 
+ if(locked)setSettingsPanel(null);
+
+ $('accountDeleteDescription').hidden=!deleted&&!accountStateUncertain;
+
  $('deleteAccountBtn').disabled=accountDeleteBusy;
 
  $('logoutBtn').disabled=accountDeleteBusy;
@@ -2938,7 +3590,9 @@ function renderAccountControls(){
 
  renderPostcodes();
 
- $('deleteAccountBtn').textContent=accountDeleteBusy
+ $('deleteAccountBtn').textContent=
+
+ accountDeleteBusy
 
  ?'Kontolöschung wird verarbeitet …'
 
@@ -2946,9 +3600,11 @@ function renderAccountControls(){
 
  ?'Kontolöschung erneut versuchen'
 
- :'Partnerkonto endgültig löschen';
+ :'Konto löschen';
 
- $('accountDeleteDescription').textContent=deleted
+ $('accountDeleteDescription').textContent=
+
+ deleted
 
  ?'Dein Betrieb wurde bereits deaktiviert. Die Löschung deines Benutzerkontos kann erneut versucht werden.'
 
@@ -2957,6 +3613,7 @@ function renderAccountControls(){
  ?'Der aktuelle Kontostatus konnte nicht sicher geprüft werden. Bitte lade die Seite neu oder versuche die bestätigte Löschung erneut.'
 
  :'Wenn du dein Partnerkonto löschst, endet der Zugriff auf den Partnerbereich. Bereits abgeschlossene Aufträge und Angebote bleiben in der Historie erhalten. Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.';
+
 }
 
 async function deletionError(error){
@@ -2987,16 +3644,12 @@ async function deletionError(error){
   pending:false
 
  };
+
 }
 
 async function deletePartnerAccount(){
 
- if(
-  !currentUser||
-  !partner||
-  accountDeleteBusy||
-  authBusy
- )return;
+ if(!currentUser||!partner||accountDeleteBusy||authBusy)return;
 
  const confirmed=window.confirm(
 
@@ -3069,7 +3722,9 @@ async function deletePartnerAccount(){
    failure={
 
     text:typeof data?.error==='string'
+
     ?data.error
+
     :'Die Löschung wurde nicht bestätigt.',
 
     pending:data?.pending===true
@@ -3125,6 +3780,7 @@ async function deletePartnerAccount(){
   }
 
   return;
+
  }
 
  let canRefresh=false;
@@ -3181,7 +3837,9 @@ async function deletePartnerAccount(){
 
    (
     accountStateUncertain
+
     ?' Bitte lade die Seite neu, bevor du andere Kontoaktionen ausführst.'
+
     :''
    ),
 
@@ -3194,11 +3852,7 @@ async function deletePartnerAccount(){
    'error'
   );
 
-  if(accountStateUncertain){
-
-   stopJobsRefresh();
-
-  }
+  if(accountStateUncertain)stopJobsRefresh();
 
  }else{
 
@@ -3212,12 +3866,14 @@ async function deletePartnerAccount(){
   );
 
  }
+
 }
 
 $('deleteAccountBtn').addEventListener(
  'click',
  deletePartnerAccount
 );
+
 
 // ABMELDEN
 
@@ -3246,12 +3902,15 @@ $('logoutBtn').addEventListener('click',async()=>{
   );
 
   return;
+
  }
 
  message('Du wurdest abgemeldet.');
+
 });
 
-// ANMELDESTATUS PRÜFEN
+
+// SITZUNG PRÜFEN
 
 (async()=>{
 
@@ -3266,6 +3925,7 @@ $('logoutBtn').addEventListener('click',async()=>{
   );
 
   return;
+
  }
 
  await enterAuthenticatedArea(
@@ -3273,6 +3933,9 @@ $('logoutBtn').addEventListener('click',async()=>{
  );
 
 })();
+
+
+// AUTH-EREIGNISSE
 
 client.auth.onAuthStateChange((event,session)=>{
 
@@ -3309,6 +3972,7 @@ client.auth.onAuthStateChange((event,session)=>{
 });
 
 })();
+
 </script>
 
 </body>
