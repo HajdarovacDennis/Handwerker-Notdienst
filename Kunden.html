@@ -1055,19 +1055,19 @@ function beginCompletion(refresh=false){
    if(run !== completionEpoch || token !== requestedToken) return;
    completionLinked = result.linked_to_account === true;
    completed = result.status === 'confirmed' && result.bearbeitungsstatus === 'completed';
-   const reviewed = completed && result.reviewed === true;
+   const reviewed = completed && result.platform_reviewed === true;
    const working = result.status === 'confirmed' && result.bearbeitungsstatus === 'in_progress';
    setCompletionStage(completed ? 'completed' : working ? 'working' : 'planned',reviewed);
    $('completionTitle').textContent = completed ? 'Auftrag abgeschlossen' : working ? 'Ihr Handwerker ist im Einsatz' : 'Ihr Einsatz ist geplant';
    $('completionText').textContent = reviewed
-    ? 'Die Bewertung für diesen Auftrag wurde bereits gespeichert. Vielen Dank!'
+    ? 'Ihre Bewertung von Notdienst24 wurde bereits gespeichert. Vielen Dank!'
     : completed
-      ? 'Der Partnerbetrieb hat den Auftrag als abgeschlossen gemeldet. Wie zufrieden sind Sie mit der Hilfe?'
+      ? 'Der Partnerbetrieb hat den Auftrag als abgeschlossen gemeldet. Wie zufrieden sind Sie mit der Vermittlung durch Notdienst24?'
       : working ? 'Der Partnerbetrieb bearbeitet den Auftrag.' : 'Der Partnerbetrieb ist beauftragt. Sobald er die Bearbeitung startet, ändert sich hier der Status.';
    $('completionLink').textContent = reviewed
     ? 'Zum Kundenkonto'
     : completed
-      ? 'Zum Kundenkonto und Auftrag bewerten'
+      ? 'Notdienst24 bewerten'
       : completionLinked ? 'Zum Kundenkonto' : 'Auftrag im Kundenkonto speichern (freiwillig)';
   }catch(e){
    if(run !== completionEpoch || token !== requestedToken) return;
