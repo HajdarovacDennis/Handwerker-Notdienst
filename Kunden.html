@@ -297,6 +297,82 @@ footer p{margin:12px 0 0;color:#d0d5dd}
 .legal-close{border:1px solid var(--line);background:#fff;color:var(--dark);border-radius:8px;font-size:22px;line-height:1;width:42px;height:42px;cursor:pointer;flex-shrink:0}
 html.legal-open{overflow:hidden}
 @media(max-width:600px){.legal-dialog{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;margin:auto auto 0}.legal-dialog-head,.legal-dialog-foot,.legal-dialog-body{padding:14px 16px}.legal-dialog-head h2{font-size:18px}.legal-dialog-foot button{width:100%}}
+/* Auftragsstatus: eigenständige, responsive Comic-Illustration ohne Bilddateien. */
+.completion-card{background:#fff;border:1px solid #dfe5ec;border-radius:20px;margin:22px 0;padding:0;overflow:hidden;box-shadow:0 10px 26px #17212b0a}
+.completion-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:22px;padding:24px;background:linear-gradient(125deg,#f8fafc 0%,#edf4f8 100%)}
+.completion-kicker{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.045em;text-transform:uppercase;color:#256045;margin:0 0 10px}
+.completion-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:#21a46c;box-shadow:0 0 0 4px #21a46c1a;flex:none}
+.completion-card h2{margin:0 0 10px;font-size:clamp(23px,3vw,30px);letter-spacing:-.7px;line-height:1.13}
+.completion-card #completionText{font-size:15px;line-height:1.48;color:#475467;margin:0;overflow-wrap:anywhere}
+.completion-eta{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:700;color:#284f61;margin-top:13px;line-height:1.4}
+.completion-eta::before{content:"";flex:0 0 16px;height:16px;border:2px solid #5b7f91;border-radius:50%;background:linear-gradient(90deg,transparent 49%,#5b7f91 49% 62%,transparent 62%) center top 3px/10px 6px no-repeat,linear-gradient(#5b7f91,#5b7f91) center right 3px/5px 2px no-repeat}
+.completion-art{margin:0;min-width:0}
+.service-scene{position:relative;height:172px;overflow:hidden;border:1px solid #dbe8ed;border-radius:16px;background:linear-gradient(#e0f0f7,#f3f9f8 76%);}
+.scene-cloud{position:absolute;background:#fff9;border-radius:999px;width:62px;height:12px;top:24px;left:8%}
+.scene-cloud::before,.scene-cloud::after{content:"";position:absolute;background:#fff9;border-radius:50%;width:26px;height:26px;bottom:2px;left:12px}
+.scene-cloud::after{width:20px;height:20px;left:32px}
+.scene-cloud.right{left:auto;right:13%;top:17px;transform:scale(.7)}
+.scene-houses{position:absolute;inset:auto 0 36px;height:68px;display:flex;align-items:flex-end;justify-content:space-around;gap:8px;opacity:.76}
+.scene-house{position:relative;width:24px;height:41px;border-radius:3px 3px 0 0;background:#c9dce1;flex:0 0 24px}
+.scene-house::before{content:"";position:absolute;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:15px solid #c9dce1;top:-12px;left:-4px}
+.scene-house::after{content:"";position:absolute;width:7px;height:9px;left:8px;bottom:11px;background:#eff8f8;border-radius:2px}
+.scene-house:nth-child(2){height:55px;opacity:.62}.scene-house:nth-child(3){height:30px;opacity:.7}.scene-house:nth-child(4){height:50px}
+.scene-road{position:absolute;inset:auto 0 0;height:37px;background:#4d606d;border-top:4px solid #9aafb4}
+.scene-road::after{content:"";position:absolute;top:16px;left:0;width:calc(100% + 44px);height:3px;background:repeating-linear-gradient(90deg,transparent 0 20px,#e6eef1 20px 44px);opacity:.85}
+.scene-speed{position:absolute;left:6%;bottom:64px;width:36px;height:3px;border-radius:9px;background:#8eb6bf;opacity:.68}
+.scene-speed::before,.scene-speed::after{content:"";position:absolute;right:0;top:-13px;background:inherit;width:22px;height:3px;border-radius:9px}
+.scene-speed::after{top:13px;width:28px}
+.service-van{position:absolute;width:184px;height:92px;bottom:23px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 5px 1px #34405430)}
+.van-cargo,.van-cab{position:absolute;background:#fff;border:2px solid #263b4a}
+.van-cargo{left:4px;top:9px;width:115px;height:65px;border-radius:10px 6px 6px 6px}
+.van-cab{left:115px;top:22px;width:64px;height:52px;border-radius:7px 23px 10px 4px}
+.van-window{position:absolute;left:125px;top:28px;width:38px;height:23px;border:2px solid #263b4a;border-radius:3px 12px 3px 3px;background:linear-gradient(132deg,#9bd9e7 0 48%,#dbf5f8 48% 58%,#8bcfdf 58%)}
+.van-decal{position:absolute;left:6px;top:49px;width:110px;height:11px;background:#d71920;border-radius:0 3px 3px 0}
+.van-brand{position:absolute;left:13px;top:20px;font:bold 10px/1 Arial,sans-serif;letter-spacing:.25px;color:#17212b}
+.van-brand b{font-size:19px;color:#d71920;letter-spacing:-.5px}
+.van-handle{position:absolute;left:125px;top:56px;width:12px;height:3px;background:#70818e;border-radius:2px}
+.van-headlight{position:absolute;right:4px;top:59px;background:#ffdd7c;width:11px;height:6px;border:1px solid #263b4a;border-radius:3px}
+.van-bumper{position:absolute;left:3px;top:68px;width:178px;height:8px;background:#344957;border:2px solid #263b4a;border-radius:5px}
+.van-wheel{position:absolute;bottom:4px;width:31px;height:31px;border-radius:50%;border:5px solid #233541;background:#a5b7c1;box-shadow:inset 0 0 0 2px #eff4f7}
+.van-wheel::before,.van-wheel::after{content:"";position:absolute;inset:8px 0;background:#5a7281;border-radius:2px}
+.van-wheel::after{transform:rotate(90deg)}.van-wheel.back{left:24px}.van-wheel.front{right:18px}
+.completion-card[data-stage="planned"] .service-van{animation:nd24-van-drive 1.8s ease-in-out 2}
+.completion-card[data-stage="planned"] .van-wheel{animation:nd24-wheel-spin .95s linear 4}
+.completion-card[data-stage="planned"] .scene-road::after{animation:nd24-road-move .8s linear 5}
+.completion-card[data-stage="planned"] .scene-speed{animation:nd24-speed 1.8s ease-in-out 2}
+@keyframes nd24-van-drive{0%,100%{transform:translate(-50%,0)}50%{transform:translate(calc(-50% + 4px),-2px)}}
+@keyframes nd24-wheel-spin{to{transform:rotate(360deg)}}
+@keyframes nd24-road-move{to{transform:translateX(-44px)}}
+@keyframes nd24-speed{0%,100%{opacity:.35}50%{opacity:.85}}
+.scene-work{display:none;position:absolute;right:11%;top:13px;width:44px;height:44px;border:2px solid #d5e4d8;background:#fff;border-radius:50%;box-shadow:0 5px 12px #17212b14}
+.scene-work::after{content:"";position:absolute;left:14px;top:7px;width:12px;height:29px;transform:rotate(40deg);background:#187b50;clip-path:polygon(0 0,30% 0,30% 24%,70% 24%,70% 0,100% 0,100% 36%,72% 48%,72% 100%,28% 100%,28% 48%,0 36%)}
+.completion-card[data-stage="working"] .scene-work{display:block}
+.completion-card[data-stage="working"] .scene-speed{display:none}
+.scene-finish{display:none;position:absolute;inset:0;place-items:center;background:radial-gradient(circle,#fff 0%,#e0f5e8 88%);}
+.scene-check{width:86px;height:86px;border:6px solid #fff;background:#1a945d;border-radius:50%;box-shadow:0 8px 20px #1a945d2c;display:grid;place-items:center}
+.scene-check::after{content:"";width:31px;height:17px;border-left:6px solid #fff;border-bottom:6px solid #fff;border-radius:2px;transform:translateY(-3px) rotate(-45deg)}
+.completion-card[data-stage="completed"] .scene-finish{display:grid}
+.completion-card[data-stage="completed"] .completion-hero{background:linear-gradient(125deg,#f8fcf8 0%,#edf8f1 100%)}
+.completion-art figcaption{font-size:11px;color:#667085;text-align:right;padding-top:5px}
+.completion-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;list-style:none;padding:22px 18px 10px;margin:0}
+.completion-step{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;color:#667085;font-size:13px;font-weight:600;line-height:1.25;min-width:0}
+.completion-step::before{content:"";position:absolute;top:15px;left:50%;width:100%;height:2px;background:#e4e9ef}
+.completion-step:last-child::before{display:none}
+.completion-step.is-complete::before{background:#9cd8b5}
+.completion-step i{position:relative;display:grid;place-items:center;background:#f0f3f7;width:31px;height:31px;border:2px solid #e1e6ec;border-radius:50%;font:800 13px/1 Arial,sans-serif;color:#667085;z-index:1}
+.completion-step.is-complete i{background:#e2f6e9;border-color:#a6ddba;color:#167747}
+.completion-step.is-complete i::after{content:"✓"}
+.completion-step.is-current i{background:#17212b;color:#fff;border-color:#17212b;box-shadow:0 0 0 4px #17212b0d}
+.completion-step.is-current{color:#17212b;font-weight:800}
+.completion-card[data-stage="completed"] .completion-step.is-current i{background:#18834f;border-color:#18834f}
+.completion-card[data-stage="completed"] .completion-step.is-current i::after{content:"✓"}
+.completion-step.is-current i,.completion-step.is-complete i{font-size:0}.completion-step.is-current:not(.is-complete) i::after{content:"•";font-size:22px}.completion-step.is-complete i::after,.completion-card[data-stage="completed"] .completion-step.is-current i::after{font-size:16px}
+.completion-footer{padding:9px 24px 24px}
+.completion-footer .btn{width:100%;border-radius:11px}
+.completion-card[data-stage="completed"][data-reviewed="false"] #completionLink{background:var(--red)}
+@media(max-width:600px){.completion-hero{grid-template-columns:1fr;gap:16px;padding:18px}.completion-art{grid-row:1}.service-scene{height:148px}.completion-art figcaption{text-align:left}.completion-steps{padding:19px 8px 12px}.completion-step{font-size:11px}.completion-footer{padding:5px 15px 16px}.completion-card h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.service-van,.van-wheel,.scene-road::after,.scene-speed{animation:none!important}}
+
 </style>
 </head>
 
@@ -547,12 +623,42 @@ html.legal-open{overflow:hidden}
 
 <p id="doneText"></p>
 
-<div id="donePartner"></div>
-<section id="completionCard" class="completion-card" hidden>
- <h2 id="completionTitle">Auftragsbearbeitung</h2>
- <p id="completionText" role="status">Fertigmeldung des Partnerbetriebs steht noch aus.</p>
- <a class="btn secondary" id="completionLink" href="Kundenkonto.html">Auftrag im Kundenkonto speichern (freiwillig)</a>
+<section id="completionCard" class="completion-card" data-stage="planned" data-reviewed="false" aria-labelledby="completionTitle" hidden>
+ <div class="completion-hero">
+  <div>
+   <div id="completionKicker" class="completion-kicker">Auftrag bestätigt</div>
+   <div role="status" aria-live="polite">
+    <h2 id="completionTitle">Ihr Einsatz ist geplant</h2>
+    <p id="completionText">Der Partnerbetrieb ist beauftragt.</p>
+   </div>
+   <div id="completionEta" class="completion-eta" hidden></div>
+  </div>
+  <figure class="completion-art">
+   <div class="service-scene" aria-hidden="true">
+    <div class="scene-cloud"></div><div class="scene-cloud right"></div>
+    <div class="scene-houses"><i class="scene-house"></i><i class="scene-house"></i><i class="scene-house"></i><i class="scene-house"></i></div>
+    <div class="scene-road"></div><div class="scene-speed"></div>
+    <div class="service-van">
+     <i class="van-cargo"></i><i class="van-cab"></i><i class="van-window"></i>
+     <i class="van-decal"></i><span class="van-brand">NOTDIENST <b>24</b></span>
+     <i class="van-handle"></i><i class="van-headlight"></i><i class="van-bumper"></i>
+     <i class="van-wheel back"></i><i class="van-wheel front"></i>
+    </div>
+    <div class="scene-work"></div><div class="scene-finish"><i class="scene-check"></i></div>
+   </div>
+   <figcaption id="completionArtCaption">Symbolische Darstellung · keine Live-Ortung</figcaption>
+  </figure>
+ </div>
+ <ol class="completion-steps" aria-label="Auftragsfortschritt">
+  <li id="stepConfirmed" class="completion-step is-current" aria-current="step"><i aria-hidden="true">1</i><span>Bestätigt</span></li>
+  <li id="stepWorking" class="completion-step"><i aria-hidden="true">2</i><span>In Bearbeitung</span></li>
+  <li id="stepCompleted" class="completion-step"><i aria-hidden="true">3</i><span>Abgeschlossen</span></li>
+ </ol>
+ <div class="completion-footer">
+  <a class="btn secondary" id="completionLink" href="Kundenkonto.html">Auftrag im Kundenkonto speichern (freiwillig)</a>
+ </div>
 </section>
+<div id="donePartner"></div>
 
 <div class="actions">
 
@@ -904,6 +1010,27 @@ function stopCompletion(){
  completionTimer = null;
 }
 
+function setCompletionStage(stage,reviewed=false){
+ const phases=['planned','working','completed'];
+ const pos=Math.max(0,phases.indexOf(stage));
+ $('completionCard').dataset.stage=phases[pos];
+ $('completionCard').dataset.reviewed=String(reviewed);
+ $('completionKicker').textContent=['Auftrag bestätigt','Bearbeitung läuft','Auftrag erledigt'][pos];
+ $('completionArtCaption').hidden=pos===2;
+ const offer=currentOffers().find(o=>o.status==='selected')||currentOffers()[0];
+ const eta=Number(offer?.ankunft_minuten);
+ const showEta=pos===0&&Number.isFinite(eta)&&eta>0;
+ $('completionEta').hidden=!showEta;
+ $('completionEta').textContent=showEta?'Ankunft laut Angebot: ca. '+eta+' Min. ab Angebotsabgabe':'';
+
+ for(const [i,id] of ['stepConfirmed','stepWorking','stepCompleted'].entries()){
+  const step=$(id);
+  step.className='completion-step'+(i<pos?' is-complete':i===pos?' is-current':'');
+  if(i===pos) step.setAttribute('aria-current','step');
+  else step.removeAttribute('aria-current');
+ }
+}
+
 function beginCompletion(refresh=false){
  stopCompletion();
  if(!refresh) completionLinked = null;
@@ -913,8 +1040,9 @@ function beginCompletion(refresh=false){
  }
  $('completionCard').hidden = false;
  if(!refresh){
-  $('completionTitle').textContent = 'Auftragsbearbeitung';
-  $('completionText').textContent = 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
+  setCompletionStage('planned');
+  $('completionTitle').textContent = 'Ihr Einsatz ist geplant';
+  $('completionText').textContent = 'Der Partnerbetrieb ist beauftragt. Sobald er die Bearbeitung startet, ändert sich hier der Status.';
   $('completionLink').textContent = 'Auftrag im Kundenkonto speichern (freiwillig)';
  }
  const run = completionEpoch;
@@ -928,12 +1056,14 @@ function beginCompletion(refresh=false){
    completionLinked = result.linked_to_account === true;
    completed = result.status === 'confirmed' && result.bearbeitungsstatus === 'completed';
    const reviewed = completed && result.reviewed === true;
-   $('completionTitle').textContent = completed ? 'Auftrag abgeschlossen' : 'Auftragsbearbeitung';
+   const working = result.status === 'confirmed' && result.bearbeitungsstatus === 'in_progress';
+   setCompletionStage(completed ? 'completed' : working ? 'working' : 'planned',reviewed);
+   $('completionTitle').textContent = completed ? 'Auftrag abgeschlossen' : working ? 'Ihr Handwerker ist im Einsatz' : 'Ihr Einsatz ist geplant';
    $('completionText').textContent = reviewed
     ? 'Die Bewertung für diesen Auftrag wurde bereits gespeichert. Vielen Dank!'
     : completed
-      ? 'Der Partnerbetrieb hat den Auftrag als abgeschlossen gemeldet. Sie können jetzt eine Bewertung abgeben.'
-      : result.bearbeitungsstatus === 'in_progress' ? 'Der Partnerbetrieb bearbeitet den Auftrag.' : 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
+      ? 'Der Partnerbetrieb hat den Auftrag als abgeschlossen gemeldet. Wie zufrieden sind Sie mit der Hilfe?'
+      : working ? 'Der Partnerbetrieb bearbeitet den Auftrag.' : 'Der Partnerbetrieb ist beauftragt. Sobald er die Bearbeitung startet, ändert sich hier der Status.';
    $('completionLink').textContent = reviewed
     ? 'Zum Kundenkonto'
     : completed
