@@ -46,7 +46,7 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="logo" href="./index.html">NOTDIENST <span>24</span></a><nav class="nav" aria-label="Navigation"><a href="./Kunden.html">Notdienst anfragen</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></nav></div></header>
+<header><div class="bar"><a class="logo" href="./index.html">NOTDIENST <span>24</span></a><nav class="nav" aria-label="Navigation"><a href="./Kunden.html?neu=1">Notdienst anfragen</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></nav></div></header>
 <div class="banner">Konzeptdemo · Nur mit eigenen Test-E-Mail-Adressen und fiktiven Auftragsdaten testen.</div>
 <main>
 <section id="loading" class="card auth" aria-live="polite">Kundenkonto wird geladen …</section>
@@ -69,7 +69,7 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 <p>Für die Anmeldung verarbeiten Supabase und der Maildienst Brevo deine E-Mail-Adresse und den Anmeldecode. Dein Browser speichert die Anmeldesitzung lokal, bis du dich abmeldest oder die Sitzung endet.</p>
 <p>Nach Anmeldung kannst du freiwillig ein Profil anlegen und Anfragen mit passendem Auftragstoken und derselben E-Mail-Adresse hinzufügen. Gespeichert werden die Profildaten, zugeordnete Anfragen und deine Bewertungen. Bewertungen sind in dieser Stufe nicht öffentlich.</p>
 <p>Eine Löschfunktion für das Kundenkonto und die endgültigen Datenschutzregelungen folgen vor dem Produktivbetrieb. Nutze die Demo nur mit Testdaten. Weitere Hinweise: <a href="./Rechtliches.html#datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz (Demo)</a>.</p></details>
-<p class="muted section">Du brauchst sofort Hilfe? <a href="./Kunden.html">Ohne Kundenkonto anfragen</a>.</p>
+<p class="muted section">Du brauchst sofort Hilfe? <a href="./Kunden.html?neu=1">Ohne Kundenkonto anfragen</a>.</p>
 </section>
 <section id="account" hidden>
 <div class="heading"><div><h1>Mein Kundenkonto</h1><p class="muted" id="accountEmail"></p></div><button id="refresh" class="secondary" type="button">Aktualisieren</button></div>
@@ -87,7 +87,7 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 <div id="claimPanel" class="info" hidden><h3>Gastanfrage hinzufügen</h3><p class="small">In diesem Browser-Tab gibt es eine Anfrage. Die verifizierte E-Mail-Adresse muss mit der Anfrage übereinstimmen.</p><button id="claim" type="button" class="secondary full" disabled>Auftrag zu meinem Konto hinzufügen</button></div>
 <div class="section"><a class="btn full" id="accountRequest" style="display:block" href="./Kunden.html?konto=1&amp;neu=1" hidden>Neue Notdienstanfrage</a>
 <p class="small muted" id="accountRequestHint">Speichere zuerst dein Kundenprofil, um mit deinen Kontaktdaten eine Anfrage zu starten.</p></div>
-<a class="btn secondary full" style="display:block" href="./Kunden.html">Als Gast anfragen</a>
+<a class="btn secondary full" style="display:block" href="./Kunden.html?neu=1">Als Gast anfragen</a>
 </div>
 <div class="card"><h2>Meine Auftragshistorie</h2><p class="muted">Bewerte einen Auftrag, sobald der Betrieb ihn als abgeschlossen gemeldet hat.</p><div id="jobs" class="jobs"></div></div>
 </div>
