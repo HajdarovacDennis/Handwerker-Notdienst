@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17212b">
+<title>Mein Kundenkonto | Notdienst 24 – Demo</title>
+<style>
+:root{--dark:#17212b;--red:#d71920;--muted:#667085;--line:#e4e7ec;--bg:#f5f7fa;--green:#14804a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,Helvetica,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1070px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:800;letter-spacing:-.6px;text-decoration:none;color:var(--dark)}.logo span{color:var(--red)}
+.nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.nav a{font-size:14px;font-weight:700;color:var(--dark)}
+.banner{background:#fff2db;color:#694414;font-size:13px;font-weight:700;text-align:center;padding:9px 16px}
+main{max-width:1070px;margin:auto;padding:34px 24px 54px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 6px 24px #17212b08}
+.auth{max-width:490px;margin:12px auto}.auth h1{font-size:30px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:32px;line-height:1.15;letter-spacing:-.7px}h2{font-size:21px}h3{font-size:17px}
+.muted{color:var(--muted);font-size:14px}.small{font-size:13px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+input,textarea,select{width:100%;border:1px solid #cfd5df;border-radius:8px;padding:12px;font:inherit;color:var(--dark);background:white}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #324a73;outline-offset:3px}
+input[readonly]{background:#f4f6f9}
+.field{margin-bottom:16px}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,.btn{font:700 15px/1.35 Arial,sans-serif;cursor:pointer;border:1px solid transparent;border-radius:9px;background:var(--red);color:white;padding:13px 17px;text-align:center;text-decoration:none}
+button:disabled{opacity:.55;cursor:not-allowed}.full{width:100%}.secondary{background:white;color:var(--dark);border-color:#ccd3dc}.plain{background:transparent;color:var(--dark);border:none;padding:9px 0;text-decoration:underline}
+#otp{font-size:29px;font-weight:700;letter-spacing:7px;text-align:center;font-variant-numeric:tabular-nums}
+.info{padding:12px 14px;border:1px solid #e1e5eb;border-radius:9px;background:#f8fafc;color:#344054;margin:14px 0;overflow-wrap:anywhere}
+.info.error{background:#fff0f0;border-color:#ffc9c9;color:#9b1c1c}.info.ok{background:#e8f7ed;border-color:#c3e9ce;color:#14643a}
+details{margin-top:16px;color:var(--muted);font-size:13px}summary{cursor:pointer;font-weight:700;color:var(--dark)}
+details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted);text-align:center;padding:14px}
+.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:23px}
+.layout{display:grid;grid-template-columns: minmax(0,350px) minmax(0,1fr);gap:20px;align-items:start}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.section{margin-top:20px}
+.jobs{display:grid;gap:12px}.job{border:1px solid var(--line);border-radius:12px;padding:18px;overflow-wrap:anywhere}
+.job-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:12px;font-weight:bold;padding:5px 9px;border-radius:50px;background:#edf0f4;color:#344054}
+.pill.complete{background:#e5f6eb;color:var(--green)}.pill.live{background:#fff2db;color:#694414}
+.job p{font-size:14px;white-space:pre-wrap}.job h3{margin:0}.review{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.review label{margin-top:8px}
+.review textarea{min-height:84px;resize:vertical}.empty{padding:22px;border:1px dashed #cfd5df;border-radius:10px;text-align:center;color:var(--muted)}
+@media(max-width:720px){main{padding:24px 15px}.bar{padding:14px 16px}.layout{grid-template-columns:1fr}.card{padding:20px}.auth{margin:0 auto}.heading h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="logo" href="./index.html">NOTDIENST <span>24</span></a><nav class="nav" aria-label="Navigation"><a href="./Kunden.html">Notdienst anfragen</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></nav></div></header>
+<div class="banner">Konzeptdemo · Nur mit eigenen Test-E-Mail-Adressen und fiktiven Auftragsdaten testen.</div>
+<main>
+<section id="loading" class="card auth" aria-live="polite">Kundenkonto wird geladen …</section>
+<section class="card auth" id="login" hidden>
+<h1>Mein Kundenkonto</h1>
+<p class="muted">Anmelden oder freiwillig ein Konto erstellen. Ein einmaliger Code wird an deine E-Mail-Adresse geschickt.</p>
+<div id="authMsg" class="info" role="status" hidden></div>
+<form id="emailForm">
+<div class="field"><label for="email">E-Mail-Adresse</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@beispiel.de"></div>
+<p class="muted small">Für den Code werden deine E-Mail-Adresse und der Anmeldevorgang durch Supabase und Brevo verarbeitet. Hinweise zum Kundenkonto findest du unten.</p>
+<button class="full" id="send" type="submit">Anmeldecode anfordern</button>
+</form>
+<form id="codeForm" hidden>
+<p class="muted">Wir haben einen Code an <strong id="sentTo"></strong> angefordert. Er ist 10 Minuten gültig. Prüfe auch den Spam-Ordner.</p>
+<div class="field"><label for="otp">Sicherheitscode</label><input id="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required></div>
+<button class="full" id="verify" type="submit">Anmelden</button>
+<div class="actions"><button type="button" id="resend" class="plain">Code erneut senden</button><button type="button" id="changeEmail" class="plain">E-Mail ändern</button></div>
+</form>
+<details><summary>Datenschutzhinweis zum Kundenkonto (Demo)</summary>
+<p>Für die Anmeldung verarbeiten Supabase und der Maildienst Brevo deine E-Mail-Adresse und den Anmeldecode. Dein Browser speichert die Anmeldesitzung lokal, bis du dich abmeldest oder die Sitzung endet.</p>
+<p>Nach Anmeldung kannst du freiwillig ein Profil anlegen und Anfragen mit passendem Auftragstoken und derselben E-Mail-Adresse hinzufügen. Gespeichert werden die Profildaten, zugeordnete Anfragen und deine Bewertungen. Bewertungen sind in dieser Stufe nicht öffentlich.</p>
+<p>Eine Löschfunktion für das Kundenkonto und die endgültigen Datenschutzregelungen folgen vor dem Produktivbetrieb. Nutze die Demo nur mit Testdaten. Weitere Hinweise: <a href="./Rechtliches.html#datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz (Demo)</a>.</p></details>
+<p class="muted section">Du brauchst sofort Hilfe? <a href="./Kunden.html">Ohne Kundenkonto anfragen</a>.</p>
+</section>
+<section id="account" hidden>
+<div class="heading"><div><h1>Mein Kundenkonto</h1><p class="muted" id="accountEmail"></p></div><button id="refresh" class="secondary" type="button">Aktualisieren</button></div>
+<div class="info" id="accountMsg" role="status" hidden></div>
+<div class="layout">
+<div class="card">
+<h2>Meine Kontaktdaten</h2><p class="muted">Für zukünftige Anfragen. Die Einsatzadresse darf jedes Mal abweichen.</p>
+<form id="profileForm">
+<div class="field"><label for="name">Vor- und Nachname</label><input id="name" required maxlength="120" autocomplete="name"></div>
+<div class="field"><label for="phone">Telefonnummer</label><input id="phone" type="tel" required maxlength="40" autocomplete="tel"></div>
+<div class="field"><label for="address">Straße und Hausnummer (optional)</label><input id="address" maxlength="250" autocomplete="street-address"></div>
+<div class="field"><label for="plz">PLZ (optional)</label><input id="plz" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code"></div>
+<button id="saveProfile" type="submit" class="full">Profil speichern</button>
+</form>
+<div id="claimPanel" class="info" hidden><h3>Gastanfrage hinzufügen</h3><p class="small">In diesem Browser-Tab gibt es eine Anfrage. Die verifizierte E-Mail-Adresse muss mit der Anfrage übereinstimmen.</p><button id="claim" type="button" class="secondary full" disabled>Auftrag zu meinem Konto hinzufügen</button></div>
+<p class="small muted section">Die direkte Auftragserstellung mit gespeicherten Kontaktdaten wird im nächsten Schritt eingebunden.</p>
+<a class="btn secondary full" style="display:block" href="./Kunden.html">Zur Notdienstanfrage (Gast)</a>
+</div>
+<div class="card"><h2>Meine Auftragshistorie</h2><p class="muted">Bewerte einen Auftrag, sobald der Betrieb ihn als abgeschlossen gemeldet hat.</p><div id="jobs" class="jobs"></div></div>
+</div>
+</section>
+</main>
+<footer><a href="./Rechtliches.html#datenschutz">Datenschutz</a> · <a href="./Rechtliches.html">Rechtliches</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://hrrerupphqqtmcnhazud.supabase.co';
+const SUPABASE_KEY='sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
+const GUEST_KEY='nd24_customer_demo_token_v2';
+const $=id=>document.getElementById(id);
+let client,currentEmail='',activeUser=null,profile=null,requestBusy=false,accountBusy=false,epoch=0,resendAt=0,tick=null;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function message(target,text,type=''){let e=$(target);e.textContent=text;e.className='info'+(type?' '+type:'');e.hidden=!text}
+function setMode(mode){for(const id of ['loading','login','account'])$(id).hidden=id!==mode;$('logout').hidden=mode!=='account'}
+function authError(err){
+  if(err?.status===429 || /rate.limit|over_email/i.test(err?.code||''))return 'Zu viele Anfragen. Bitte warte etwas, bevor du es erneut versuchst.';
+  return 'Der Vorgang konnte nicht abgeschlossen werden. Bitte prüfe deine Eingaben und versuche es erneut.';
+}
+function setAuthBusy(v){requestBusy=v;for(const id of ['send','verify','changeEmail'])$(id).disabled=v;cooldown()}
+function cooldown(){
+  const seconds=Math.max(0,Math.ceil((resendAt-Date.now())/1000));
+  $('resend').disabled=requestBusy||seconds>0;
+  $('resend').textContent=seconds?'Erneut senden ('+seconds+' s)':'Code erneut senden';
+}
+function guestToken(){try{const t=sessionStorage.getItem(GUEST_KEY);return typeof t==='string'&&uuid.test(t)?t:null}catch{return null}}
+function loginScreen(){
+  epoch++;activeUser=null;profile=null;accountBusy=false;
+  $('profileForm').reset();$('jobs').replaceChildren();$('accountEmail').textContent='';
+  $('claimPanel').hidden=true;$('claim').disabled=true;$('accountMsg').hidden=true;
+  $('emailForm').hidden=false;$('codeForm').hidden=true;$('otp').value='';$('sentTo').textContent='';$('email').value='';currentEmail='';
+  for(const id of ['refresh','saveProfile','logout'])$(id).disabled=false;
+  setMode('login');setAuthBusy(false);
+}
+async function rpc(name,args){const {data,error}=await client.rpc(name,args||{});if(error)throw error;return data}
+async function sendCode(email){
+  if(requestBusy)return;
+  email=email.trim().toLowerCase();
+  if(!email||email.length>254||!$('email').checkValidity())return;
+  setAuthBusy(true);message('authMsg','Code wird angefordert …');
+  try{
+    const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+    if(error)throw error;
+    currentEmail=email;$('sentTo').textContent=email;$('emailForm').hidden=true;$('codeForm').hidden=false;$('otp').value='';
+    resendAt=Date.now()+60000;message('authMsg','Falls der Versand erfolgreich war, findest du den Code in deinem Postfach.','ok');$('otp').focus();
+  }catch(err){message('authMsg',authError(err),'error')}
+  finally{setAuthBusy(false)}
+}
+async function enterAccount(user){
+  const run=++epoch;activeUser=user.id;profile=null;setMode('loading');
+  try{
+    const result=await rpc('nd24_get_customer_profile');
+    if(run!==epoch)return;
+    $('accountEmail').textContent=result.email;
+    fillProfile(result.profile);setMode('account');await loadJobs(run);
+  }catch(err){
+    if(run!==epoch)return;
+    setMode('account');$('accountEmail').textContent='Angemeldet';$('profileForm').hidden=true;
+    message('accountMsg','Kundenprofil konnte nicht geladen werden. Bitte aktualisieren oder abmelden.','error');
+  }
+}
+function fillProfile(p){
+  profile=p||null;$('profileForm').hidden=false;
+  for(const [id,key] of [['name','kunde_name'],['phone','kunde_telefon'],['address','adresse'],['plz','plz']])$(id).value=p?.[key]||'';
+  $('claimPanel').hidden=!guestToken();$('claim').disabled=!profile||accountBusy;
+}
+const el=(tag,text,className)=>{const a=document.createElement(tag);if(text!=null)a.textContent=String(text);if(className)a.className=className;return a};
+function date(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'}).format(d)}
+function jobStatus(j){
+  if(j.status==='confirmed'){if(j.bearbeitungsstatus==='completed')return ['Abgeschlossen','complete'];if(j.bearbeitungsstatus==='in_progress')return ['In Bearbeitung','live'];return ['Beauftragt','live']}
+  return [{pending:'Anfrage läuft',accepted:'Angenommen',timeout:'Keine Beauftragung',cancelled:'Storniert',canceled:'Storniert',rejected:'Abgelehnt'}[j.status]||'Anfragestatus',''];
+}
+function reviewForm(j){
+  let form=el('form',null,'review'),rating=el('select'),solved=el('select'),comment=el('textarea'),save=el('button','Bewertung absenden');
+  let opt=el('option','Sterne auswählen');opt.value='';rating.append(opt);rating.required=true;
+  for(let n=5;n>=1;n--){let o=el('option',n+' '+(n===1?'Stern':'Sterne'));o.value=String(n);rating.append(o)}
+  let q=el('option','Bitte auswählen');q.value='';solved.append(q);solved.required=true;
+  for(const v of ['Ja','Nein']){let o=el('option',v);o.value=v==='Ja'?'true':'false';solved.append(o)}
+  comment.maxLength=2000;comment.placeholder='Optionaler Kommentar (keine persönlichen Daten)';
+  const add=(name,field)=>{const l=el('label',name);l.append(field);form.append(l)};
+  form.append(el('h3','Dienstleistung bewerten'));add('Bewertung',rating);add('Wurde das Problem gelöst?',solved);add('Kommentar (optional)',comment);form.append(save);save.type='submit';save.className='full';
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(accountBusy||!activeUser||!form.reportValidity()||!uuid.test(j.id))return;
+    if(!['true','false'].includes(solved.value)||!/^[1-5]$/.test(rating.value))return;
+    await accountAction(async run=>{const ok=await rpc('nd24_submit_customer_review',{p_job_id:j.id,p_rating:Number(rating.value),p_kommentar:comment.value.trim(),p_problem_geloest:solved.value==='true'});if(ok!==true)throw Error('review');if(run!==epoch)return;message('accountMsg','Bewertung wurde gespeichert. Vielen Dank!','ok');await loadJobs(run)},save);
+  });return form;
+}
+function renderJobs(rows){
+  const box=$('jobs');box.replaceChildren();
+  if(!Array.isArray(rows)||!rows.length){box.append(el('div','Noch keine zugeordneten Anfragen. Neue Gastanfragen kannst du in diesem Browser-Tab deinem Konto hinzufügen.','empty'));return}
+  for(const j of rows){
+    const card=el('article',null,'job'),head=el('div',null,'job-head'),status=jobStatus(j);head.append(el('h3',j.gewerk||'Anfrage'),el('span',status[0],'pill '+status[1]));card.append(head);
+    if(date(j.created_at))card.append(el('p',date(j.created_at),'muted'));
+    card.append(el('p',[j.adresse,j.plz].filter(Boolean).join(', ')));
+    if(j.beschreibung)card.append(el('p',j.beschreibung));
+    if(j.partner_name)card.append(el('p','Partner: '+j.partner_name));
+    if(j.abgeschlossen_am)card.append(el('p','Abgeschlossen: '+date(j.abgeschlossen_am),'muted'));
+    if(Number.isInteger(j.bewertung)){card.append(el('p','Deine Bewertung: '+j.bewertung+' von 5 Sternen'+(typeof j.problem_geloest==='boolean'?' · Problem '+(j.problem_geloest?'gelöst':'nicht gelöst'):''),'muted'))}
+    else if(j.bewertung_moeglich===true)card.append(reviewForm(j));
+    box.append(card);
+  }
+}
+async function loadJobs(run=epoch){try{const rows=await rpc('nd24_get_my_customer_jobs');if(run===epoch)renderJobs(rows)}catch{if(run===epoch){$('jobs').replaceChildren(el('div','Auftragshistorie konnte nicht geladen werden. Bitte aktualisieren.','empty'));}}}
+async function accountAction(action,button){
+  if(accountBusy||!activeUser)return;const run=epoch;accountBusy=true;
+  button.disabled=true;for(const id of ['refresh','claim','saveProfile','logout'])$(id).disabled=true;
+  message('accountMsg','');
+  try{await action(run)}catch{if(run===epoch)message('accountMsg','Vorgang nicht möglich. Prüfe die Eingaben, deine Anmeldung und gegebenenfalls die E-Mail-Adresse der Gastanfrage.','error')}
+  finally{if(run===epoch){accountBusy=false;button.disabled=false;for(const id of ['refresh','saveProfile','logout'])$(id).disabled=false;$('claim').disabled=!profile}}
+}
+$('emailForm').addEventListener('submit',e=>{e.preventDefault();if($('emailForm').reportValidity())sendCode($('email').value)});
+$('resend').addEventListener('click',()=>{if(currentEmail&&Date.now()>=resendAt)sendCode(currentEmail)});
+$('changeEmail').addEventListener('click',()=>{if(requestBusy)return;currentEmail='';$('otp').value='';$('codeForm').hidden=true;$('emailForm').hidden=false;message('authMsg','');$('email').focus()});
+$('otp').addEventListener('input',()=>{$('otp').value=$('otp').value.replace(/[^0-9]/g,'').slice(0,6)});
+$('codeForm').addEventListener('submit',async e=>{
+  e.preventDefault();const token=$('otp').value;
+  if(requestBusy||!currentEmail||!/^\d{6}$/.test(token))return;
+  setAuthBusy(true);message('authMsg','Code wird überprüft …');
+  try{
+    const {data,error}=await client.auth.verifyOtp({email:currentEmail,token,type:'email'});
+    if(error||!data?.user||!data?.session)throw error||Error('session');
+    $('otp').value='';message('authMsg','');await enterAccount(data.user);
+  }catch(err){message('authMsg',err?.status===429?authError(err):'Der Code ist ungültig oder abgelaufen. Bitte prüfe ihn oder fordere einen neuen an.','error')}
+  finally{setAuthBusy(false)}
+});
+$('profileForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!$('profileForm').reportValidity())return;
+  const name=$('name').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim(),plz=$('plz').value.trim();
+  if(!name||!phone||Boolean(address)!==Boolean(plz)||(plz&&!/^[0-9]{5}$/.test(plz))){message('accountMsg','Bitte Name und Telefonnummer sowie entweder die vollständige Standardadresse oder keine Standardadresse angeben.','error');return}
+  await accountAction(async run=>{const result=await rpc('nd24_save_customer_profile',{p_name:name,p_telefon:phone,p_adresse:address||null,p_plz:plz||null});if(run!==epoch)return;fillProfile(result.profile);message('accountMsg','Dein Kundenprofil wurde gespeichert.','ok')},$('saveProfile'))
+});
+$('claim').addEventListener('click',async()=>{
+  const token=guestToken();if(!profile||!token)return;
+  await accountAction(async run=>{await rpc('nd24_claim_customer_job',{p_token:token});if(run!==epoch)return;message('accountMsg','Die Anfrage wurde deinem Kundenkonto hinzugefügt.','ok');await loadJobs(run)},$('claim'));
+});
+$('refresh').addEventListener('click',async()=>accountAction(async run=>{const result=await rpc('nd24_get_customer_profile');if(run!==epoch)return;fillProfile(result.profile);await loadJobs(run)},$('refresh')));
+$('logout').addEventListener('click',async()=>{
+  if(accountBusy)return;
+  if(guestToken()&&!confirm('Kundenkonto abmelden? Eine vorhandene Gastanfrage bleibt in diesem Tab erreichbar. Auf gemeinsam genutzten Geräten solltest du nach dem Abmelden auch den Tab schließen.'))return;
+  $('logout').disabled=true;
+  try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;loginScreen();message('authMsg','Du bist abgemeldet.','ok')}
+  catch{message('accountMsg','Abmelden fehlgeschlagen. Bitte erneut versuchen.','error')}
+  finally{$('logout').disabled=false}
+});
+async function initialize(){
+  if(!window.supabase){$('loading').textContent='Die Anmeldung konnte nicht geladen werden. Bitte lade die Seite erneut.';return}
+  try{
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'nd24-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&activeUser)loginScreen();else if(event==='SIGNED_IN'&&activeUser&&session?.user?.id!==activeUser)window.location.reload()});
+    const {data,error}=await client.auth.getSession();if(error)throw error;
+    if(data?.session){
+      const res=await client.auth.getUser();if(res.error||!res.data?.user){loginScreen();message('authMsg','Bitte melde dich erneut an.','error');return}
+      await enterAccount(res.data.user)
+    }else loginScreen();
+    tick=setInterval(cooldown,1000);
+  }catch{loginScreen();message('authMsg','Die Verbindung zur Anmeldung konnte nicht hergestellt werden. Bitte versuche es später erneut.','error');$('send').disabled=!client}
+}
+initialize();
+</script>
+</body>
+</html>
