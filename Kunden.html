@@ -754,6 +754,9 @@ const newIntent = pageParams.get('neu') === '1';
 // Older access tokens are kept only in the same tab, not in localStorage,
 // the URL, the database, or the customer account.
 const PREVIOUS_REQUESTS = 'nd24_customer_previous_requests_v1';
+// The guest form must remain uncluttered. Keep earlier tab-local access
+// tokens intact, but do not render their list or controls.
+const SHOW_PREVIOUS_REQUESTS = false;
 const requestUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function previousRequests(){
@@ -790,7 +793,7 @@ function renderPreviousRequests(){
  const list = $('previousRequestList');
  panel.hidden = true;
  list.replaceChildren();
- if(accountMode) return;
+ if(!SHOW_PREVIOUS_REQUESTS || accountMode) return;
  try{
   const items = previousRequests();
   for(const [i,entry] of items.entries()){
