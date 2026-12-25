@@ -85,8 +85,9 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 <button id="saveProfile" type="submit" class="full">Profil speichern</button>
 </form>
 <div id="claimPanel" class="info" hidden><h3>Gastanfrage hinzufügen</h3><p class="small">In diesem Browser-Tab gibt es eine Anfrage. Die verifizierte E-Mail-Adresse muss mit der Anfrage übereinstimmen.</p><button id="claim" type="button" class="secondary full" disabled>Auftrag zu meinem Konto hinzufügen</button></div>
-<p class="small muted section">Die direkte Auftragserstellung mit gespeicherten Kontaktdaten wird im nächsten Schritt eingebunden.</p>
-<a class="btn secondary full" style="display:block" href="./Kunden.html">Zur Notdienstanfrage (Gast)</a>
+<div class="section"><a class="btn full" id="accountRequest" style="display:block" href="./Kunden.html?konto=1" hidden>Notdienst anfragen</a>
+<p class="small muted" id="accountRequestHint">Speichere zuerst dein Kundenprofil, um mit deinen Kontaktdaten eine Anfrage zu starten.</p></div>
+<a class="btn secondary full" style="display:block" href="./Kunden.html">Als Gast anfragen</a>
 </div>
 <div class="card"><h2>Meine Auftragshistorie</h2><p class="muted">Bewerte einen Auftrag, sobald der Betrieb ihn als abgeschlossen gemeldet hat.</p><div id="jobs" class="jobs"></div></div>
 </div>
@@ -119,6 +120,7 @@ function loginScreen(){
   epoch++;activeUser=null;profile=null;accountBusy=false;
   $('profileForm').reset();$('jobs').replaceChildren();$('accountEmail').textContent='';
   $('claimPanel').hidden=true;$('claim').disabled=true;$('accountMsg').hidden=true;
+  $('accountRequest').hidden=true;$('accountRequestHint').hidden=false;
   $('emailForm').hidden=false;$('codeForm').hidden=true;$('otp').value='';$('sentTo').textContent='';$('email').value='';currentEmail='';
   for(const id of ['refresh','saveProfile','logout'])$(id).disabled=false;
   setMode('login');setAuthBusy(false);
@@ -154,6 +156,8 @@ function fillProfile(p){
   profile=p||null;$('profileForm').hidden=false;
   for(const [id,key] of [['name','kunde_name'],['phone','kunde_telefon'],['address','adresse'],['plz','plz']])$(id).value=p?.[key]||'';
   $('claimPanel').hidden=!guestToken();$('claim').disabled=!profile||accountBusy;
+  $('accountRequest').hidden=!profile;
+  $('accountRequestHint').hidden=!!profile;
 }
 const el=(tag,text,className)=>{const a=document.createElement(tag);if(text!=null)a.textContent=String(text);if(className)a.className=className;return a};
 function date(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'}).format(d)}
