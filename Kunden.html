@@ -2150,6 +2150,7 @@ async function checkStatus(){
  }finally{
 
   busy = false;
+  renderSearchDecision(state);
 
   schedule();
 
@@ -2358,6 +2359,7 @@ async function action(name,args){
  }finally{
 
   busy = false;
+  renderSearchDecision(state);
 
   $('confirm').disabled = false;
 
