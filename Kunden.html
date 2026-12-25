@@ -392,6 +392,94 @@ html.legal-open{overflow:hidden}
 .search-decision .btn{width:100%;margin-top:8px}
 .search-decision p{font-size:15px}
 @media(max-width:600px){.customer-push-panel{padding:16px}.customer-push-panel .push-actions button{width:100%}.search-decision{padding:16px}}
+
+/* Gemeinsame Gestaltung mit index.html: Navigation und Dashboard-Karten. */
+header{display:block;padding:0;font-size:inherit;font-weight:700}
+header .head{max-width:1360px;min-height:76px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+header .logo{font-size:24px;font-weight:800;letter-spacing:-.7px;white-space:nowrap}
+header nav[aria-label="Hauptnavigation"]{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-width:0;font-size:14px;font-weight:700}
+header nav[aria-label="Hauptnavigation"]>a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--dark);border-radius:8px;padding:10px 16px;min-height:44px;text-align:center;white-space:nowrap}
+header nav[aria-label="Hauptnavigation"]>a:hover{background:var(--dark);color:white}
+main.wrap{max-width:1072px;margin:32px auto;padding:0 24px}
+.panel{padding:26px;border-radius:16px;box-shadow:0 3px 14px #17212b08}
+h1{font-size:clamp(28px,4vw,36px);letter-spacing:-.55px;line-height:1.16}
+.panel>h1+.muted{margin:8px 0 22px;max-width:720px}
+.account-choice{background:#f8fafc;border:1px solid #d5dce5;border-radius:12px;padding:16px 18px;gap:12px;margin:0 0 16px}
+.account-choice a{display:inline-block;text-decoration:none;border:1px solid var(--dark);color:var(--dark);background:white;border-radius:8px;padding:8px 12px;line-height:1.45}
+.account-choice a:hover{background:var(--dark);color:white}
+#requestForm{display:grid;gap:14px}
+.request-block{min-width:0;border:1px solid #d5dce5;border-radius:12px;padding:20px;background:#fff}
+.request-block h2{margin:0 0 14px;font-size:20px;line-height:1.25;letter-spacing:-.25px}
+.request-block .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.request-block .field{min-width:0;margin:0;gap:7px}
+.request-block .field label,.trade-choices legend{font-size:14px;font-weight:700;color:var(--dark)}
+.request-block .field input,.request-block .field textarea{min-height:48px;border:1px solid #c8d1dd;border-radius:8px;padding:12px 14px;background:#fff}
+.request-block .field textarea{min-height:116px}
+.request-block .field input[readonly]{background:#f4f6f9;color:#344054}
+.request-block .help{margin:0;font-size:13px;line-height:1.55}
+.request-block #contactHelp{margin:-6px 0 16px}
+.address-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important}
+.trade-choices,.sort-choices{border:0;padding:0;margin:0;min-width:0}
+.trade-choices legend{padding:0;margin:0 0 10px}
+.trade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.trade-tile{min-width:0;display:flex;align-items:flex-start;gap:10px;min-height:88px;padding:16px;background:#f8fafc;border:1px solid #d5dce5;border-radius:12px;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
+.trade-tile:hover{border-color:#919eae;background:#f1f5f9}
+.trade-tile:has(input:checked){border-color:var(--red);background:#fff5f5;box-shadow:inset 0 0 0 1px var(--red)}
+.trade-tile:focus-within{outline:2px solid #2859ac;outline-offset:3px}
+.trade-tile input,.sort-choice input{appearance:auto;flex:none;width:18px;height:18px;margin:2px 0 0;padding:0;accent-color:var(--red);cursor:pointer}
+.trade-text{display:block;min-width:0;overflow-wrap:anywhere}
+.trade-text strong{display:block;font-size:16px;line-height:1.3}
+.trade-text small{display:block;margin-top:5px;font-size:13px;font-weight:400;line-height:1.4;color:var(--muted)}
+#requestForm .legal-box{margin:0;padding:20px;border:1px solid #d5dce5;border-radius:12px;background:#f8fafc}
+#requestForm .legal-box h2{font-size:20px}
+#requestForm .demo{margin:0;border:1px solid #f1dfb6;border-radius:10px;padding:14px 16px}
+.btn{min-height:48px;font-weight:700;border-radius:8px;transition:opacity .15s}
+.btn:not(:disabled):hover{opacity:.9}
+#submitRequest{min-height:52px}
+.offer{border:1px solid #d5dce5;border-radius:12px;background:#f8fafc;padding:20px}
+.offerGrid{gap:12px}
+.offer h3{font-size:20px;letter-spacing:-.2px}
+.costs td{padding:9px 0}
+.costs td:first-child{padding-right:10px}
+.status{background:#f8fafc;border:1px solid #d5dce5;border-radius:12px;padding:24px 12px;margin-bottom:16px}
+.status .timer{font-size:clamp(38px,6vw,52px);letter-spacing:-1px}
+.bar{margin:16px 0;gap:12px;align-items:flex-end}
+.bar h2{margin:0;font-size:22px}
+.sort-choices legend{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:6px;padding:0}
+.sort-grid{display:flex;flex-wrap:wrap;gap:8px}
+.sort-choice{display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid #d5dce5;background:#fff;border-radius:8px;cursor:pointer}
+.sort-choice:has(input:checked){border-color:var(--dark);background:#eef1f5}
+.sort-choice:focus-within{outline:2px solid #2859ac;outline-offset:2px}
+.sort-choice input{width:16px;height:16px;margin:0}
+.customer-push-panel{border-color:#d5dce5;box-shadow:0 3px 14px #17212b08}
+.completion-card,.search-decision{border-radius:12px;border-color:#d5dce5}
+footer .footer-inner{max-width:1024px}
+@media(max-width:850px){
+ main.wrap{margin:24px auto;padding:0 20px}
+ .trade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ header .head{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 15px}
+ header nav[aria-label="Hauptnavigation"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+ header nav[aria-label="Hauptnavigation"]>a{white-space:normal;padding:9px 10px}
+ main.wrap{margin:20px auto;padding:0 15px}
+ .panel{padding:18px 15px}
+ .request-block,#requestForm .legal-box{padding:15px}
+ .request-block .grid,.address-grid{grid-template-columns:minmax(0,1fr)!important}
+ .request-block .grid{gap:14px}
+ .trade-grid{gap:10px}
+ .trade-tile{padding:12px 10px;gap:7px;min-height:90px}
+ .trade-text strong{font-size:14px}
+ .trade-text small{font-size:12px}
+ .account-choice{padding:14px}
+ .account-choice>div{min-width:0;overflow-wrap:anywhere}
+ .bar{align-items:flex-start}
+ .sort-grid{gap:6px}
+ .offer{padding:15px}
+ .costs{font-size:13px}
+}
+@media(max-width:380px){.trade-grid{grid-template-columns:minmax(0,1fr)}.trade-tile{min-height:0;padding:13px}}
+@media(prefers-reduced-motion:reduce){.trade-tile,.btn{transition:none}}
 </style>
 </head>
 
@@ -400,8 +488,13 @@ html.legal-open{overflow:hidden}
 <div class="demo-banner" role="note">Konzeptdemo · Keine echten Notdienste, Aufträge oder Zahlungen · Nur Testdaten verwenden</div>
 
 <header>
- <a href="index.html">NOTDIENST <span>24</span></a>
- <div class="account-nav"><a class="home-link" href="index.html">Zur Startseite</a><a href="Kundenkonto.html">Mein Kundenkonto</a></div>
+ <div class="head">
+  <a class="logo" href="index.html">NOTDIENST <span>24</span></a>
+  <nav aria-label="Hauptnavigation">
+   <a href="index.html">Zur Startseite</a>
+   <a href="Kundenkonto.html">Mein Kundenkonto</a>
+  </nav>
+ </div>
 </header>
 
 <main class="wrap" id="main">
@@ -447,11 +540,38 @@ html.legal-open{overflow:hidden}
 
 <form id="requestForm" autocomplete="off">
 
-<div class="grid">
-
-<div class="field">
-<label for="trade">Gewerk *</label>
-<select id="trade" required>
+<section class="request-block" aria-labelledby="requestProblemHeading">
+<h2 id="requestProblemHeading">Ihr Anliegen</h2>
+<fieldset id="tradeChoices" class="trade-choices">
+ <legend>Gewerk auswählen *</legend>
+ <div class="trade-grid">
+  <label class="trade-tile">
+   <input type="radio" name="trade-choice" value="Elektriker" required>
+   <span class="trade-text"><strong>Elektriker</strong><small>Strom, Licht und Elektrik</small></span>
+  </label>
+  <label class="trade-tile">
+   <input type="radio" name="trade-choice" value="Sanitär" required>
+   <span class="trade-text"><strong>Sanitär</strong><small>Wasser, Abfluss und Leitungen</small></span>
+  </label>
+  <label class="trade-tile">
+   <input type="radio" name="trade-choice" value="Heizung" required>
+   <span class="trade-text"><strong>Heizung</strong><small>Heizungsstörung und Warmwasser</small></span>
+  </label>
+  <label class="trade-tile">
+   <input type="radio" name="trade-choice" value="Schlüsseldienst" required>
+   <span class="trade-text"><strong>Schlüsseldienst</strong><small>Türöffnung und Schloss</small></span>
+  </label>
+  <label class="trade-tile">
+   <input type="radio" name="trade-choice" value="Schreiner" required>
+   <span class="trade-text"><strong>Schreiner</strong><small>Türen, Fenster und Holz</small></span>
+  </label>
+  <label class="trade-tile">
+   <input type="radio" name="trade-choice" value="Sonstiges" required>
+   <span class="trade-text"><strong>Sonstiges</strong><small>Weitere handwerkliche Anliegen</small></span>
+  </label>
+ </div>
+</fieldset>
+<select id="trade" hidden tabindex="-1" aria-hidden="true">
 <option value="">Bitte auswählen</option>
 <option>Elektriker</option>
 <option>Sanitär</option>
@@ -460,19 +580,6 @@ html.legal-open{overflow:hidden}
 <option>Schreiner</option>
 <option>Sonstiges</option>
 </select>
-</div>
-
-<div class="field">
-<label for="plz">Postleitzahl *</label>
-<input id="plz"
- required
- inputmode="numeric"
- pattern="[0-9]{5}"
- maxlength="5"
- autocomplete="off"
- placeholder="z. B. 80331">
-</div>
-
 <div class="field full">
 <label for="problem">Was ist passiert? *</label>
 <textarea id="problem"
@@ -484,17 +591,35 @@ html.legal-open{overflow:hidden}
  Nur fiktive Probleme beschreiben. Keine echten Namen, Adressen, Telefonnummern oder sonstigen personenbezogenen Daten eingeben. Passende Demo-Partner können die Problembeschreibung vor der Auswahl sehen.
 </span>
 </div>
+</section>
 
-<div class="field full"><h2 class="contact-heading">Ihre Kontaktdaten</h2><p class="help" id="contactHelp">Geben Sie Ihre selbst gewählten Testdaten ein. Bitte verwenden Sie keine echten personenbezogenen Daten.</p></div>
-
-<div class="field full">
+<section class="request-block" aria-labelledby="requestLocationHeading">
+<h2 id="requestLocationHeading">Einsatzort</h2>
+<div class="grid address-grid">
+<div class="field">
 <label for="address">Straße und Hausnummer *</label>
 <input id="address"
  required
  maxlength="250"
  autocomplete="off">
 </div>
+<div class="field">
+<label for="plz">Postleitzahl *</label>
+<input id="plz"
+ required
+ inputmode="numeric"
+ pattern="[0-9]{5}"
+ maxlength="5"
+ autocomplete="off"
+ placeholder="z. B. 80331">
+</div>
+</div>
+</section>
 
+<section class="request-block" aria-labelledby="requestContactHeading">
+<h2 id="requestContactHeading">Ihre Kontaktdaten</h2>
+<p class="help" id="contactHelp">Geben Sie Ihre selbst gewählten Testdaten ein. Bitte verwenden Sie keine echten personenbezogenen Daten.</p>
+<div class="grid">
 <div class="field">
 <label for="name">Vor- und Nachname *</label>
 <input id="name"
@@ -502,7 +627,6 @@ html.legal-open{overflow:hidden}
  maxlength="120"
  autocomplete="off">
 </div>
-
 <div class="field">
 <label for="phone">Telefon *</label>
 <input id="phone"
@@ -511,7 +635,6 @@ html.legal-open{overflow:hidden}
  type="tel"
  autocomplete="off">
 </div>
-
 <div class="field full">
 <label for="email">E-Mail *</label>
 <input id="email"
@@ -520,8 +643,8 @@ html.legal-open{overflow:hidden}
  type="email"
  autocomplete="off">
 </div>
-
 </div>
+</section>
 
 <p class="demo">
  Die Angebotsanfrage ist kostenlos. Die spätere Vermittlungsgebühr von 49,00 € und alle Handwerkerkosten sind reine Rechenbeispiele. Es wird nichts abgebucht.
@@ -577,14 +700,17 @@ html.legal-open{overflow:hidden}
 
 <h2 id="offerCount">0 Angebote</h2>
 
-<label>
- Sortieren
-
-<select id="sort">
+<fieldset class="sort-choices" id="sortChoices">
+ <legend>Sortieren nach</legend>
+ <div class="sort-grid">
+  <label class="sort-choice"><input type="radio" name="sort-choice" value="price" checked>Preis (1 Stunde)</label>
+  <label class="sort-choice"><input type="radio" name="sort-choice" value="arrival">Ankunft</label>
+ </div>
+</fieldset>
+<select id="sort" hidden tabindex="-1" aria-hidden="true">
 <option value="price">Preis (1 Stunde)</option>
 <option value="arrival">Ankunft</option>
 </select>
-</label>
 
 </div>
 
@@ -2674,6 +2800,37 @@ try{
 
 }
 
+</script>
+
+<script>
+// Sichtbare Radio-Karten synchronisieren mit den vorhandenen Auswahlfeldern.
+// Das bestehende Anfrage- und Sortierscript bleibt unverändert.
+(function(){
+ const trade = document.getElementById('trade');
+ const sort = document.getElementById('sort');
+ const tradeChoices = document.getElementById('tradeChoices');
+ const sortChoices = document.getElementById('sortChoices');
+ function syncTrade(){
+  const choice = tradeChoices.querySelector('input:checked');
+  trade.value = choice ? choice.value : '';
+ }
+ function syncSort(){
+  const choice = sortChoices.querySelector('input:checked');
+  const value = choice ? choice.value : 'price';
+  if(sort.value !== value){
+   sort.value = value;
+   sort.dispatchEvent(new Event('change', {bubbles:true}));
+  }
+ }
+ tradeChoices.addEventListener('change',syncTrade);
+ sortChoices.addEventListener('change',syncSort);
+ // Native Radio-Validierung + Synchronisierung vor dem bestehenden Submit-Handler.
+ document.getElementById('requestForm').addEventListener('submit',syncTrade,true);
+ // Native Formularrücksetzung setzt Radio-Karten und ursprünglichen Select zurück.
+ window.addEventListener('pageshow',function(){syncTrade();syncSort()});
+ syncTrade();
+ syncSort();
+})();
 </script>
 
 </body>
