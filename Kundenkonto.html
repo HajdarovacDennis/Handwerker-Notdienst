@@ -92,7 +92,7 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="logo" href="./index.html">NOTDIENST <span>24</span></a><nav class="nav" aria-label="Navigation"><a href="./Kunden.html?neu=1">Notdienst anfragen</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></nav></div></header>
+<header><div class="bar"><a class="logo" href="./index.html">NOTDIENST <span>24</span></a><nav class="nav" aria-label="Navigation"><a href="./index.html">Zur Startseite</a><a href="./Kunden.html?neu=1">Notdienst anfragen</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></nav></div></header>
 <div class="banner">Konzeptdemo · Nur mit eigenen Test-E-Mail-Adressen und fiktiven Auftragsdaten testen.</div>
 <main>
 <section id="loading" class="card auth" aria-live="polite">Kundenkonto wird geladen …</section>
@@ -398,10 +398,18 @@ $('refresh').addEventListener('click',async()=>accountAction(async run=>{const r
 $('logout').addEventListener('click',async()=>{
   if(accountBusy)return;
   if(guestToken()&&!confirm('Kundenkonto abmelden? Eine vorhandene Gastanfrage bleibt in diesem Tab erreichbar. Auf gemeinsam genutzten Geräten solltest du nach dem Abmelden auch den Tab schließen.'))return;
+  accountBusy=true;
   $('logout').disabled=true;
-  try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;loginScreen();message('authMsg','Du bist abgemeldet.','ok')}
-  catch{message('accountMsg','Abmelden fehlgeschlagen. Bitte erneut versuchen.','error')}
-  finally{$('logout').disabled=false}
+  try{
+    const {error}=await client.auth.signOut({scope:'local'});
+    if(error)throw error;
+    loginScreen();
+    // Erst nach bestätigter Abmeldung zur Hauptseite wechseln.
+    // Replace ersetzt den aktuellen Konto-Eintrag im Browserverlauf.
+    window.location.replace('./index.html');
+  }catch{
+    message(activeUser?'accountMsg':'authMsg','Abmelden fehlgeschlagen. Bitte erneut versuchen.','error');
+  }finally{accountBusy=false;$('logout').disabled=false}
 });
 async function initialize(){
   if(!window.supabase){$('loading').textContent='Die Anmeldung konnte nicht geladen werden. Bitte lade die Seite erneut.';return}
