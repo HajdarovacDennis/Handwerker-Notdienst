@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -397,6 +398,110 @@ footer .legal-links{margin-top:22px;border-top:1px solid #52606d;padding-top:20p
 @media(max-width:850px){.review-metric{gap:14px;padding:18px}.public-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.review-section{padding:32px 0 8px}.review-overview{grid-template-columns:1fr;gap:10px}.public-review-grid{grid-template-columns:1fr}.review-metric{padding:17px}.review-score{font-size:38px}.review-problem-number{font-size:38px}.public-review{padding:17px}}
 
+
+/* Einheitliche Hauptnavigation im Stil des bestehenden Partnerbereich-Buttons. */
+header .head{max-width:1360px;gap:20px}
+header nav[aria-label="Hauptnavigation"]{gap:8px;min-width:0}
+header nav[aria-label="Hauptnavigation"]>a{
+ display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid var(--dark);border-radius:8px;
+ padding:10px 16px;min-height:44px;
+ text-align:center;white-space:nowrap;
+}
+header nav[aria-label="Hauptnavigation"]>a:hover{
+ background:var(--dark);color:white;
+}
+@media(max-width:1190px){
+ header .head{align-items:flex-start;flex-direction:column;gap:12px}
+ header nav[aria-label="Hauptnavigation"]{width:100%;justify-content:flex-start}
+}
+@media(max-width:600px){
+ header nav[aria-label="Hauptnavigation"]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+ }
+ header nav[aria-label="Hauptnavigation"]>a{
+  white-space:normal;padding:9px 10px;min-height:44px
+ }
+}
+
+/* Einheitliche Dashboard-Panels fuer Gewerke und Ablauf.
+   Abgestimmt auf Rahmen, Rundung, Abstaende und Schatten der Partner-Web-App. */
+#leistungen,#ablauf{
+ background:var(--bg);
+ padding:24px 0;
+}
+#leistungen{padding-top:40px}
+#ablauf{padding-bottom:40px}
+#leistungen>.wrap,#ablauf>.wrap{
+ width:calc(100% - 48px);
+ max-width:1072px;
+ padding:24px 26px;
+ background:#fff;
+ border:1px solid #e4e7ec;
+ border-radius:16px;
+ box-shadow:0 3px 14px #17212b08;
+}
+#leistungen h2,#ablauf h2{
+ font-size:clamp(23px,3vw,30px);
+ line-height:1.2;
+ letter-spacing:-.4px;
+ margin:0 0 16px;
+}
+#leistungen .section-intro{
+ color:var(--muted);
+ font-size:14px;
+ line-height:1.55;
+ margin:0 0 18px;
+}
+#leistungen .cards,#ablauf .cards{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+ align-items:stretch;
+}
+#leistungen .card,#ablauf .card{
+ min-width:0;
+ background:#f8fafc;
+ border:1px solid #d5dce5;
+ border-radius:12px;
+ padding:18px;
+ overflow-wrap:anywhere;
+}
+#leistungen .card h3,#ablauf .card h3{
+ color:var(--dark);
+ font-size:16px;
+ line-height:1.35;
+ margin:0 0 8px;
+}
+#leistungen .card p,#ablauf .card p{
+ color:var(--muted);
+ font-size:14px;
+ line-height:1.55;
+ margin:0;
+}
+@media(max-width:920px){
+ #leistungen>.wrap,#ablauf>.wrap{
+  width:calc(100% - 40px);
+  padding:22px 20px;
+ }
+ #leistungen .cards,#ablauf .cards{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+@media(max-width:600px){
+ #leistungen,#ablauf{padding:16px 0}
+ #leistungen{padding-top:24px}
+ #ablauf{padding-bottom:24px}
+ #leistungen>.wrap,#ablauf>.wrap{
+  width:calc(100% - 30px);
+  padding:18px 15px;
+ }
+ #leistungen .cards,#ablauf .cards{
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+ }
+ #leistungen .card,#ablauf .card{padding:16px}
+}
 </style>
 
 </head>
