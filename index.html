@@ -502,6 +502,120 @@ header nav[aria-label="Hauptnavigation"]>a:hover{
  }
  #leistungen .card,#ablauf .card{padding:16px}
 }
+
+/* FAQ im gleichen Kartenstil wie die Kunden-Web-App. */
+#faq{background:var(--bg);padding:24px 0 32px}
+#faq>.wrap{
+ width:calc(100% - 48px);
+ max-width:1072px;
+ padding:26px;
+ background:#fff;
+ border:1px solid var(--line);
+ border-radius:16px;
+ box-shadow:0 3px 14px #17212b08;
+}
+#faq h2{
+ font-size:clamp(23px,3vw,30px);
+ line-height:1.2;
+ letter-spacing:-.4px;
+ margin:0 0 16px;
+}
+#faq details{
+ min-width:0;
+ background:#f8fafc;
+ border:1px solid #d5dce5;
+ border-radius:12px;
+ margin:0 0 10px;
+ padding:0;
+}
+#faq details:last-child{margin-bottom:0}
+#faq summary{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ min-height:48px;
+ padding:14px 16px;
+ font-size:16px;
+ line-height:1.4;
+ font-weight:700;
+ color:var(--dark);
+ cursor:pointer;
+ list-style:none;
+ overflow-wrap:anywhere;
+}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::marker{content:""}
+#faq summary::after{
+ content:"";
+ width:9px;
+ height:9px;
+ border-right:2px solid currentColor;
+ border-bottom:2px solid currentColor;
+ transform:rotate(45deg);
+ flex:none;
+ margin:0 3px 4px 2px;
+}
+#faq details[open] summary::after{transform:rotate(225deg);margin:4px 3px 0 2px}
+#faq details[open] summary{border-bottom:1px solid #d5dce5}
+#faq details p{
+ color:#475467;
+ font-size:14px;
+ line-height:1.55;
+ margin:0;
+ padding:14px 16px 16px;
+ overflow-wrap:anywhere;
+}
+#faq summary:focus-visible{outline-offset:3px;border-radius:10px}
+@media(max-width:920px){
+ #faq>.wrap{width:calc(100% - 40px);padding:22px 20px}
+}
+@media(max-width:600px){
+ #faq{padding:16px 0 20px}
+ #faq>.wrap{width:calc(100% - 30px);padding:18px 15px}
+ #faq summary{font-size:15px;padding:14px 13px}
+ #faq details p{padding:13px;font-size:14px}
+}
+
+/* Kompakter Footer wie in Kunden.html; Admin-Zugang bleibt erreichbar. */
+footer{
+ padding:24px 20px;
+ background:#17212b;
+ color:#e4e7ec;
+ font-size:14px;
+}
+footer .footer-inner{max-width:1024px;margin:auto}
+footer nav.legal-links{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:flex-start;
+ gap:12px 20px;
+ width:100%;
+ font-size:14px;
+ font-weight:400;
+ line-height:1.5;
+ margin:0;
+ padding:0;
+ border:0;
+}
+footer .legal-links a,footer .footer-admin{
+ color:inherit;
+ text-decoration:underline;
+ text-underline-offset:3px;
+}
+footer .legal-links a:hover,footer .footer-admin:hover{color:#fff}
+footer .footer-bottom{
+ display:flex;
+ align-items:baseline;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ column-gap:20px;
+ row-gap:8px;
+ margin-top:12px;
+}
+footer .footer-bottom p{margin:0;color:#d0d5dd;font-size:14px;line-height:1.5}
+footer .footer-admin{color:#d0d5dd;font-size:13px;white-space:nowrap}
 </style>
 
 </head>
@@ -787,48 +901,19 @@ header nav[aria-label="Hauptnavigation"]>a:hover{
 <!-- FUSSBEREICH -->
 
 <footer>
-
- <div class="wrap">
-
-  <div class="footer-row">
-
-   <strong>NOTDIENST 24</strong>
-
-   <div class="footer-links">
-
-    <a href="Kunden.html?neu=1">
-     Demo-Anfrage
-    </a>
-
-    <a href="Kundenkonto.html">
-     Mein Kundenkonto
-    </a>
-
-    <a href="Partner.html">
-     Partnerbereich
-    </a>
-
-    <a href="Verwaltung.html">
-     Admin-Zugang
-    </a>
-
-   </div>
-
+ <div class="footer-inner">
+  <nav class="legal-links" aria-label="Rechtliche Informationen">
+   <a href="Rechtliches.html#impressum">Impressum</a>
+   <a href="Rechtliches.html#datenschutz">Datenschutz</a>
+   <a href="Rechtliches.html#agb">AGB</a>
+   <a href="Rechtliches.html#widerruf">Widerruf</a>
+   <a href="Rechtliches.html#kontakt">Kontakt</a>
+  </nav>
+  <div class="footer-bottom">
+   <p>Notdienst 24 · Konzeptdemo. Sämtliche Rechtsangaben sind Muster.</p>
+   <a class="footer-admin" href="Verwaltung.html">Admin-Zugang</a>
   </div>
-
-  <nav class="legal-links" aria-label="Rechtliche Informationen"><a href="Rechtliches.html#impressum">Impressum</a>
-<a href="Rechtliches.html#datenschutz">Datenschutz</a>
-<a href="Rechtliches.html#agb">AGB</a>
-<a href="Rechtliches.html#widerruf">Widerruf</a>
-<a href="Rechtliches.html#kontakt">Kontakt</a></nav>
-
-  <p class="footer-note">
-   Konzeptdemo – keine echte Vermittlung
-   und keine echte Zahlung.
-  </p>
-
  </div>
-
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
