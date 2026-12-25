@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -737,7 +738,9 @@ let offset = 0;
 
 // Expliziter Kontoweg; der Gastmodus verwendet weiterhin ausschließlich
 // den bisherigen anonymen Client und das bisherige Anfragetoken.
-const accountMode = new URLSearchParams(window.location?.search || '').get('konto') === '1';
+const pageParams = new URLSearchParams(window.location?.search || '');
+const accountMode = pageParams.get('konto') === '1';
+const newIntent = pageParams.get('neu') === '1';
 let accountClient = null;
 let accountReady = false;
 let accountUserId = null;
@@ -820,17 +823,19 @@ function stopCompletion(){
  completionTimer = null;
 }
 
-function beginCompletion(){
+function beginCompletion(refresh=false){
  stopCompletion();
- completionLinked = null;
+ if(!refresh) completionLinked = null;
  if(legacy || !token) {
   $('completionCard').hidden = true;
   return;
  }
  $('completionCard').hidden = false;
- $('completionTitle').textContent = 'Auftragsbearbeitung';
- $('completionText').textContent = 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
- $('completionLink').textContent = 'Auftrag im Kundenkonto speichern (freiwillig)';
+ if(!refresh){
+  $('completionTitle').textContent = 'Auftragsbearbeitung';
+  $('completionText').textContent = 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
+  $('completionLink').textContent = 'Auftrag im Kundenkonto speichern (freiwillig)';
+ }
  const run = completionEpoch;
  const requestedToken = token;
  async function checkCompletion(){
@@ -841,13 +846,18 @@ function beginCompletion(){
    if(run !== completionEpoch || token !== requestedToken) return;
    completionLinked = result.linked_to_account === true;
    completed = result.status === 'confirmed' && result.bearbeitungsstatus === 'completed';
+   const reviewed = completed && result.reviewed === true;
    $('completionTitle').textContent = completed ? 'Auftrag abgeschlossen' : 'Auftragsbearbeitung';
-   $('completionText').textContent = completed
-    ? 'Der Partnerbetrieb hat den Auftrag als abgeschlossen gemeldet. Sie können jetzt eine Bewertung abgeben.'
-    : result.bearbeitungsstatus === 'in_progress' ? 'Der Partnerbetrieb bearbeitet den Auftrag.' : 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
-   $('completionLink').textContent = completed
-    ? 'Zum Kundenkonto und Auftrag bewerten'
-    : completionLinked ? 'Zum Kundenkonto' : 'Auftrag im Kundenkonto speichern (freiwillig)';
+   $('completionText').textContent = reviewed
+    ? 'Die Bewertung für diesen Auftrag wurde bereits gespeichert. Vielen Dank!'
+    : completed
+      ? 'Der Partnerbetrieb hat den Auftrag als abgeschlossen gemeldet. Sie können jetzt eine Bewertung abgeben.'
+      : result.bearbeitungsstatus === 'in_progress' ? 'Der Partnerbetrieb bearbeitet den Auftrag.' : 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
+   $('completionLink').textContent = reviewed
+    ? 'Zum Kundenkonto'
+    : completed
+      ? 'Zum Kundenkonto und Auftrag bewerten'
+      : completionLinked ? 'Zum Kundenkonto' : 'Auftrag im Kundenkonto speichern (freiwillig)';
   }catch(e){
    if(run !== completionEpoch || token !== requestedToken) return;
    $('completionText').textContent = 'Bearbeitungsstatus wird erneut geprüft. Im Kundenkonto sehen Sie bereits zugeordnete Anfragen.';
@@ -857,6 +867,76 @@ function beginCompletion(){
   }
  }
  checkCompletion();
+}
+
+// Safari can restore this page from its back-forward cache after a review.
+// Recheck the server without starting permanent polling for a completed job.
+window.addEventListener('pageshow', event => {
+ if(event.persisted && state?.status === 'confirmed' && token && !legacy) beginCompletion(true);
+});
+document.addEventListener('visibilitychange', () => {
+ if(document.visibilityState === 'visible' && state?.status === 'confirmed' && token && !legacy) beginCompletion(true);
+});
+
+// Explicit new-request navigation never discards a pending or in-progress
+// request. A completed linked request is already in the customer history;
+// an unlinked old request needs the user's confirmation before forgetting
+// its tab-local secret.
+function clearNewFlag(){
+ if(!newIntent) return;
+ try{
+  const url = new URL(window.location.href);
+  url.searchParams.delete('neu');
+  window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
+ }catch(e){}
+}
+async function restoreOrStart(){
+ token = sessionStorage.getItem(STORAGE);
+ if(!token){
+  token = sessionStorage.getItem(OLD_STORAGE);
+  legacy = !!token;
+ }
+ if(newIntent && token && !legacy){
+  const oldToken = token;
+  active = true;
+  show('waiting');
+  $('searchTitle').textContent = 'Anfrage wird geprüft';
+  $('searchText').textContent = 'Wir prüfen, ob eine vorherige Anfrage noch läuft.';
+  $('offerBar').hidden = true;
+  try{
+   const info = await rpc('nd24_customer_job_completion',{p_token:oldToken});
+   const terminal = info.status === 'timeout' ||
+      (info.status === 'confirmed' && info.bearbeitungsstatus === 'completed');
+   if(terminal && (info.linked_to_account === true ||
+      window.confirm('Die frühere Anfrage ist beendet, aber nicht mit einem Kundenkonto verknüpft. Wenn Sie eine neue Anfrage starten, verlieren Sie den bisherigen Gastzugang in diesem Tab. Neue Anfrage starten?'))){
+    // Leave the actual database record untouched; clear only the old token.
+    sessionStorage.removeItem(STORAGE);
+    token = null;
+    legacy = false;
+    active = false;
+    state = null;
+    selected = null;
+    stopCompletion();
+    $('completionCard').hidden = true;
+    show('formPanel');
+    message();
+   }
+  }catch(e){
+   // A check failure must not discard the only copy of the old token.
+   // If the previous request has no server record, normal status recovery
+   // handles it as before.
+  }
+ }
+ clearNewFlag();
+ if(token){
+  active = true;
+  show('waiting');
+  checkStatus();
+ }else{
+  active = false;
+  show('formPanel');
+ }
+ setupAccount();
 }
 
 
@@ -2078,29 +2158,11 @@ try{
  );
 
 
- // BESTEHENDE ANFRAGE WIEDERHERSTELLEN
-
- token = sessionStorage.getItem(STORAGE);
-
- if(!token){
-
-  token = sessionStorage.getItem(OLD_STORAGE);
-
-  legacy = !!token;
-
- }
-
- if(token){
-
-  active = true;
-
-  show('waiting');
-
-  checkStatus();
-
- }
-
- setupAccount();
+ // Bestehende Anfrage wiederherstellen oder explizit neu starten.
+ restoreOrStart().catch(e=>{
+  message('Der Anfragezugang konnte nicht geladen werden. Bitte laden Sie die Seite erneut.');
+  $('submitRequest').disabled = true;
+ });
 
 }catch(e){
 
