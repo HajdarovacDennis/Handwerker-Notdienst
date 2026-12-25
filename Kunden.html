@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -287,6 +286,11 @@ footer p{margin:12px 0 0;color:#d0d5dd}
 .account-choice p{margin:0;color:var(--muted);font-size:14px}
 .account-choice strong{display:block;color:var(--dark);margin-bottom:3px}
 .account-choice a{font-weight:700;text-decoration:underline;font-size:14px;color:#234d77}
+.previous-requests{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 20px}
+.previous-requests summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--dark)}
+.previous-requests p{font-size:13px;margin:10px 0}
+#previousRequestList{display:grid;gap:8px}
+#previousRequestList .btn{font-size:14px;margin:0}
 .account-form input[readonly]{background:#f4f6f9;color:#344054}
 .completion-card{background:#f5f7fa;border:1px solid var(--line);border-radius:10px;margin:20px 0;padding:16px}
 .completion-card h2{margin:0 0 8px;font-size:19px}.completion-card p{margin:0 0 12px}.completion-card .btn{width:auto}
@@ -325,8 +329,14 @@ html.legal-open{overflow:hidden}
 </div>
 <div id="accountChoice" class="account-choice" hidden>
  <div><strong>Mit Kundenkonto anfragen</strong><p id="accountStatus" role="status">Kundendaten werden geladen …</p></div>
- <div><a href="Kundenkonto.html">Mein Kundenkonto</a> · <a href="Kunden.html">Als Gast anfragen</a></div>
+ <div><a href="Kundenkonto.html">Mein Kundenkonto</a> · <a href="Kunden.html?neu=1">Als Gast anfragen</a></div>
 </div>
+
+<details id="previousRequests" class="previous-requests" hidden>
+ <summary>Frühere Anfragen in diesem Tab</summary>
+ <p class="muted">Eine neue Anfrage beendet frühere Aufträge oder laufende Suchen nicht. Sie können hier zu einer früheren Anfrage zurückkehren. Die Zugänge bleiben nur in diesem Browser-Tab erhalten.</p>
+ <div id="previousRequestList"></div>
+</details>
 
 <form id="requestForm" autocomplete="off">
 
@@ -741,6 +751,74 @@ let offset = 0;
 const pageParams = new URLSearchParams(window.location?.search || '');
 const accountMode = pageParams.get('konto') === '1';
 const newIntent = pageParams.get('neu') === '1';
+// Older access tokens are kept only in the same tab, not in localStorage,
+// the URL, the database, or the customer account.
+const PREVIOUS_REQUESTS = 'nd24_customer_previous_requests_v1';
+const requestUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function previousRequests(){
+ const raw = sessionStorage.getItem(PREVIOUS_REQUESTS);
+ if(!raw) return [];
+ const items = JSON.parse(raw);
+ if(!Array.isArray(items)) throw new Error('Anfragezugänge konnten nicht gelesen werden.');
+ return items.filter(x => x && typeof x.token === 'string' && requestUuid.test(x.token)
+    && typeof x.legacy === 'boolean' && Number.isFinite(x.savedAt));
+}
+
+function savePreviousRequests(items){
+ if(items.length) sessionStorage.setItem(PREVIOUS_REQUESTS,JSON.stringify(items));
+ else sessionStorage.removeItem(PREVIOUS_REQUESTS);
+}
+
+function archiveCurrentRequests(){
+ const items = previousRequests();
+ const current = [STORAGE,OLD_STORAGE].map(key => ({
+  key,token:sessionStorage.getItem(key),legacy:key === OLD_STORAGE
+ })).filter(x => x.token);
+ // Save before clearing either key; a storage failure cannot lose an access token.
+ for(const x of current){
+  if(!requestUuid.test(x.token)) throw new Error('Ungültiger Anfragezugang.');
+  if(!items.some(y => y.token === x.token && y.legacy === x.legacy))
+   items.unshift({token:x.token,legacy:x.legacy,savedAt:Date.now()});
+ }
+ savePreviousRequests(items);
+ for(const x of current) sessionStorage.removeItem(x.key);
+}
+
+function renderPreviousRequests(){
+ const panel = $('previousRequests');
+ const list = $('previousRequestList');
+ panel.hidden = true;
+ list.replaceChildren();
+ if(accountMode) return;
+ try{
+  const items = previousRequests();
+  for(const [i,entry] of items.entries()){
+   const date = new Date(entry.savedAt).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+   const button = el('button','Anfrage '+(i+1)+' öffnen · gespeichert '+date,'btn secondary');
+   button.type = 'button';
+   button.addEventListener('click',() => openPreviousRequest(entry));
+   list.append(button);
+  }
+  panel.hidden = items.length === 0;
+ }catch(e){message('Frühere Anfragezugänge konnten nicht geladen werden.')}
+}
+
+function openPreviousRequest(entry){
+ if(active || busy || accountMode) return;
+ if(['name','email','phone','address','plz','trade','problem'].some(id => $(id).value)
+    && !window.confirm('Die noch nicht gesendeten Formulareingaben werden verworfen. Frühere Anfrage öffnen?')) return;
+ try{
+  // Preserve a token even if submission was attempted but the response failed.
+  archiveCurrentRequests();
+  const items = previousRequests();
+  if(!items.some(x => x.token === entry.token && x.legacy === entry.legacy)) return;
+  sessionStorage.setItem(entry.legacy ? OLD_STORAGE : STORAGE,entry.token);
+  savePreviousRequests(items.filter(x => !(x.token === entry.token && x.legacy === entry.legacy)));
+  window.location.href = 'Kunden.html';
+ }catch(e){message('Der frühere Anfragezugang konnte nicht geöffnet werden. Bitte erneut versuchen.')}
+}
+
 let accountClient = null;
 let accountReady = false;
 let accountUserId = null;
@@ -872,6 +950,15 @@ function beginCompletion(refresh=false){
 // Safari can restore this page from its back-forward cache after a review.
 // Recheck the server without starting permanent polling for a completed job.
 window.addEventListener('pageshow', event => {
+ if(event.persisted){
+  try{
+   const currentToken = sessionStorage.getItem(STORAGE) || sessionStorage.getItem(OLD_STORAGE);
+   if(currentToken !== token){
+    window.location.reload();
+    return;
+   }
+  }catch(e){}
+ }
  if(event.persisted && state?.status === 'confirmed' && token && !legacy) beginCompletion(true);
 });
 document.addEventListener('visibilitychange', () => {
@@ -891,12 +978,17 @@ function clearNewFlag(){
  }catch(e){}
 }
 async function restoreOrStart(){
+ // Only an explicit guest entry starts a fresh form. A plain reload still
+ // resumes the current request, including the collection and selection phase.
+ if(newIntent && !accountMode){
+  archiveCurrentRequests();
+ }
  token = sessionStorage.getItem(STORAGE);
  if(!token){
   token = sessionStorage.getItem(OLD_STORAGE);
   legacy = !!token;
  }
- if(newIntent && token && !legacy){
+ if(newIntent && accountMode && token && !legacy){
   const oldToken = token;
   active = true;
   show('waiting');
@@ -936,6 +1028,7 @@ async function restoreOrStart(){
   active = false;
   show('formPanel');
  }
+ renderPreviousRequests();
  setupAccount();
 }
 
@@ -2020,24 +2113,21 @@ function newRequest(){
  if(active || busy){
   return;
  }
- if(!legacy && state?.status === 'confirmed' && completionLinked !== true
+ if(accountMode && !legacy && state?.status === 'confirmed' && completionLinked !== true
     && !window.confirm('Dieser Auftrag ist in diesem Tab möglicherweise noch nicht mit einem Kundenkonto verknüpft. Bei einer neuen Anfrage verlieren Sie den bisherigen Gastzugang. Möchten Sie trotzdem eine neue Anfrage starten?')){
   return;
  }
 
  try{
 
-  sessionStorage.removeItem(
-
-   legacy ? OLD_STORAGE : STORAGE
-
-  );
+  if(!accountMode) archiveCurrentRequests();
+  else sessionStorage.removeItem(legacy ? OLD_STORAGE : STORAGE);
 
  }catch(e){
 
   message(
 
-   'Sitzungsspeicher konnte nicht gelöscht werden.'
+   'Der bisherige Anfragezugang konnte nicht sicher gespeichert oder gewechselt werden.'
 
   );
 
@@ -2067,6 +2157,7 @@ function newRequest(){
  message();
 
  show('formPanel');
+ renderPreviousRequests();
 
 }
 
