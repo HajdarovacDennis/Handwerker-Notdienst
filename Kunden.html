@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -281,6 +280,15 @@ footer p{margin:12px 0 0;color:#d0d5dd}
 .legal-dialog-body a{color:#1255a0;text-decoration:underline;overflow-wrap:anywhere}
 .legal-dialog-foot{border-top:1px solid var(--line);justify-content:flex-end}
 .legal-dialog-foot button{width:auto}
+.account-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.account-nav a{font-size:14px;font-weight:700}
+.account-choice{background:#f5f7fa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.account-choice p{margin:0;color:var(--muted);font-size:14px}
+.account-choice strong{display:block;color:var(--dark);margin-bottom:3px}
+.account-choice a{font-weight:700;text-decoration:underline;font-size:14px;color:#234d77}
+.account-form input[readonly]{background:#f4f6f9;color:#344054}
+.completion-card{background:#f5f7fa;border:1px solid var(--line);border-radius:10px;margin:20px 0;padding:16px}
+.completion-card h2{margin:0 0 8px;font-size:19px}.completion-card p{margin:0 0 12px}.completion-card .btn{width:auto}
 .legal-close{border:1px solid var(--line);background:#fff;color:var(--dark);border-radius:8px;font-size:22px;line-height:1;width:42px;height:42px;cursor:pointer;flex-shrink:0}
 html.legal-open{overflow:hidden}
 @media(max-width:600px){.legal-dialog{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;margin:auto auto 0}.legal-dialog-head,.legal-dialog-foot,.legal-dialog-body{padding:14px 16px}.legal-dialog-head h2{font-size:18px}.legal-dialog-foot button{width:100%}}
@@ -293,7 +301,7 @@ html.legal-open{overflow:hidden}
 
 <header>
  <a href="index.html">NOTDIENST <span>24</span></a>
- <a class="home-link" href="index.html">Zur Startseite</a>
+ <div class="account-nav"><a class="home-link" href="index.html">Zur Startseite</a><a href="Kundenkonto.html">Mein Kundenkonto</a></div>
 </header>
 
 <main class="wrap" id="main">
@@ -309,6 +317,15 @@ html.legal-open{overflow:hidden}
 <p class="muted">
  Beschreiben Sie Ihr Anliegen, geben Sie Ihre Kontaktdaten (Testdaten) ein und vergleichen Sie passende Angebote.
 </p>
+
+<div id="guestChoice" class="account-choice">
+ <div><strong>Ohne Konto anfragen</strong><p>Eine Registrierung ist nicht erforderlich.</p></div>
+ <a href="Kundenkonto.html">Mit Kundenkonto anmelden</a>
+</div>
+<div id="accountChoice" class="account-choice" hidden>
+ <div><strong>Mit Kundenkonto anfragen</strong><p id="accountStatus" role="status">Kundendaten werden geladen …</p></div>
+ <div><a href="Kundenkonto.html">Mein Kundenkonto</a> · <a href="Kunden.html">Als Gast anfragen</a></div>
+</div>
 
 <form id="requestForm" autocomplete="off">
 
@@ -350,7 +367,7 @@ html.legal-open{overflow:hidden}
 </span>
 </div>
 
-<div class="field full"><h2 class="contact-heading">Ihre Kontaktdaten</h2><p class="help">Geben Sie Ihre selbst gewählten Testdaten ein. Bitte verwenden Sie keine echten personenbezogenen Daten.</p></div>
+<div class="field full"><h2 class="contact-heading">Ihre Kontaktdaten</h2><p class="help" id="contactHelp">Geben Sie Ihre selbst gewählten Testdaten ein. Bitte verwenden Sie keine echten personenbezogenen Daten.</p></div>
 
 <div class="field full">
 <label for="address">Straße und Hausnummer *</label>
@@ -520,6 +537,11 @@ html.legal-open{overflow:hidden}
 <p id="doneText"></p>
 
 <div id="donePartner"></div>
+<section id="completionCard" class="completion-card" hidden>
+ <h2 id="completionTitle">Auftragsbearbeitung</h2>
+ <p id="completionText" role="status">Fertigmeldung des Partnerbetriebs steht noch aus.</p>
+ <a class="btn secondary" id="completionLink" href="Kundenkonto.html">Auftrag im Kundenkonto speichern (freiwillig)</a>
+</section>
 
 <div class="actions">
 
@@ -712,6 +734,130 @@ let selected = null;
 let poll = null;
 let clock = null;
 let offset = 0;
+
+// Expliziter Kontoweg; der Gastmodus verwendet weiterhin ausschließlich
+// den bisherigen anonymen Client und das bisherige Anfragetoken.
+const accountMode = new URLSearchParams(window.location?.search || '').get('konto') === '1';
+let accountClient = null;
+let accountReady = false;
+let accountUserId = null;
+let customerProfile = null;
+let accountEpoch = 0;
+let completionTimer = null;
+let completionEpoch = 0;
+let completionLinked = null;
+
+function accountAvailable(){
+ return !accountMode || accountReady;
+}
+
+function applyAccountContact(data, defaults=false){
+ customerProfile = data;
+ const p = data.profile;
+ $('name').value = p.kunde_name;
+ $('phone').value = p.kunde_telefon;
+ $('email').value = data.email;
+ if(defaults){
+  if(!$('address').value) $('address').value = p.adresse || '';
+  if(!$('plz').value) $('plz').value = p.plz || '';
+ }
+ $('accountStatus').textContent = 'Angemeldet als ' + data.email;
+ $('contactHelp').textContent = 'Name, Telefon und E-Mail werden aus Ihrem Kundenprofil übernommen. Die Einsatzadresse und PLZ bleiben frei wählbar. Für die Demo nur eine eigene Test-E-Mail-Adresse und sonst fiktive Daten verwenden.';
+}
+
+function accountUnavailable(text){
+ accountReady = false;
+ accountUserId = null;
+ customerProfile = null;
+ for(const id of ['name','phone','email']) $(id).value = '';
+ $('accountStatus').textContent = text;
+ $('submitRequest').disabled = true;
+}
+
+async function verifiedAccount(){
+ const {data,error} = await accountClient.auth.getUser();
+ if(error || !data?.user?.id) throw new Error('Bitte melden Sie sich im Kundenkonto an.');
+ const result = await accountClient.rpc('nd24_get_customer_profile');
+ if(result.error) throw result.error;
+ if(!result.data?.profile || !result.data?.email) throw new Error('Bitte vervollständigen Sie zuerst Ihr Kundenprofil.');
+ return {userId:data.user.id,data:result.data};
+}
+
+async function setupAccount(){
+ if(!accountMode) return;
+ $('guestChoice').hidden = true;
+ $('accountChoice').hidden = false;
+ $('submitRequest').disabled = true;
+ $('requestForm').classList.add('account-form');
+ for(const id of ['name','phone','email']) $(id).readOnly = true;
+ try{
+  accountClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+   auth:{storageKey:'nd24-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+  });
+  const run = ++accountEpoch;
+  accountClient.auth.onAuthStateChange((event,session) => {
+   if(event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && accountUserId && session?.user?.id !== accountUserId)){
+    ++accountEpoch;
+    accountUnavailable('Die Anmeldung hat sich geändert. Bitte erneut über das Kundenkonto öffnen.');
+   }
+  });
+  const result = await verifiedAccount();
+  if(run !== accountEpoch) return;
+  accountUserId = result.userId;
+  accountReady = true;
+  applyAccountContact(result.data,true);
+  $('submitRequest').disabled = busy || active;
+ }catch(e){
+  accountUnavailable('Bitte melden Sie sich an und speichern Sie Ihr Kundenprofil. Eine Anfrage als Gast ist weiterhin möglich.');
+ }
+}
+
+// Nach Beauftragung nur noch den Bearbeitungsstatus prüfen. Kein
+// zusätzliches Polling während der laufenden Angebots-Sammelphase.
+function stopCompletion(){
+ ++completionEpoch;
+ clearTimeout(completionTimer);
+ completionTimer = null;
+}
+
+function beginCompletion(){
+ stopCompletion();
+ completionLinked = null;
+ if(legacy || !token) {
+  $('completionCard').hidden = true;
+  return;
+ }
+ $('completionCard').hidden = false;
+ $('completionTitle').textContent = 'Auftragsbearbeitung';
+ $('completionText').textContent = 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
+ $('completionLink').textContent = 'Auftrag im Kundenkonto speichern (freiwillig)';
+ const run = completionEpoch;
+ const requestedToken = token;
+ async function checkCompletion(){
+  if(run !== completionEpoch || token !== requestedToken || state?.status !== 'confirmed') return;
+  let completed = false;
+  try{
+   const result = await rpc('nd24_customer_job_completion',{p_token:requestedToken});
+   if(run !== completionEpoch || token !== requestedToken) return;
+   completionLinked = result.linked_to_account === true;
+   completed = result.status === 'confirmed' && result.bearbeitungsstatus === 'completed';
+   $('completionTitle').textContent = completed ? 'Auftrag abgeschlossen' : 'Auftragsbearbeitung';
+   $('completionText').textContent = completed
+    ? 'Der Partnerbetrieb hat den Auftrag als abgeschlossen gemeldet. Sie können jetzt eine Bewertung abgeben.'
+    : result.bearbeitungsstatus === 'in_progress' ? 'Der Partnerbetrieb bearbeitet den Auftrag.' : 'Die Fertigmeldung des Partnerbetriebs steht noch aus.';
+   $('completionLink').textContent = completed
+    ? 'Zum Kundenkonto und Auftrag bewerten'
+    : completionLinked ? 'Zum Kundenkonto' : 'Auftrag im Kundenkonto speichern (freiwillig)';
+  }catch(e){
+   if(run !== completionEpoch || token !== requestedToken) return;
+   $('completionText').textContent = 'Bearbeitungsstatus wird erneut geprüft. Im Kundenkonto sehen Sie bereits zugeordnete Anfragen.';
+  }finally{
+   if(run === completionEpoch && token === requestedToken && !completed)
+    completionTimer = setTimeout(checkCompletion,30000);
+  }
+ }
+ checkCompletion();
+}
 
 
 // SEITENBEREICHE ANZEIGEN
@@ -1226,6 +1372,11 @@ function display(data){
   }
 
   show('done');
+  if(ok) beginCompletion();
+  else {
+   stopCompletion();
+   $('completionCard').hidden = true;
+  }
 
   return;
 
@@ -1461,9 +1612,11 @@ async function submitRequest(e){
  e.preventDefault();
 
  if(busy || active){
-
   return;
-
+ }
+ if(!accountAvailable()){
+  message('Bitte melden Sie sich im Kundenkonto an oder wählen Sie den Gastzugang.');
+  return;
  }
 
  if(!['name','email','phone','address','plz','trade','problem'].every(id => $(id).value.trim())){
@@ -1484,44 +1637,53 @@ async function submitRequest(e){
 
  try{
 
-  if(!token){
-
-   token = crypto.randomUUID();
-
+  if(accountMode){
+   const before = accountUserId;
+   const checked = await verifiedAccount();
+   if(!accountReady || before !== accountUserId || before !== checked.userId){
+    accountUnavailable('Bitte erneut über das Kundenkonto anmelden.');
+    return;
+   }
+   const actual = checked.data;
+   if(actual.email !== customerProfile.email ||
+      actual.profile.kunde_name !== customerProfile.profile.kunde_name ||
+      actual.profile.kunde_telefon !== customerProfile.profile.kunde_telefon){
+    applyAccountContact(actual,false);
+    $('agbAccepted').checked = false;
+    $('privacyAcknowledged').checked = false;
+    message('Ihre Kontaktdaten wurden aktualisiert. Bitte prüfen und erneut bestätigen.');
+    return;
+   }
   }
 
+  if(!token){
+   token = crypto.randomUUID();
+  }
   sessionStorage.setItem(STORAGE,token);
 
-  await rpc(
-
-   'nd24_create_customer_job_v4',
-
-   {
-
-    p_token:token,
-
+  const args = {
+   p_token:token,
+   p_adresse:$('address').value.trim(),
+   p_plz:$('plz').value.trim(),
+   p_gewerk:$('trade').value,
+   p_beschreibung:$('problem').value.trim(),
+   p_agb_version:AGB_VERSION,
+   p_datenschutz_version:PRIVACY_VERSION,
+   p_agb_accepted:$('agbAccepted').checked,
+   p_datenschutz_acknowledged:$('privacyAcknowledged').checked
+  };
+  if(accountMode){
+   // Kontaktdaten bestimmt der Server aus dem verifizierten Konto.
+   const {error} = await accountClient.rpc('nd24_create_account_customer_job',args);
+   if(error) throw error;
+  }else{
+   await rpc('nd24_create_customer_job_v4',{
+    ...args,
     p_name:$('name').value.trim(),
     p_email:$('email').value.trim(),
-    p_telefon:$('phone').value.trim(),
-    p_adresse:$('address').value.trim(),
-
-    p_plz:$('plz').value.trim(),
-
-    p_gewerk:$('trade').value,
-
-    p_beschreibung:$('problem').value.trim(),
-
-    p_agb_version:AGB_VERSION,
-
-    p_datenschutz_version:PRIVACY_VERSION,
-
-    p_agb_accepted:$('agbAccepted').checked,
-
-    p_datenschutz_acknowledged:$('privacyAcknowledged').checked
-
-   }
-
-  );
+    p_telefon:$('phone').value.trim()
+   });
+  }
 
   active = true;
 
@@ -1543,7 +1705,7 @@ async function submitRequest(e){
 
   busy = false;
 
-  $('submitRequest').disabled = false;
+  $('submitRequest').disabled = !accountAvailable();
 
   if(active){
 
@@ -1776,9 +1938,11 @@ function confirmJob(){
 function newRequest(){
 
  if(active || busy){
-
   return;
-
+ }
+ if(!legacy && state?.status === 'confirmed' && completionLinked !== true
+    && !window.confirm('Dieser Auftrag ist in diesem Tab möglicherweise noch nicht mit einem Kundenkonto verknüpft. Bei einer neuen Anfrage verlieren Sie den bisherigen Gastzugang. Möchten Sie trotzdem eine neue Anfrage starten?')){
+  return;
  }
 
  try{
@@ -1802,6 +1966,9 @@ function newRequest(){
  }
 
  stop();
+ stopCompletion();
+ completionLinked = null;
+ $('completionCard').hidden = true;
 
  token = null;
  legacy = false;
@@ -1810,6 +1977,8 @@ function newRequest(){
  offset = 0;
 
  $('requestForm').reset();
+ if(accountMode && accountReady && customerProfile) applyAccountContact(customerProfile,true);
+ $('submitRequest').disabled = !accountAvailable();
  $('agbAccepted').checked = false;
  $('privacyAcknowledged').checked = false;
 
@@ -1930,6 +2099,8 @@ try{
   checkStatus();
 
  }
+
+ setupAccount();
 
 }catch(e){
 
