@@ -85,7 +85,7 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 <button id="saveProfile" type="submit" class="full">Profil speichern</button>
 </form>
 <div id="claimPanel" class="info" hidden><h3>Gastanfrage hinzufügen</h3><p class="small">In diesem Browser-Tab gibt es eine Anfrage. Die verifizierte E-Mail-Adresse muss mit der Anfrage übereinstimmen.</p><button id="claim" type="button" class="secondary full" disabled>Auftrag zu meinem Konto hinzufügen</button></div>
-<div class="section"><a class="btn full" id="accountRequest" style="display:block" href="./Kunden.html?konto=1" hidden>Notdienst anfragen</a>
+<div class="section"><a class="btn full" id="accountRequest" style="display:block" href="./Kunden.html?konto=1&amp;neu=1" hidden>Neue Notdienstanfrage</a>
 <p class="small muted" id="accountRequestHint">Speichere zuerst dein Kundenprofil, um mit deinen Kontaktdaten eine Anfrage zu starten.</p></div>
 <a class="btn secondary full" style="display:block" href="./Kunden.html">Als Gast anfragen</a>
 </div>
@@ -101,7 +101,7 @@ const SUPABASE_URL='https://hrrerupphqqtmcnhazud.supabase.co';
 const SUPABASE_KEY='sb_publishable_5n8zeKWNW6FDHGoekFrk5g_c0GEJz5N';
 const GUEST_KEY='nd24_customer_demo_token_v2';
 const $=id=>document.getElementById(id);
-let client,currentEmail='',activeUser=null,profile=null,requestBusy=false,accountBusy=false,epoch=0,resendAt=0,tick=null;
+let client,currentEmail='',activeUser=null,profile=null,requestBusy=false,accountBusy=false,epoch=0,resendAt=0,tick=null,claimAllowed=false,claimCheck=0;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function message(target,text,type=''){let e=$(target);e.textContent=text;e.className='info'+(type?' '+type:'');e.hidden=!text}
 function setMode(mode){for(const id of ['loading','login','account'])$(id).hidden=id!==mode;$('logout').hidden=mode!=='account'}
@@ -117,7 +117,7 @@ function cooldown(){
 }
 function guestToken(){try{const t=sessionStorage.getItem(GUEST_KEY);return typeof t==='string'&&uuid.test(t)?t:null}catch{return null}}
 function loginScreen(){
-  epoch++;activeUser=null;profile=null;accountBusy=false;
+  epoch++;claimCheck++;claimAllowed=false;activeUser=null;profile=null;accountBusy=false;
   $('profileForm').reset();$('jobs').replaceChildren();$('accountEmail').textContent='';
   $('claimPanel').hidden=true;$('claim').disabled=true;$('accountMsg').hidden=true;
   $('accountRequest').hidden=true;$('accountRequestHint').hidden=false;
@@ -145,7 +145,7 @@ async function enterAccount(user){
     const result=await rpc('nd24_get_customer_profile');
     if(run!==epoch)return;
     $('accountEmail').textContent=result.email;
-    fillProfile(result.profile);setMode('account');await loadJobs(run);
+    fillProfile(result.profile);setMode('account');await Promise.all([loadJobs(run),updateClaimPanel(run)]);
   }catch(err){
     if(run!==epoch)return;
     setMode('account');$('accountEmail').textContent='Angemeldet';$('profileForm').hidden=true;
@@ -155,9 +155,30 @@ async function enterAccount(user){
 function fillProfile(p){
   profile=p||null;$('profileForm').hidden=false;
   for(const [id,key] of [['name','kunde_name'],['phone','kunde_telefon'],['address','adresse'],['plz','plz']])$(id).value=p?.[key]||'';
-  $('claimPanel').hidden=!guestToken();$('claim').disabled=!profile||accountBusy;
+  $('claimPanel').hidden=!claimAllowed;$('claim').disabled=!profile||accountBusy||!claimAllowed;
   $('accountRequest').hidden=!profile;
   $('accountRequestHint').hidden=!!profile;
+}
+async function updateClaimPanel(run=epoch){
+ const seq=++claimCheck;
+ claimAllowed=false;
+ $('claimPanel').hidden=true;
+ $('claim').disabled=true;
+ const token=guestToken();
+ if(!activeUser||!token)return;
+ try{
+  const status=await rpc('nd24_customer_job_completion',{p_token:token});
+  if(run!==epoch||seq!==claimCheck||token!==guestToken())return;
+  // A linked job must never be treated as an unclaimed guest request.
+  claimAllowed=status?.linked_to_account===false;
+  $('claimPanel').hidden=!claimAllowed;
+  $('claim').disabled=!profile||accountBusy||!claimAllowed;
+ }catch{
+  // Fail closed; the status cannot be verified. Refresh is available.
+  if(run===epoch&&seq===claimCheck){
+   claimAllowed=false;$('claimPanel').hidden=true;$('claim').disabled=true;
+  }
+ }
 }
 const el=(tag,text,className)=>{const a=document.createElement(tag);if(text!=null)a.textContent=String(text);if(className)a.className=className;return a};
 function date(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'}).format(d)}
@@ -201,7 +222,7 @@ async function accountAction(action,button){
   button.disabled=true;for(const id of ['refresh','claim','saveProfile','logout'])$(id).disabled=true;
   message('accountMsg','');
   try{await action(run)}catch{if(run===epoch)message('accountMsg','Vorgang nicht möglich. Prüfe die Eingaben, deine Anmeldung und gegebenenfalls die E-Mail-Adresse der Gastanfrage.','error')}
-  finally{if(run===epoch){accountBusy=false;button.disabled=false;for(const id of ['refresh','saveProfile','logout'])$(id).disabled=false;$('claim').disabled=!profile}}
+  finally{if(run===epoch){accountBusy=false;button.disabled=false;for(const id of ['refresh','saveProfile','logout'])$(id).disabled=false;$('claim').disabled=!profile||!claimAllowed}}
 }
 $('emailForm').addEventListener('submit',e=>{e.preventDefault();if($('emailForm').reportValidity())sendCode($('email').value)});
 $('resend').addEventListener('click',()=>{if(currentEmail&&Date.now()>=resendAt)sendCode(currentEmail)});
@@ -222,13 +243,13 @@ $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!$('profileForm').reportValidity())return;
   const name=$('name').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim(),plz=$('plz').value.trim();
   if(!name||!phone||Boolean(address)!==Boolean(plz)||(plz&&!/^[0-9]{5}$/.test(plz))){message('accountMsg','Bitte Name und Telefonnummer sowie entweder die vollständige Standardadresse oder keine Standardadresse angeben.','error');return}
-  await accountAction(async run=>{const result=await rpc('nd24_save_customer_profile',{p_name:name,p_telefon:phone,p_adresse:address||null,p_plz:plz||null});if(run!==epoch)return;fillProfile(result.profile);message('accountMsg','Dein Kundenprofil wurde gespeichert.','ok')},$('saveProfile'))
+  await accountAction(async run=>{const result=await rpc('nd24_save_customer_profile',{p_name:name,p_telefon:phone,p_adresse:address||null,p_plz:plz||null});if(run!==epoch)return;fillProfile(result.profile);message('accountMsg','Dein Kundenprofil wurde gespeichert.','ok');await updateClaimPanel(run)},$('saveProfile'))
 });
 $('claim').addEventListener('click',async()=>{
-  const token=guestToken();if(!profile||!token)return;
-  await accountAction(async run=>{await rpc('nd24_claim_customer_job',{p_token:token});if(run!==epoch)return;message('accountMsg','Die Anfrage wurde deinem Kundenkonto hinzugefügt.','ok');await loadJobs(run)},$('claim'));
+  const token=guestToken();if(!profile||!token||!claimAllowed)return;
+  await accountAction(async run=>{await rpc('nd24_claim_customer_job',{p_token:token});if(run!==epoch)return;claimAllowed=false;$('claimPanel').hidden=true;message('accountMsg','Die Anfrage wurde deinem Kundenkonto hinzugefügt.','ok');await Promise.all([loadJobs(run),updateClaimPanel(run)])},$('claim'));
 });
-$('refresh').addEventListener('click',async()=>accountAction(async run=>{const result=await rpc('nd24_get_customer_profile');if(run!==epoch)return;fillProfile(result.profile);await loadJobs(run)},$('refresh')));
+$('refresh').addEventListener('click',async()=>accountAction(async run=>{const result=await rpc('nd24_get_customer_profile');if(run!==epoch)return;fillProfile(result.profile);await Promise.all([loadJobs(run),updateClaimPanel(run)])},$('refresh')));
 $('logout').addEventListener('click',async()=>{
   if(accountBusy)return;
   if(guestToken()&&!confirm('Kundenkonto abmelden? Eine vorhandene Gastanfrage bleibt in diesem Tab erreichbar. Auf gemeinsam genutzten Geräten solltest du nach dem Abmelden auch den Tab schließen.'))return;
