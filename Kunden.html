@@ -14,6 +14,8 @@
 <meta property="og:description" content="Notdienst 24 testen: Gewerk und Postleitzahl auswählen, fiktive Handwerker-Angebote vergleichen und eine Beauftragung simulieren.">
 <meta property="og:url" content="https://hajdarovacdennis.github.io/Handwerker-Notdienst/Kunden.html">
 <meta name="theme-color" content="#17212b">
+<link rel="manifest" href="nd24-kunden-manifest.json">
+<link rel="apple-touch-icon" href="nd24-icon-192.png">
 
 <style>
 :root{
@@ -373,6 +375,22 @@ html.legal-open{overflow:hidden}
 @media(max-width:600px){.completion-hero{grid-template-columns:1fr;gap:16px;padding:18px}.completion-art{grid-row:1}.service-scene{height:148px}.completion-art figcaption{text-align:left}.completion-steps{padding:19px 8px 12px}.completion-step{font-size:11px}.completion-footer{padding:5px 15px 16px}.completion-card h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.service-van,.van-wheel,.scene-road::after,.scene-speed{animation:none!important}}
 
+
+/* Freiwillige, anfragebezogene Benachrichtigungen und Suchentscheidung. */
+.customer-push-panel{margin:0 0 16px;padding:20px;border:1px solid #dfe5ec;border-radius:16px;background:#fff;box-shadow:0 6px 18px #17212b08}
+.customer-push-panel .push-header{display:flex;align-items:flex-start;gap:14px}
+.customer-push-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:13px;background:#fcebed;color:#d71920;font-size:23px}
+.customer-push-panel h2{margin:0 0 5px;font-size:18px;line-height:1.3}
+.customer-push-panel p{margin:6px 0;font-size:14px}
+.customer-push-panel .push-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 0}
+.customer-push-panel .push-actions button{width:auto;min-height:44px}
+.customer-push-panel .push-note{font-size:12px;color:#667085;line-height:1.5}
+.search-decision{border:1px solid #e1e6ec;border-radius:16px;padding:22px;margin:18px 0;background:#f8fafc;text-align:center}
+.search-decision h2{margin:8px 0}
+.search-decision .search-clock{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff1cf;color:#8b6206;font-size:26px;margin:0 auto}
+.search-decision .btn{width:100%;margin-top:8px}
+.search-decision p{font-size:15px}
+@media(max-width:600px){.customer-push-panel{padding:16px}.customer-push-panel .push-actions button{width:100%}.search-decision{padding:16px}}
 </style>
 </head>
 
@@ -388,6 +406,18 @@ html.legal-open{overflow:hidden}
 <main class="wrap" id="main">
 
 <p id="notice" class="notice" role="status" hidden></p>
+<section class="customer-push-panel" id="customerPushPanel" aria-labelledby="customerPushHeading" hidden>
+ <div class="push-header"><div class="customer-push-icon" aria-hidden="true">🔔</div><div>
+  <h2 id="customerPushHeading">Nachricht erhalten, sobald ein Angebot vorliegt</h2>
+  <p id="customerPushDetail"></p>
+ </div></div>
+ <p class="push-note" id="customerPushNote">Freiwillig: Wir speichern das technische Push-Abonnement zur Anfrage auf dem Server für die Zustellung und den geheimen Anfragezugang auf diesem Gerät. Die Seite nutzt ihn zum Wiederöffnen für höchstens 24 Stunden und entfernt den abgelaufenen Zugang beim nächsten Seitenaufruf. Der Browser-Push-Dienst (z. B. Apple, Google oder Mozilla) übermittelt die Nachricht. Aktivieren Sie dies nur auf Ihrem eigenen Gerät. Sie können Push für diese Anfrage jederzeit ausschalten; abgelaufene Gerätedaten werden serverseitig anschließend bereinigt.</p>
+ <div class="push-actions">
+  <button type="button" class="btn" id="customerPushEnable">Benachrichtigungen aktivieren</button>
+  <button type="button" class="btn outline" id="customerPushDisable" hidden>Benachrichtigungen ausschalten</button>
+ </div>
+ <p id="customerPushMessage" role="status" hidden></p>
+</section>
 
 <!-- ANFRAGEFORMULAR -->
 
@@ -563,7 +593,7 @@ html.legal-open{overflow:hidden}
  Die Liste enthält passende und verfügbare Demo-Partner mit gültigen Angeboten. Standardmäßig wird nach dem berechneten Gesamtpreis für eine Arbeitsstunde sortiert; alternativ nach Ankunftszeit. Bei Gleichstand bleibt die übermittelte Reihenfolge erhalten.
  Sie können ein Angebot sofort auswählen
  oder weitere Angebote abwarten.
- Bitte lassen Sie diese Seite geöffnet.
+ Ohne aktivierte Push-Mitteilungen lassen Sie diese Seite bitte geöffnet.
  Nur Testdaten verwenden.
 </p>
 
@@ -659,6 +689,15 @@ html.legal-open{overflow:hidden}
  </div>
 </section>
 <div id="donePartner"></div>
+<section id="searchDecision" class="search-decision" hidden aria-labelledby="searchDecisionTitle">
+ <div class="search-clock" aria-hidden="true">◷</div>
+ <h2 id="searchDecisionTitle">Sollen wir weitersuchen?</h2>
+ <p id="searchDecisionText"></p>
+ <p class="muted" id="searchRound"></p>
+ <button type="button" class="btn" id="extendSearch">Weitere 10 Minuten suchen</button>
+ <button type="button" class="btn outline" id="endSearch">Suche beenden</button>
+ <p class="mini">Es entstehen keine zusätzlichen Gebühren.</p>
+</section>
 
 <div class="actions">
 
@@ -864,6 +903,210 @@ const PREVIOUS_REQUESTS = 'nd24_customer_previous_requests_v1';
 // tokens intact, but do not render their list or controls.
 const SHOW_PREVIOUS_REQUESTS = false;
 const requestUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Kunden-Push: getrennte Registrierung, freiwillig und auf diese Anfrage begrenzt.
+// Ohne Einwilligung bleibt der bisherige, tabgebundene Gastzugang unverändert.
+const CUSTOMER_PUSH_KEY = 'nd24_customer_push_access_v1';
+const CUSTOMER_VAPID = 'BPL8h8HV8mOsUPlY5YI9jFKqxVvQLk2OU-fPndPBF0UhJaJE12kOGLoEp0drwP4Tz_wcJJHqiVwgWIIZ1y24_S0';
+let customerPushBusy=false, customerPushRegistration=null, customerPushChecked=null, customerPushEnabled=null;
+let customerPushMessage='';
+function customerPushSupported(){
+ return typeof navigator!=='undefined' && !!navigator.serviceWorker &&
+  typeof Notification!=='undefined' && typeof PushManager!=='undefined' && window.isSecureContext===true;
+}
+function pushRecords(){
+ try{
+  const raw=window.localStorage.getItem(CUSTOMER_PUSH_KEY);
+  const a=raw?JSON.parse(raw):[];
+  if(!Array.isArray(a))return [];
+  const clean=a.filter(x=>x&&requestUuid.test(x.id||'')&&requestUuid.test(x.token||'')&&
+    typeof x.endpoint==='string'&&Number.isFinite(x.until)&&x.until>Date.now());
+  if(clean.length!==a.length){
+   if(clean.length)window.localStorage.setItem(CUSTOMER_PUSH_KEY,JSON.stringify(clean));
+   else window.localStorage.removeItem(CUSTOMER_PUSH_KEY);
+  }
+  return clean;
+ }catch{return []}
+}
+function writePushRecords(a){
+ if(a.length)window.localStorage.setItem(CUSTOMER_PUSH_KEY,JSON.stringify(a));
+ else window.localStorage.removeItem(CUSTOMER_PUSH_KEY);
+}
+function pushRecord(id){return pushRecords().find(x=>x.id===id)||null}
+function keepPushRecord(record){
+ const current=pushRecords().filter(x=>x.id!==record.id);
+ writePushRecords([record,...current]);
+}
+function forgetPushRecord(id){
+ writePushRecords(pushRecords().filter(x=>x.id!==id));
+}
+function restorePushAccess(){
+ const requested=pageParams.get('push');
+ const home=pageParams.get('push_home')==='1';
+ if(!requested&&!home)return;
+ if(home&&!requested&&(sessionStorage.getItem(STORAGE)||sessionStorage.getItem(OLD_STORAGE)))return;
+ const records=pushRecords();
+ // A UUID in the notification URL alone does not grant access.
+ // Home-screen launch prefers the most recent opt-in on this device.
+ const record=requested&&requestUuid.test(requested)?records.find(x=>x.id===requested):home?records[0]:null;
+ if(record){
+  const existing=sessionStorage.getItem(STORAGE);
+  if(existing!==record.token || sessionStorage.getItem(OLD_STORAGE)){
+   archiveCurrentRequests();
+   sessionStorage.setItem(STORAGE,record.token);
+  }
+ }else if(requested){
+  // Do not accidentally open an unrelated request in this tab. Preserve it in the tab archive.
+  archiveCurrentRequests();
+  message('Der Anfragezugang für diese Benachrichtigung ist auf diesem Gerät nicht mehr gespeichert. Öffnen Sie Ihre ursprüngliche Anfrage oder starten Sie eine neue.');
+ }
+ // Remove routing hints; the secret never appears in a URL.
+ try{
+  const url=new URL(window.location.href);
+  url.searchParams.delete('push');url.searchParams.delete('push_home');
+  window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
+ }catch{}
+}
+function b64bytes(value){
+ const base64=value.replace(/-/g,'+').replace(/_/g,'/');
+ const decoded=atob(base64+'='.repeat((4-base64.length%4)%4));
+ return Uint8Array.from(decoded,c=>c.charCodeAt(0));
+}
+function subscriptionKey(sub,key){
+ const bytes=sub.getKey(key);
+ if(!bytes)throw Error('PUSH_KEY_MISSING');
+ return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function prepareCustomerWorker(){
+ if(!customerPushSupported())return Promise.reject(Error('PUSH_UNAVAILABLE'));
+ if(!customerPushRegistration){
+  customerPushRegistration=(async()=>{
+   const expected=new URL('./Kunden.html',window.location.href).href;
+   const reg=await navigator.serviceWorker.register('./nd24-kunden-sw.js',{scope:'./Kunden.html',updateViaCache:'none'});
+   if(reg.scope!==expected)throw Error('PUSH_SCOPE');
+   const started=Date.now();
+   while(!reg.active||reg.active.state!=='activated'){
+    if(Date.now()-started>10000)throw Error('PUSH_WORKER_NOT_READY');
+    await new Promise(resolve=>setTimeout(resolve,100));
+   }
+   return reg;
+  })().catch(e=>{customerPushRegistration=null;throw e;});
+ }
+ return customerPushRegistration;
+}
+function renderCustomerPush(){
+ const id=state?.id;
+ const record=id&&requestUuid.test(id)?pushRecord(id):null;
+ const pending=!!token&&!legacy&&state?.status==='pending'&&requestUuid.test(id||'');
+ const relevant=pending||!!record;
+ $('customerPushPanel').hidden=!relevant;
+ if(!relevant)return;
+ const supported=customerPushSupported();
+ const permission=supported?Notification.permission:'unsupported';
+ const key=record&&record.id+'|'+record.endpoint;
+ if(customerPushChecked!==key)customerPushEnabled=null;
+ const enabled=!!record&&record.confirmed===true&&permission==='granted'&&customerPushEnabled!==false;
+ $('customerPushHeading').textContent=enabled?'Benachrichtigungen aktiviert':'Nachricht erhalten, sobald ein Angebot vorliegt';
+ $('customerPushDetail').textContent=enabled
+  ? 'Wir informieren Sie beim ersten Angebot und wenn die Suchzeit abläuft.'
+  : !supported
+   ? 'Web-Push ist auf diesem Gerät nicht verfügbar. Auf iPhones/iPads öffnen Sie die zum Home-Bildschirm hinzugefügte Kunden-Web-App. Lassen Sie sonst diese Seite geöffnet.'
+   : permission==='denied'
+    ? 'Benachrichtigungen sind im Browser gesperrt. Ändern Sie die Berechtigung in den Einstellungen oder lassen Sie diese Seite geöffnet.'
+    : 'Aktivieren Sie Push auf diesem persönlichen Gerät, um die Anfrage auch bei geschlossenem Fenster verfolgen zu können.';
+ $('customerPushEnable').hidden=!pending||enabled||!supported||permission==='denied';
+ $('customerPushEnable').disabled=customerPushBusy;
+ $('customerPushDisable').hidden=!record;
+ $('customerPushDisable').disabled=customerPushBusy;
+ $('customerPushNote').hidden=enabled;
+ $('customerPushMessage').textContent=customerPushMessage;
+ $('customerPushMessage').hidden=!customerPushMessage;
+ if(record&&customerPushChecked!==key&&!customerPushBusy){
+  customerPushChecked=key;customerPushEnabled=null;
+  rpc('nd24_customer_push_device_status',{p_token:record.token,p_endpoint:record.endpoint})
+   .then(ok=>{if(customerPushChecked===key){customerPushEnabled=ok===true;renderCustomerPush();}})
+   .catch(()=>{});
+ }
+}
+async function enableCustomerPush(){
+ if(customerPushBusy||legacy||!token||state?.status!=='pending'||!requestUuid.test(state.id||'')||!customerPushSupported())return;
+ const jobId=state.id, access=token;
+ customerPushBusy=true;customerPushMessage='';renderCustomerPush();
+ let entry=null;
+ try{
+  // Permission request is initiated directly by the deliberate button click.
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted')throw Error('PUSH_PERMISSION');
+  const reg=await prepareCustomerWorker();
+  const sub=await reg.pushManager.getSubscription() ||
+    await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64bytes(CUSTOMER_VAPID)});
+  entry={id:jobId,token:access,endpoint:sub.endpoint,until:Date.now()+86400000,confirmed:false};
+  const old=pushRecord(jobId);
+  // If the browser replaced the push endpoint, revoke the old association.
+  if(old&&old.endpoint!==sub.endpoint){
+   await rpc('nd24_customer_push_disable',{p_token:access,p_endpoint:old.endpoint});
+  }
+  // Store the short-lived device-local access before the server may send.
+  // If storage is unavailable, do not register an inaccessible push target.
+  keepPushRecord(entry);
+  const result=await rpc('nd24_customer_push_register',{p_token:access,p_endpoint:sub.endpoint,
+   p_p256dh:subscriptionKey(sub,'p256dh'),p_auth_key:subscriptionKey(sub,'auth')});
+  if(result?.enabled!==true||result.job_id!==jobId||!Number.isFinite(Date.parse(result.expires_at)))throw Error('PUSH_UNCONFIRMED');
+  entry.confirmed=true;entry.until=Math.min(entry.until,Date.parse(result.expires_at));
+  keepPushRecord(entry);customerPushEnabled=true;customerPushChecked=jobId+'|'+entry.endpoint;
+  customerPushMessage='Benachrichtigungen für diese Anfrage sind eingeschaltet.';
+ }catch(e){
+  if(entry){
+   // Best effort to revoke a registration with an uncertain response.
+   try{await rpc('nd24_customer_push_disable',{p_token:access,p_endpoint:entry.endpoint});forgetPushRecord(jobId)}catch{}
+  }
+  customerPushEnabled=false;
+  customerPushMessage='Aktivierung nicht bestätigt. Bitte prüfen Sie die Browserberechtigung und versuchen Sie es erneut. Die Anfrage läuft weiter.';
+ }finally{customerPushBusy=false;renderCustomerPush();}
+}
+async function disableCustomerPush(){
+ const entry=state?.id&&pushRecord(state.id);
+ if(!entry||customerPushBusy)return;
+ customerPushBusy=true;renderCustomerPush();
+ try{
+  const ok=await rpc('nd24_customer_push_disable',{p_token:entry.token,p_endpoint:entry.endpoint});
+  if(ok!==true)throw Error('PUSH_DISABLE_FAILED');
+  forgetPushRecord(entry.id);
+  // Do not unsubscribe the whole browser: other opted-in requests may use it.
+  customerPushEnabled=false;customerPushChecked=null;
+  customerPushMessage='Benachrichtigungen für diese Anfrage sind ausgeschaltet.';
+ }catch{customerPushMessage='Deaktivierung konnte nicht bestätigt werden. Bitte erneut versuchen oder in den Browser-Einstellungen sperren.'}
+ finally{customerPushBusy=false;renderCustomerPush();}
+}
+function renderSearchDecision(data){
+ const timeout=data?.status==='timeout', round=data?.search_round;
+ const canEnd=timeout&&!legacy&&Number.isInteger(round)&&!data.search_closed;
+ const canExtend=canEnd&&data.can_extend===true;
+ $('searchDecision').hidden=!canEnd;
+ $('extendSearch').hidden=!canExtend;
+ $('extendSearch').disabled=busy;
+ $('endSearch').disabled=busy;
+ $('searchDecisionTitle').textContent=canExtend?'Sollen wir weitersuchen?':'Suche beenden';
+ $('searchDecisionText').textContent=canExtend
+   ? 'Aktuell wurde kein Angebot bestätigt. Wir können weitere 10 Minuten nach verfügbaren Betrieben suchen. Ihre Angaben bleiben erhalten.'
+   : 'Es wurde kein Angebot bestätigt. Sie können diese Suche beenden oder eine neue Anfrage starten.';
+ $('searchRound').textContent=Number.isInteger(round)?'Suchrunde '+round+' von 3':'';
+}
+async function changeSearch(extend){
+ if(busy||legacy||!token||state?.status!=='timeout'||state.search_closed||
+    !Number.isInteger(state.search_round)||(extend&&!state.can_extend))return;
+ busy=true;renderSearchDecision(state);message();
+ try{
+  const data=await rpc(extend?'nd24_extend_customer_search':'nd24_end_customer_search',
+    {p_token:token,p_expected_round:state.search_round});
+  selected=null;
+  active=data.status==='pending';
+  if(active){$('consent').checked=false;show('waiting');}
+  display(data);
+ }catch{
+  message('Die Suchentscheidung konnte nicht bestätigt werden. Bitte erneut versuchen.');
+ }finally{busy=false;renderSearchDecision(state);schedule()}
+}
+
 
 function previousRequests(){
  const raw = sessionStorage.getItem(PREVIOUS_REQUESTS);
@@ -1115,6 +1358,8 @@ async function restoreOrStart(){
  // resumes the current request, including the collection and selection phase.
  if(newIntent && !accountMode){
   archiveCurrentRequests();
+ }else if(!newIntent){
+  restorePushAccess();
  }
  token = sessionStorage.getItem(STORAGE);
  if(!token){
@@ -1593,6 +1838,8 @@ function display(data){
  }
 
  state = data;
+ renderCustomerPush();
+ renderSearchDecision(data);
 
  const server = Date.parse(data.server_now);
 
@@ -1622,7 +1869,7 @@ function display(data){
 
     ? 'Demo-Auftrag erfolgreich bestätigt'
 
-    : 'Suche beendet';
+    : data.can_extend===true ? 'Kein Angebot bestätigt' : 'Suche beendet';
 
   $('doneTitle').className =
 
@@ -2278,6 +2525,11 @@ function newRequest(){
  state = null;
  selected = null;
  offset = 0;
+ customerPushMessage = "";
+ customerPushChecked = null;
+ customerPushEnabled = null;
+ renderCustomerPush();
+ renderSearchDecision(null);
 
  $('requestForm').reset();
  if(accountMode && accountReady && customerProfile) applyAccountContact(customerProfile,true);
@@ -2381,6 +2633,11 @@ try{
 
  );
 
+
+ $('customerPushEnable').addEventListener('click',enableCustomerPush);
+ $('customerPushDisable').addEventListener('click',disableCustomerPush);
+ $('extendSearch').addEventListener('click',()=>changeSearch(true));
+ $('endSearch').addEventListener('click',()=>changeSearch(false));
 
  // Bestehende Anfrage wiederherstellen oder explizit neu starten.
  restoreOrStart().catch(e=>{
