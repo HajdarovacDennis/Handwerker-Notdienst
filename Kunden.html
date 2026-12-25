@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -1000,6 +1001,24 @@ function renderCustomerPush(){
  const relevant=pending||!!record;
  $('customerPushPanel').hidden=!relevant;
  if(!relevant)return;
+ // Ein abgeschlossener Auftrag darf nicht weiter als aktives Push-Abo
+ // erscheinen. Den Gerätezugang zur letzten Meldung bis zum Ablauf behalten.
+ // Die globale Browser-Erlaubnis und andere Anfragen bleiben unverändert.
+ const finished=!legacy&&(state?.search_closed===true||state?.status==='confirmed'||
+   (state?.status==='timeout'&&state.can_extend===false));
+ if(finished){
+  customerPushChecked=null;customerPushEnabled=false;
+  $('customerPushHeading').textContent='Benachrichtigungen beendet';
+  $('customerPushDetail').textContent=state.search_closed===true||state.status==='confirmed'
+   ? 'Diese Anfrage ist abgeschlossen. Es werden keine weiteren Benachrichtigungen veranlasst.'
+   : 'Die Suche ist beendet. Die letzte Ablaufbenachrichtigung kann noch eintreffen.';
+  $('customerPushEnable').hidden=true;
+  $('customerPushDisable').hidden=true;
+  $('customerPushNote').hidden=true;
+  $('customerPushMessage').textContent='';
+  $('customerPushMessage').hidden=true;
+  return;
+ }
  const supported=customerPushSupported();
  const permission=supported?Notification.permission:'unsupported';
  const key=record&&record.id+'|'+record.endpoint;
