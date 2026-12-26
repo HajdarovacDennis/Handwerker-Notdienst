@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -600,7 +601,7 @@ footer .footer-inner{max-width:1024px}
 <input id="address"
  required
  maxlength="250"
- autocomplete="off">
+ autocomplete="off" placeholder="z. B. Musterstraße 12a">
 </div>
 <div class="field">
 <label for="plz">Postleitzahl *</label>
@@ -613,6 +614,7 @@ footer .footer-inner{max-width:1024px}
  placeholder="z. B. 80331">
 </div>
 </div>
+<p class="help">Demo: Formatprüfung. Ein Abgleich mit einem Adressverzeichnis erfolgt noch nicht.</p>
 </section>
 
 <section class="request-block" aria-labelledby="requestContactHeading">
@@ -632,7 +634,9 @@ footer .footer-inner{max-width:1024px}
  required
  maxlength="40"
  type="tel"
- autocomplete="off">
+ autocomplete="off"
+ placeholder="z. B. 089 99998 000">
+<span class="help">Mit Vorwahl oder internationalem Ländercode. Die SMS-Bestätigung ist in der Demo noch nicht aktiv.</span>
 </div>
 <div class="field full">
 <label for="email">E-Mail *</label>
@@ -2335,6 +2339,27 @@ async function checkStatus(){
 
 // KUNDENANFRAGE ERSTELLEN
 
+// ND24: lokale Plausibilitätsprüfung. Keine Aussage über Echtheit,
+// Erreichbarkeit oder Übereinstimmung von Straße, Hausnummer und PLZ.
+function nd24NormalizePhone(value){
+ let v=String(value??'').replace(/[\u00a0\u202f]/g,' ').trim();
+ if(v.length<1||v.length>40||!/^[+0-9 ()/ .-]+$/.test(v))return null;
+ v=v.replace(/^(\+49|0049)[ .-]*\(0\)/,'+49').replace(/[ ()/.-]/g,'');
+ if(v.startsWith('00'))v='+'+v.slice(2);
+ else if(v.startsWith('0'))v='+49'+v.slice(1);
+ if(!/^\+[1-9][0-9]{6,14}$/.test(v)||v.startsWith('+49')&&!/^\+49[1-9][0-9]{4,12}$/.test(v))return null;
+ return v;
+}
+function nd24AddressError(address,postcode){
+ const a=String(address??'').replace(/[\u00a0\u202f]/g,' ').trim(), z=String(postcode??'').trim();
+ if(!/^[0-9]{5}$/.test(z)||z==='00000')return 'Bitte eine fünfstellige deutsche PLZ eingeben.';
+ if(a.length<3||a.length>250||/[\u0000-\u001f\u007f-\u009f]/.test(a)||
+    !/\p{L}.*[0-9]+[ ]*[A-Za-z]?(?:[ ]*[-/–][ ]*[0-9]+[ ]*[A-Za-z]?)?$/u.test(a))
+   return 'Bitte Straße und Hausnummer vollständig eingeben.';
+ return '';
+}
+
+
 async function submitRequest(e){
 
  e.preventDefault();
@@ -2349,6 +2374,14 @@ async function submitRequest(e){
 
  if(!['name','email','phone','address','plz','trade','problem'].every(id => $(id).value.trim())){
   message('Bitte füllen Sie alle Pflichtfelder aus.');
+  return;
+ }
+
+ const addressError=nd24AddressError($('address').value,$('plz').value);
+ if(addressError){message(addressError);return;}
+ const normalizedPhone=nd24NormalizePhone($('phone').value);
+ if(!normalizedPhone){
+  message(accountMode?'Bitte korrigieren Sie Ihre Telefonnummer im Kundenkonto.':'Bitte eine plausible Telefonnummer mit Vorwahl eingeben.');
   return;
  }
 
@@ -2409,7 +2442,7 @@ async function submitRequest(e){
     ...args,
     p_name:$('name').value.trim(),
     p_email:$('email').value.trim(),
-    p_telefon:$('phone').value.trim()
+    p_telefon:normalizedPhone
    });
   }
 
