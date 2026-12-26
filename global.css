@@ -1,0 +1,11 @@
+/* Notdienst 24 – gemeinsame Farben und Grundlayout */
+:root {
+  --red: #d71920;
+  --dark: #17212b;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --bg: #f5f7fa;
+  --green: #14804a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--dark); font-family: Arial, sans-serif; }

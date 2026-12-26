@@ -1,0 +1,79 @@
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,Helvetica,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1070px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:800;letter-spacing:-.6px;text-decoration:none;color:var(--dark)}.logo span{color:var(--red)}
+.nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.nav a{font-size:14px;font-weight:700;color:var(--dark)}
+.banner{background:#fff2db;color:#694414;font-size:13px;font-weight:700;text-align:center;padding:9px 16px}
+main{max-width:1070px;margin:auto;padding:34px 24px 54px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 6px 24px #17212b08}
+.auth{max-width:490px;margin:12px auto}.auth h1{font-size:30px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:32px;line-height:1.15;letter-spacing:-.7px}h2{font-size:21px}h3{font-size:17px}
+.muted{color:var(--muted);font-size:14px}.small{font-size:13px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+input,textarea,select{width:100%;border:1px solid #cfd5df;border-radius:8px;padding:12px;font:inherit;color:var(--dark);background:white}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #324a73;outline-offset:3px}
+input[readonly]{background:#f4f6f9}
+.field{margin-bottom:16px}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,.btn{font:700 15px/1.35 Arial,sans-serif;cursor:pointer;border:1px solid transparent;border-radius:9px;background:var(--red);color:white;padding:13px 17px;text-align:center;text-decoration:none}
+button:disabled{opacity:.55;cursor:not-allowed}.full{width:100%}.secondary{background:white;color:var(--dark);border-color:#ccd3dc}.plain{background:transparent;color:var(--dark);border:none;padding:9px 0;text-decoration:underline}
+#otp{font-size:29px;font-weight:700;letter-spacing:7px;text-align:center;font-variant-numeric:tabular-nums}
+.info{padding:12px 14px;border:1px solid #e1e5eb;border-radius:9px;background:#f8fafc;color:#344054;margin:14px 0;overflow-wrap:anywhere}
+.info.error{background:#fff0f0;border-color:#ffc9c9;color:#9b1c1c}.info.ok{background:#e8f7ed;border-color:#c3e9ce;color:#14643a}
+details{margin-top:16px;color:var(--muted);font-size:13px}summary{cursor:pointer;font-weight:700;color:var(--dark)}
+details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted);text-align:center;padding:14px}
+.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:23px}
+.layout{display:grid;grid-template-columns: minmax(0,350px) minmax(0,1fr);gap:20px;align-items:start}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.section{margin-top:20px}
+.jobs{display:grid;gap:12px}.job{border:1px solid var(--line);border-radius:12px;padding:18px;overflow-wrap:anywhere}
+.job-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:12px;font-weight:bold;padding:5px 9px;border-radius:50px;background:#edf0f4;color:#344054}
+.pill.complete{background:#e5f6eb;color:var(--green)}.pill.live{background:#fff2db;color:#694414}
+.job p{font-size:14px;white-space:pre-wrap}.job h3{margin:0}.review{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.review label{margin-top:8px}
+.review textarea{min-height:84px;resize:vertical}.empty{padding:22px;border:1px dashed #cfd5df;border-radius:10px;text-align:center;color:var(--muted)}
+@media(max-width:720px){main{padding:24px 15px}.bar{padding:14px 16px}.layout{grid-template-columns:1fr}.card{padding:20px}.auth{margin:0 auto}.heading h1{font-size:27px}}
+/* Neue Bewertungsoberfläche: native Radios, klare Berührungsflächen, keine Vorauswahl. */
+.review{border:1px solid #e0e6ed;border-radius:16px;padding:20px;margin-top:18px;background:linear-gradient(145deg,#fafbfd,#fff 60%);box-shadow:0 5px 18px #17212b06}
+.review h3{font-size:19px;letter-spacing:-.25px;margin:0 0 5px}
+.review .review-intro{font-size:13px;color:var(--muted);margin:0 0 16px}
+.review fieldset{margin:0 0 16px;padding:0;border:0;min-width:0}
+.review legend{font-size:14px;font-weight:700;margin-bottom:9px;padding:0;color:var(--dark)}
+.review .rating-stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.review .rating-option{position:relative;display:grid;place-items:center;min-height:55px;border:1px solid #e0e5eb;border-radius:11px;background:#fff;cursor:pointer;margin:0;transition:background .16s,border-color .16s,transform .12s}
+.review .rating-option:active,.review .solve-option:active{transform:scale(.97)}
+.review .rating-option .rating-star{font-family:Arial,Helvetica,sans-serif;font-size:clamp(25px,4vw,36px);line-height:1;color:#aab4c0;display:block}
+.review .rating-option.is-selected{background:#fff6dc;border-color:#edcf82}
+.review .rating-option.is-selected .rating-star{color:#bd830b}
+.review .rating-option:focus-within,.review .solve-option:focus-within{outline:2px solid #324a73;outline-offset:3px}
+.review .rating-radio{position:absolute;opacity:0;width:1px;height:1px;padding:0;margin:0;pointer-events:none}
+.review .rating-value{color:var(--muted);font-size:12px;min-height:18px;text-align:center;margin:8px 0 0}
+.review .rating-value.has-value{font-weight:700;color:#704b0b}
+.review .solve-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.review .solve-option{display:flex;align-items:center;justify-content:center;gap:9px;position:relative;border:1px solid #dfe5ec;border-radius:11px;background:white;padding:13px 10px;min-height:53px;cursor:pointer;margin:0;font-size:14px;transition:background .16s,border-color .16s,transform .12s}
+.review .solve-option.is-selected{background:#edf3f7;border:2px solid #344d63;padding:12px 9px}
+.solve-mark{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1px solid #dbe1e8;border-radius:50%;font-size:17px;color:#536579;background:#f6f8fa}
+.solve-option.is-selected .solve-mark{background:#344d63;color:#fff;border-color:#344d63}
+.review .review-comment{display:block;font-size:14px;margin:0 0 14px}
+.review .review-comment textarea{display:block;min-height:92px;margin-top:7px;border-radius:11px;border-color:#dbe1e8;font-size:15px;font-weight:400;padding:13px;resize:vertical}
+.review .review-comment small{font-weight:400;color:var(--muted)}
+.review .review-submit{border-radius:12px;font-size:15px;min-height:48px;box-shadow:0 5px 12px #d7192018}
+.review .review-error{font-size:13px;font-weight:600;color:#9b1c1c;margin:0 0 12px}
+.review-receipt{margin-top:16px;padding:15px;border:1px solid #d7eadc;border-radius:12px;background:#f3faf5}
+.review-receipt-head{font-size:13px;font-weight:700;color:#166c44;margin-bottom:7px}
+.review-receipt-stars{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.review-receipt-stars .star-display{font-size:23px;color:#bd830b;letter-spacing:1.5px;line-height:1.3}
+.review-receipt-stars strong{font-size:14px;color:#344054}
+.review-receipt .review-receipt-note{margin:7px 0 0;color:#475467;font-size:13px}
+@media(hover:hover){.review .rating-option:hover,.review .solve-option:hover{border-color:#b3bfc9;transform:translateY(-1px)}.review .rating-option.is-selected:hover{border-color:#ceab55}}
+@media(max-width:420px){.review{padding:14px}.review .rating-stars{gap:4px}.review .rating-option{min-height:49px}.review .solve-option{gap:6px;padding:12px 7px}.review .solve-option.is-selected{padding:11px 6px}}
+@media(prefers-reduced-motion:reduce){.review .rating-option,.review .solve-option{transition:none!important;transform:none!important}}
+
+/* Freiwillige Sichtbarkeit der Bewertung, klar getrennt von der Bewertung selbst. */
+.review .publish-choice{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:600;line-height:1.45;border:1px solid #e0e5eb;border-radius:11px;background:#f7f9fb;margin:0 0 15px;padding:12px;color:#344054}
+.review .review-actions{display:grid;gap:8px}.review .review-actions .secondary{box-shadow:none}
+.review-publication{border-top:1px solid #dbebe0;margin-top:13px;padding-top:12px}
+.review-publication p{margin:0 0 9px!important;font-size:13px;color:#475467}
+.review-publication .publication-badge{display:inline-block;padding:4px 9px;border-radius:30px;background:#edf0f3;color:#344054;font-size:12px;font-weight:700;margin-bottom:8px}
+.review-publication .publication-badge.is-public{background:#dcefe1;color:#166c44}
+.review-publication button{width:100%;font-size:13px;border-radius:9px}
+.review-receipt-comment{white-space:pre-wrap;overflow-wrap:anywhere;color:#344054;font-size:14px;margin:10px 0 0}
