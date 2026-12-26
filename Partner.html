@@ -62,6 +62,14 @@ input,select{width:100%;padding:11px;border:1px solid #ccd2dc;border-radius:6px;
 .btn.danger-outline{background:#fff;color:#a61b1b;border:1px solid #d71920}
 .btn.danger-outline:hover:not(:disabled){background:#fff0f0}
 .status[hidden]{display:none}
+/* Passwortwiederherstellung: dieselbe Gestaltung wie der Partnerbereich. */
+.reset-link{display:inline-block;background:none;border:0;color:#1750a3;font:inherit;font-weight:bold;text-decoration:underline;padding:10px 0;cursor:pointer}
+.reset-link:focus-visible{outline:2px solid #1750a3;outline-offset:3px}
+.reset-panel{max-width:620px;margin-inline:auto}
+.reset-panel h2{margin-top:0}
+.reset-panel .btn{min-height:44px}
+.reset-panel a.btn{display:inline-block;text-decoration:none}
+@media(max-width:600px){.reset-panel .btn{display:block;width:100%;margin:8px 0;text-align:center}.reset-link{min-height:44px}}
 button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
 
 /* AUFTRAGSREITER UND TAGESHISTORIE */
@@ -587,6 +595,11 @@ autocomplete="current-password"
 placeholder="Mindestens 8 Zeichen">
 </div>
 
+<button id="forgotPasswordBtn" class="reset-link" type="button">
+Passwort vergessen?
+</button>
+
+<div>
 <button class="btn" id="loginBtn" type="button">
 Anmelden
 </button>
@@ -594,6 +607,7 @@ Anmelden
 <button class="btn secondary" id="signupBtn" type="button">
 Neuen Betrieb registrieren
 </button>
+</div>
 
 <p>
 <small>
@@ -601,6 +615,39 @@ Bitte verwende ein sicheres Passwort und teile es niemals mit anderen.
 </small>
 </p>
 
+</section>
+
+<!-- PASSWORTWIEDERHERSTELLUNG -->
+<section id="resetRequestView" class="panel reset-panel hidden">
+<h2>Passwort vergessen?</h2>
+<p class="muted">Gib die E-Mail-Adresse deines Partnerkontos ein. Wir senden dir einen Link, mit dem du ein neues Passwort festlegen kannst.</p>
+<form id="resetRequestForm">
+<div class="field">
+<label for="resetEmail">E-Mail-Adresse</label>
+<input id="resetEmail" type="email" autocomplete="email" required placeholder="name@betrieb.de">
+</div>
+<div id="resetRequestMessage" class="status" role="status" aria-live="polite" hidden></div>
+<button class="btn" id="resetRequestBtn" type="submit">Rücksetzlink anfordern</button>
+<button class="btn secondary" id="resetBackBtn" type="button">Zurück zur Anmeldung</button>
+</form>
+</section>
+
+<section id="recoveryView" class="panel reset-panel hidden">
+<h2>Neues Passwort festlegen</h2>
+<div id="recoveryMessage" class="status" role="status" aria-live="polite">Dein Rücksetzlink wird geprüft …</div>
+<form id="recoveryForm" hidden>
+<p class="muted">Wähle ein neues Passwort mit mindestens 8 Zeichen.</p>
+<div class="field">
+<label for="recoveryPassword">Neues Passwort</label>
+<input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required disabled>
+</div>
+<div class="field">
+<label for="recoveryRepeat">Neues Passwort wiederholen</label>
+<input id="recoveryRepeat" type="password" autocomplete="new-password" minlength="8" required disabled>
+</div>
+<button class="btn" id="recoverySaveBtn" type="submit" disabled>Passwort speichern</button>
+</form>
+<p><a href="Partner.html" class="btn secondary">Zur Partner-Anmeldung</a></p>
 </section>
 
 <!-- BETRIEBSDATEN -->
@@ -1082,8 +1129,32 @@ if(!window.supabase){
 
 }
 
-const client =
-window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+// Den Rücksetzlink vor der SDK-Initialisierung erkennen: Das SDK entfernt
+// die URL-Fragmente nach erfolgreicher Authentifizierung.
+const initialAuthUrl = new URL(window.location.href || (window.location.origin + window.location.pathname));
+const initialAuthFragment = new URL('https://localhost/?'+initialAuthUrl.hash.slice(1)).searchParams;
+const initialRecoveryType = initialAuthFragment.get('type') === 'recovery';
+let recoveryMode = initialAuthUrl.searchParams.get('reset') === '1' || initialRecoveryType;
+const initialRecoveryError = recoveryMode && (
+ initialAuthFragment.has('error') || initialAuthFragment.has('error_code') ||
+ initialAuthUrl.searchParams.has('error') || initialAuthUrl.searchParams.has('error_code')
+);
+// Eine Wiederherstellung benutzt ausschließlich eine flüchtige Sitzung.
+// Die normale Partner-/Verwaltungsanmeldung wird nicht überschrieben.
+const client = recoveryMode
+ ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+    auth:{storageKey:'nd24-partner-recovery-v1',persistSession:false,
+      autoRefreshToken:false,detectSessionInUrl:true,flowType:'implicit'}
+   })
+ : window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let recoveryEventSeen=false;
+let recoveryUserId=null;
+let recoveryReady=false;
+let recoveryComplete=false;
+let recoveryChecking=false;
+let recoveryBusy=false;
+let resetRequestBusy=false;
+let lastResetRequestAt=0;
 
 const $ = id => document.getElementById(id);
 
@@ -1779,6 +1850,8 @@ function showView(view){
  $('authView').classList.toggle(
   'hidden',view!=='auth'
  );
+ $('resetRequestView').classList.toggle('hidden',view!=='resetRequest');
+ $('recoveryView').classList.toggle('hidden',view!=='recovery');
 
  $('profileView').classList.toggle(
   'hidden',view!=='profile'
@@ -3573,7 +3646,7 @@ async function loadPartnerOnce(){
 
 async function enterAuthenticatedArea(user){
 
- if(authBusy||accountDeleteBusy)return;
+ if(recoveryMode||authBusy||accountDeleteBusy)return;
 
  authBusy=true;
 
@@ -4529,6 +4602,156 @@ async function setOnline(isOnline){
  await refreshAllJobs();
 
 }
+
+
+// PASSWORTWIEDERHERSTELLUNG
+function showResetMessage(id,text,type=''){
+ const el=$(id);
+ el.textContent=text;
+ el.className='status'+(type?' '+type:'');
+ el.hidden=!text;
+}
+
+$('forgotPasswordBtn').addEventListener('click',()=>{
+ if(recoveryMode)return;
+ $('resetEmail').value=$('email').value.trim();
+ $('password').value='';
+ showResetMessage('resetRequestMessage','');
+ message('');
+ showView('resetRequest');
+ $('resetEmail').focus();
+});
+
+$('resetBackBtn').addEventListener('click',()=>{
+ if(resetRequestBusy)return;
+ showView('auth');
+ message('Bitte melde dich mit deinem Partnerzugang an.');
+ $('email').focus();
+});
+
+$('resetRequestForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(recoveryMode||resetRequestBusy)return;
+ const email=$('resetEmail').value.trim();
+ if(!email||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)){
+  showResetMessage('resetRequestMessage','Bitte gib eine gültige E-Mail-Adresse ein.','error');
+  $('resetEmail').focus();
+  return;
+ }
+ if(lastResetRequestAt && Date.now()-lastResetRequestAt<60000){
+  showResetMessage('resetRequestMessage','Bitte warte mindestens 60 Sekunden, bevor du einen weiteren Link anforderst.');
+  return;
+ }
+ resetRequestBusy=true;
+ $('resetRequestBtn').disabled=true;
+ $('resetBackBtn').disabled=true;
+ try{
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+   redirectTo:window.location.origin+window.location.pathname+'?reset=1'
+  });
+  // Neutrale Rückmeldung, keine Bestätigung, dass ein Konto existiert.
+  if(error && (error.status===429 || error.code==='over_email_send_rate_limit' || error.code==='over_request_rate_limit')){
+   lastResetRequestAt=Date.now();
+   showResetMessage('resetRequestMessage','Bitte warte etwas, bevor du erneut einen Link anforderst.');
+  }else if(error && (error.status>=500 || !error.status)){
+   showResetMessage('resetRequestMessage','Die Anfrage konnte gerade nicht verarbeitet werden. Bitte versuche es später erneut.','error');
+  }else{
+   lastResetRequestAt=Date.now();
+   showResetMessage('resetRequestMessage','Falls zu dieser E-Mail-Adresse ein Konto besteht, erhältst du einen Rücksetzlink. Prüfe auch deinen Spam-Ordner.','success');
+  }
+ }catch{
+  showResetMessage('resetRequestMessage','Die Anfrage konnte gerade nicht verarbeitet werden. Bitte versuche es später erneut.','error');
+ }finally{
+  resetRequestBusy=false;
+  $('resetRequestBtn').disabled=false;
+  $('resetBackBtn').disabled=false;
+ }
+});
+
+function paintRecoveryForm(ready){
+ $('recoveryForm').hidden=!ready;
+ $('recoveryPassword').disabled=!ready||recoveryBusy;
+ $('recoveryRepeat').disabled=!ready||recoveryBusy;
+ $('recoverySaveBtn').disabled=!ready||recoveryBusy;
+}
+
+function recoveryInvalid(){
+ recoveryReady=false;
+ recoveryUserId=null;
+ paintRecoveryForm(false);
+ showResetMessage('recoveryMessage','Dieser Rücksetzlink ist ungültig oder abgelaufen. Kehre zur Anmeldung zurück und fordere einen neuen Link an.','error');
+}
+
+function openRecoveryView(){
+ recoveryMode=true;
+ stopJobsRefresh();
+ currentUser=null;
+ partner=null;
+ showView('recovery');
+ message('');
+}
+
+async function prepareRecovery(session){
+ if(!recoveryMode||recoveryComplete||recoveryChecking||recoveryReady)return;
+ if(initialRecoveryError||!session?.user?.id||!(initialRecoveryType||recoveryEventSeen)){
+  recoveryInvalid();
+  return;
+ }
+ recoveryChecking=true;
+ try{
+  const {data,error}=await client.auth.getUser();
+  if(error||data?.user?.id!==session.user.id){recoveryInvalid();return;}
+  recoveryUserId=session.user.id;
+  recoveryReady=true;
+  paintRecoveryForm(true);
+  showResetMessage('recoveryMessage','Rücksetzlink bestätigt. Du kannst jetzt ein neues Passwort festlegen.');
+  $('recoveryPassword').focus();
+ }catch{recoveryInvalid();}
+ finally{recoveryChecking=false;}
+}
+
+$('recoveryForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!recoveryMode||!recoveryReady||recoveryBusy||recoveryComplete||!recoveryUserId)return;
+ const password=$('recoveryPassword').value;
+ if(password.length<8){
+  showResetMessage('recoveryMessage','Dein Passwort muss mindestens 8 Zeichen haben.','error');
+  $('recoveryPassword').focus();return;
+ }
+ if(password!==$('recoveryRepeat').value){
+  showResetMessage('recoveryMessage','Die beiden Passwörter stimmen nicht überein.','error');
+  $('recoveryRepeat').focus();return;
+ }
+ recoveryBusy=true;
+ paintRecoveryForm(true);
+ try{
+  const verified=await client.auth.getUser();
+  if(verified.error||verified.data?.user?.id!==recoveryUserId){recoveryInvalid();return;}
+  const {error}=await client.auth.updateUser({password});
+  if(error){
+   if(error.code==='session_not_found'||error.code==='refresh_token_not_found'||error.status===401){recoveryInvalid();return;}
+   showResetMessage('recoveryMessage','Das Passwort konnte nicht gespeichert werden. Wähle ein anderes, sicheres Passwort oder fordere einen neuen Rücksetzlink an.','error');return;
+  }
+  recoveryComplete=true;
+  recoveryReady=false;
+  recoveryUserId=null;
+  $('recoveryPassword').value='';
+  $('recoveryRepeat').value='';
+  paintRecoveryForm(false);
+  // Refresh-Tokens anderer Sitzungen desselben Auth-Kontos widerrufen.
+  // Die URL-Sitzung selbst wird nicht dauerhaft auf diesem Gerät gespeichert.
+  let logoutFailed=false;
+  try{const result=await client.auth.signOut({scope:'global'});logoutFailed=!!result.error;}catch{logoutFailed=true;}
+  showResetMessage('recoveryMessage',logoutFailed
+   ?'Dein Passwort wurde geändert. Die Abmeldung anderer Sitzungen konnte nicht bestätigt werden. Kehre zur Anmeldung zurück.'
+   :'Dein Passwort wurde erfolgreich geändert. Kehre zur Partner-Anmeldung zurück und verwende dein neues Passwort.','success');
+ }catch{
+  showResetMessage('recoveryMessage','Die Änderung konnte nicht bestätigt werden. Bitte überprüfe dein neues Passwort bei der Anmeldung oder fordere einen neuen Link an.','error');
+ }finally{
+  recoveryBusy=false;
+  paintRecoveryForm(recoveryReady&&!recoveryComplete);
+ }
+});
 
 
 // PARTNER ANMELDEN
@@ -6375,82 +6598,54 @@ $('deleteAccountBtn').addEventListener(
 // ENDE ND24 – PUSH-BENACHRICHTIGUNGEN
  
  
- // SITZUNG PRÜFEN
-
-(async()=>{
-
- const {data,error}=await client.auth.getSession();
-
- if(error){
-
-  message(
-
-   'Anmeldestatus konnte nicht geprüft werden: '+
-
-   error.message,
-
-   'error'
-
-  );
-
-  return;
-
- }
-
- await enterAuthenticatedArea(
-
-  data.session?.user||null
-
- );
-
-})();
-
-
-// AUTH-EREIGNISSE
-
+ // AUTH-EREIGNISSE (vor der Sitzungsprüfung registrieren)
 client.auth.onAuthStateChange((event,session)=>{
-
- if(
-
-  event==='SIGNED_IN'&&
-
-  session?.user&&
-
-  session.user.id!==currentUser?.id
-
- ){
-
-  setTimeout(
-
-   ()=>enterAuthenticatedArea(session.user),
-
-   0
-
-  );
-
+ if(event==='PASSWORD_RECOVERY'){
+  recoveryEventSeen=true;
+  openRecoveryView();
+  setTimeout(()=>prepareRecovery(session),0);
+  return;
  }
-
+ if(recoveryMode){
+  if(event==='SIGNED_OUT'&&!recoveryComplete&&!recoveryBusy){
+   recoveryInvalid();
+  }
+  // SIGNED_IN darf in dieser Ansicht niemals ein Dashboard öffnen.
+  return;
+ }
+ if(event==='SIGNED_IN'&&session?.user&&session.user.id!==currentUser?.id){
+  setTimeout(()=>enterAuthenticatedArea(session.user),0);
+ }
  if(event==='SIGNED_OUT'){
-
   resetPostcodes();
-
   resetOffers();
-
   resetPrices();
-
   clearAssignedJobs();
-
-  setTimeout(
-
-   ()=>enterAuthenticatedArea(null),
-
-   0
-
-  );
-
+  setTimeout(()=>enterAuthenticatedArea(null),0);
  }
-
 });
+
+// SITZUNG PRÜFEN
+if(recoveryMode)openRecoveryView();
+(async()=>{
+ try{
+  const {data,error}=await client.auth.getSession();
+  if(recoveryMode){
+   if(error){recoveryInvalid();return;}
+   // Das Recovery-Event kann vom SDK noch unmittelbar nach getSession eintreffen.
+   await prepareRecovery(data?.session);
+   return;
+  }
+  if(error){
+   message('Anmeldestatus konnte nicht geprüft werden: '+error.message,'error');
+   return;
+  }
+  await enterAuthenticatedArea(data.session?.user||null);
+ }catch{
+  if(recoveryMode)recoveryInvalid();
+  else message('Anmeldestatus konnte nicht geprüft werden. Bitte lade die Seite erneut.','error');
+ }
+})();
 
 })();
 
