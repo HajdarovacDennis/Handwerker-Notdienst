@@ -303,27 +303,42 @@ function watchingSearchClosure(){
    &&Number.isFinite(Date.parse(state.close_deadline));
 }
 let cancelRunning=false;
+let statusGeneration=0,checkingStatus=false;
 async function cancelOpenRequest(id){
  const note=$(id+'Error');
- const warn=text=>{note.hidden=false;note.textContent=text;note.style && (note.style.color='#a61b1b');};
+ const warn=text=>{note.hidden=false;note.textContent=text;note.setAttribute('role','alert');};
  if(cancelRunning||legacy||!token||state?.status!=='pending'||!Number.isInteger(state.search_round))return;
- if(busy){warn('Der Status wird aktualisiert. Bitte gleich erneut versuchen.');return;}
+ if(busy&&!checkingStatus){warn('Eine andere Aktion läuft. Bitte gleich erneut versuchen.');return;}
  if(!window.confirm('Anfrage wirklich abbrechen? Die Suche endet und alle Angebote verfallen. Es entstehen keine Kosten.'))return;
- const round=state.search_round;
- cancelRunning=true;busy=true;clearTimeout(poll);
+ const round=state.search_round,access=token;
+ statusGeneration++;checkingStatus=false;cancelRunning=true;busy=true;stop();
+ $('offerList').inert=true;
  $('confirm').disabled=true;$('back').disabled=true;
- renderSearchDecision(state);note.hidden=true;
+ renderSearchDecision(state);
+ warn('Abbruch wird bestätigt …');
+ let result,code='';
  try{
-  const result=await rpc('nd24_cancel_open_search',{p_token:token,p_expected_round:round});
-  if(!['pending','confirmed','timeout'].includes(result?.status))throw Error();
+  try{
+   result=await rpc('nd24_cancel_open_search',{p_token:access,p_expected_round:round});
+   if(!['pending','confirmed','timeout'].includes(result?.status))throw Error();
+  }catch(error){
+   code=/^[A-Z0-9_]{3,24}$/.test(error?.code||'')?' ('+error.code+')':'';
+   warn('Abbruch noch nicht bestätigt. Status wird geprüft …');
+   result=await rpc('nd24_customer_offers_status',{p_token:access});
+   if(!['pending','confirmed','timeout'].includes(result?.status))throw Error();
+  }
   selected=null;$('consent').checked=false;
+  note.hidden=true;
   display(result);
-  if(result.status==='pending')$('cancelListError').textContent='Die Suchrunde hat gewechselt. Bitte prüfen Sie Ihre Anfrage erneut.';
-  if(result.status==='pending')$('cancelListError').hidden=false;
+  if(result.status==='pending'){
+   $('cancelListError').textContent=(result.search_round!==round?'Die Suchrunde hat gewechselt.':'Anfrage noch offen. Abbruch nicht bestätigt'+code+'.')+' Bitte erneut abbrechen.';
+   $('cancelListError').hidden=false;
+  }
  }catch{
-  warn('Abbruch nicht bestätigt. Bitte prüfen Sie den aktuellen Status und versuchen Sie es erneut.');
+  warn('Status unklar'+code+'. Die Anfrage kann noch aktiv sein. Die Verbindung wird erneut geprüft.');
  }finally{
-  cancelRunning=false;busy=false;$('confirm').disabled=false;$('back').disabled=false;
+  cancelRunning=false;busy=false;$('offerList').inert=false;
+  $('confirm').disabled=false;$('back').disabled=false;
   renderSearchDecision(state);schedule();
  }
 }
@@ -522,7 +537,7 @@ function setCompletionStage(stage,reviewed=false){
  const eta=Number(offer?.ankunft_minuten);
  const showEta=pos===0&&Number.isFinite(eta)&&eta>0;
  $('completionEta').hidden=!showEta;
- $('completionEta').textContent=showEta?'Ankunft laut Angebot: ca. '+eta+' Min. ab Angebotsabgabe':'';
+ $('completionEta').textContent=showEta?arrivalLabel(offer):'';
 
  for(const [i,id] of ['stepConfirmed','stepWorking','stepCompleted'].entries()){
   const step=$(id);
@@ -796,6 +811,25 @@ function calc(o){
 
 // ANGEBOTSKARTE ERSTELLEN
 
+function plannedArrival(offer){
+ const start=Date.parse(offer?.angebot_erstellt_am);
+ const minutes=Number(offer?.ankunft_minuten);
+ return Number.isFinite(start)&&Number.isInteger(minutes)&&minutes>=1&&minutes<=1440
+  ?start+minutes*60000:null;
+}
+function arrivalLabel(offer){
+ const time=plannedArrival(offer);
+ if(time===null)return 'Ankunft ca. '+offer.ankunft_minuten+' Min. ab Angebotsabgabe';
+ const date=new Date(time);
+ return 'Geplante Ankunft: '+date.toLocaleDateString('de-DE',{timeZone:'Europe/Berlin'})+
+  ' · '+date.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' Uhr';
+}
+function compareArrival(a,b){
+ const x=plannedArrival(a),y=plannedArrival(b);
+ if(x===null&&y===null)return Number(a.ankunft_minuten)-Number(b.ankunft_minuten);
+ return (x??Infinity)-(y??Infinity);
+}
+
 function offerCard(o,actions=false){
 
  const card = el('article',null,'offer');
@@ -808,14 +842,9 @@ function offerCard(o,actions=false){
 
  if(o.ankunft_minuten != null){
 
-  card.append(
-   el(
-    'p',
-    'Ankunft ca. ' +
-    o.ankunft_minuten +
-    ' Min. ab Angebotsabgabe'
-   )
-  );
+  const etaLine=el('p');
+  etaLine.append(el('strong',arrivalLabel(o)));
+  card.append(etaLine);
 
  }
 
@@ -967,8 +996,7 @@ function renderOffers(){
 
    $('sort').value === 'arrival'
 
-   ? Number(a.ankunft_minuten) -
-     Number(b.ankunft_minuten)
+   ? compareArrival(a,b)
 
    : (calc(a)?.total ?? Infinity) -
      (calc(b)?.total ?? Infinity)
@@ -1020,6 +1048,7 @@ function renderOffers(){
 // COUNTDOWN
 
 function updateClock(){
+ if(cancelRunning)return;
 
  const end = Date.parse(
 
@@ -1326,6 +1355,7 @@ async function rpc(name,args){
 // AUTOMATISCHE AKTUALISIERUNG
 
 function schedule(){
+ if(cancelRunning)return;
 
  clearTimeout(poll);
 
@@ -1359,6 +1389,7 @@ async function checkStatus(){
 
  }
 
+ const generation=statusGeneration;checkingStatus=true;
  busy = true;
 
  try{
@@ -1377,11 +1408,13 @@ async function checkStatus(){
 
   );
 
+  if(generation!==statusGeneration)return;
   message();
 
   display(data);
 
  }catch(e){
+  if(generation!==statusGeneration)return;
 
   if(
 
@@ -1415,6 +1448,8 @@ async function checkStatus(){
   }
 
  }finally{
+  if(generation!==statusGeneration)return;
+  checkingStatus=false;
 
   busy = false;
   renderSearchDecision(state);
@@ -1848,6 +1883,7 @@ async function submitRequest(e){
 // ANGEBOT AUSWÄHLEN
 
 function chooseOffer(id){
+ if(cancelRunning)return;
 
  if(!active){
 
@@ -1946,6 +1982,7 @@ async function action(name,args){
 // ANGEBOT ABLEHNEN
 
 function rejectOffer(id){
+ if(cancelRunning)return;
 
  if(
 
@@ -1995,6 +2032,7 @@ function rejectOffer(id){
 // AUFTRAG BESTÄTIGEN UND DEMO-ZAHLUNG
 
 function confirmJob(){
+ if(cancelRunning)return;
 
  if(!active || !$('consent').checked){
 
