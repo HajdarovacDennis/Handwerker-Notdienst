@@ -302,7 +302,37 @@ function watchingSearchClosure(){
  return !legacy&&!!token&&state?.status==='timeout'&&state.search_closed===false
    &&Number.isFinite(Date.parse(state.close_deadline));
 }
+let cancelRunning=false;
+async function cancelOpenRequest(id){
+ const note=$(id+'Error');
+ const warn=text=>{note.hidden=false;note.textContent=text;note.style && (note.style.color='#a61b1b');};
+ if(cancelRunning||legacy||!token||state?.status!=='pending'||!Number.isInteger(state.search_round))return;
+ if(busy){warn('Der Status wird aktualisiert. Bitte gleich erneut versuchen.');return;}
+ if(!window.confirm('Anfrage wirklich abbrechen? Die Suche endet und alle Angebote verfallen. Es entstehen keine Kosten.'))return;
+ const round=state.search_round;
+ cancelRunning=true;busy=true;clearTimeout(poll);
+ $('confirm').disabled=true;$('back').disabled=true;
+ renderSearchDecision(state);note.hidden=true;
+ try{
+  const result=await rpc('nd24_cancel_open_search',{p_token:token,p_expected_round:round});
+  if(!['pending','confirmed','timeout'].includes(result?.status))throw Error();
+  selected=null;$('consent').checked=false;
+  display(result);
+  if(result.status==='pending')$('cancelListError').textContent='Die Suchrunde hat gewechselt. Bitte prüfen Sie Ihre Anfrage erneut.';
+  if(result.status==='pending')$('cancelListError').hidden=false;
+ }catch{
+  warn('Abbruch nicht bestätigt. Bitte prüfen Sie den aktuellen Status und versuchen Sie es erneut.');
+ }finally{
+  cancelRunning=false;busy=false;$('confirm').disabled=false;$('back').disabled=false;
+  renderSearchDecision(state);schedule();
+ }
+}
 function renderSearchDecision(data){
+ const cancelable=!legacy&&data?.status==='pending'&&Number.isInteger(data.search_round);
+ for(const id of ['cancelList','cancelReview']){
+  $(id+'Box').hidden=!cancelable;
+  $(id).disabled=cancelRunning;
+ }
  const timeout=data?.status==='timeout', round=data?.search_round;
  const canEnd=timeout&&!legacy&&Number.isInteger(round)&&!data.search_closed;
  const canExtend=canEnd&&data.can_extend===true;
@@ -2198,6 +2228,7 @@ try{
  $('customerPushEnable').addEventListener('click',enableCustomerPush);
  $('customerPushDisable').addEventListener('click',disableCustomerPush);
  $('extendSearch').addEventListener('click',()=>changeSearch(true));
+ for(const id of ['cancelList','cancelReview'])$(id).addEventListener('click',()=>cancelOpenRequest(id));
  $('endSearch').addEventListener('click',()=>changeSearch(false));
 
  // Bestehende Anfrage wiederherstellen oder explizit neu starten.
