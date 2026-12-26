@@ -580,3 +580,20 @@ button:focus-visible{outline:2px solid #4474ca;outline-offset:3px}
      border-radius:10px;
      font-size:14px;
    }
+
+.eta-picker{margin:16px 0 10px;display:grid;gap:12px;min-width:0}
+.eta-picker [hidden]{display:none!important}
+.eta-picker button{font:600 14px Arial,sans-serif;cursor:pointer;border:1px solid #cdd5df;color:var(--dark);background:white;min-height:44px;border-radius:9px;padding:7px 2px;touch-action:manipulation}
+.eta-picker button:disabled{opacity:.42;cursor:default}
+.eta-picker button:focus-visible{outline:3px solid #3577d4;outline-offset:2px}
+.eta-grid,.eta-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.eta-modes{padding:4px;background:#edf1f5;border-radius:12px;gap:2px}
+.eta-modes button{border:0;background:transparent}
+.eta-modes button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #17212b24}
+.eta-grid button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}
+.eta-grid small{display:block;color:inherit;margin-top:3px}
+.eta-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:8px;font-size:14px}
+.eta-nav button{font-size:24px}
+.eta-preview{padding:11px 8px;text-align:center;background:#f5f7fa;color:#475467;border-radius:9px;font-size:14px}
+.eta-ready{background:#e8f5ee;color:#12643d;font-weight:bold}
+.eta-manual input{font-size:16px}
