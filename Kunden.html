@@ -489,6 +489,24 @@ footer .footer-inner{max-width:1024px}
 .address-confirm-choice{margin:12px 0 0;padding:12px 14px;border:1px solid #e5d4ac;background:#fffcf5;border-radius:10px;display:flex;align-items:flex-start;gap:12px;line-height:1.5}
 .address-confirm-choice input{width:20px;height:20px;flex-shrink:0;accent-color:var(--red);margin:2px 0 0}
 .address-confirm-choice label{margin:0;cursor:pointer;font-size:14px}
+
+/* Feldbezogene Validierung: Fehler erscheinen unmittelbar am betroffenen Feld. */
+#requestForm .field-error{display:block;color:#a41420;font-size:13px;font-weight:600;line-height:1.5;margin:0;overflow-wrap:anywhere}
+#requestForm .field-error[hidden]{display:none!important}
+#requestForm .field-error:not([hidden])::before{content:"!";display:inline-grid;place-items:center;vertical-align:baseline;line-height:1;width:17px;height:17px;margin-right:6px;border-radius:50%;background:#a41420;color:white;font-size:12px;font-weight:800}
+#requestForm input[aria-invalid="true"]:not([type=checkbox]):not([type=radio]),#requestForm textarea[aria-invalid="true"]{border:2px solid #b91c28;background:#fff7f7;padding:11px 13px}
+#requestForm input[aria-invalid="true"]:focus,#requestForm textarea[aria-invalid="true"]:focus{outline:2px solid #b91c28;outline-offset:2px}
+#requestForm input[type=checkbox][aria-invalid="true"]{outline:2px solid #b91c28;outline-offset:2px}
+#tradeChoices[aria-invalid="true"] .trade-tile{border-color:#b91c28;background:#fff7f7}
+#tradeChoices .field-error{margin:-7px 0 15px}
+#requestForm .check .field-error{margin-top:5px}
+#requestForm .field,#tradeChoices,#requestForm .check,#requestFormFeedback{scroll-margin-block:24px}
+#requestFormFeedback{margin:0;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #requestForm .field-error{font-size:14px}
+ /* Verhindert iOS-Autozoom an Eingabefeldern mit kleiner Schrift. */
+ #requestForm .field input,#requestForm .field textarea{font-size:16px}
+}
 </style>
 </head>
 
@@ -551,7 +569,7 @@ footer .footer-inner{max-width:1024px}
 
 <section class="request-block" aria-labelledby="requestProblemHeading">
 <h2 id="requestProblemHeading">Ihr Anliegen</h2>
-<fieldset id="tradeChoices" class="trade-choices">
+<fieldset id="tradeChoices" class="trade-choices" tabindex="-1" aria-describedby="tradeError">
  <legend>Gewerk auswählen *</legend>
  <div class="trade-grid">
   <label class="trade-tile">
@@ -579,6 +597,7 @@ footer .footer-inner{max-width:1024px}
    <span class="trade-text"><strong>Sonstiges</strong><small>Weitere handwerkliche Anliegen</small></span>
   </label>
  </div>
+ <p class="field-error" id="tradeError" aria-live="polite" hidden></p>
 </fieldset>
 <select id="trade" hidden tabindex="-1" aria-hidden="true">
 <option value="">Bitte auswählen</option>
@@ -591,10 +610,11 @@ footer .footer-inner{max-width:1024px}
 </select>
 <div class="field full">
 <label for="problem">Was ist passiert? *</label>
-<textarea id="problem"
+<textarea id="problem" aria-describedby="problemError"
  required
  maxlength="3000"
  placeholder="Beispiel: Eine Lampe funktioniert nicht mehr."></textarea>
+<p class="field-error" id="problemError" aria-live="polite" hidden></p>
 
 <span class="help">
  Nur fiktive Probleme beschreiben. Keine echten Namen, Adressen, Telefonnummern oder sonstigen personenbezogenen Daten eingeben. Passende Demo-Partner können die Problembeschreibung vor der Auswahl sehen.
@@ -607,20 +627,22 @@ footer .footer-inner{max-width:1024px}
 <div class="grid address-grid">
 <div class="field">
 <label for="address">Straße und Hausnummer *</label>
-<input id="address"
+<input id="address" aria-describedby="addressError"
  required
  maxlength="250"
  autocomplete="off" placeholder="z. B. Musterstraße 12a">
+<p class="field-error" id="addressError" aria-live="polite" hidden></p>
 </div>
 <div class="field">
 <label for="plz">Postleitzahl *</label>
-<input id="plz"
+<input id="plz" aria-describedby="plzError"
  required
  inputmode="numeric"
  pattern="[0-9]{5}"
  maxlength="5"
  autocomplete="off"
  placeholder="z. B. 80331">
+<p class="field-error" id="plzError" aria-live="polite" hidden></p>
 </div>
 </div>
 <p class="help">Beim Absenden werden Straße, Hausnummer und PLZ über den Adressdienst Geoapify abgeglichen. Name, Telefon und E-Mail werden nicht an diesen Dienst übermittelt. Nur Testadressen verwenden.</p>
@@ -637,28 +659,31 @@ footer .footer-inner{max-width:1024px}
 <div class="grid">
 <div class="field">
 <label for="name">Vor- und Nachname *</label>
-<input id="name"
+<input id="name" aria-describedby="nameError"
  required
  maxlength="120"
  autocomplete="off">
+<p class="field-error" id="nameError" aria-live="polite" hidden></p>
 </div>
 <div class="field">
 <label for="phone">Telefon *</label>
-<input id="phone"
+<input id="phone" aria-describedby="phoneError phoneHelp"
  required
  maxlength="40"
  type="tel"
  autocomplete="off"
  placeholder="z. B. 089 99998 000">
-<span class="help">Mit Vorwahl oder internationalem Ländercode. Die SMS-Bestätigung ist in der Demo noch nicht aktiv.</span>
+<p class="field-error" id="phoneError" aria-live="polite" hidden></p>
+<span id="phoneHelp" class="help">Mit Vorwahl oder internationalem Ländercode. Die SMS-Bestätigung ist in der Demo noch nicht aktiv.</span>
 </div>
 <div class="field full">
 <label for="email">E-Mail *</label>
-<input id="email"
+<input id="email" aria-describedby="emailError"
  required
  maxlength="254"
  type="email"
  autocomplete="off">
+<p class="field-error" id="emailError" aria-live="polite" hidden></p>
 </div>
 </div>
 </section>
@@ -671,16 +696,17 @@ footer .footer-inner{max-width:1024px}
 <h2 id="legalTitle">AGB und Datenschutz</h2>
 <p class="help">Lesen Sie die Rechtstexte direkt hier, ohne die Anfrage zu verlassen. Ihre Eingaben bleiben beim Schließen erhalten.</p>
 <div class="check">
-<input type="checkbox" id="agbAccepted" required>
-<div><label for="agbAccepted">Ich akzeptiere die Demo-AGB. *</label> <a href="Rechtliches.html#agb" data-legal-section="agb">AGB lesen</a></div>
+<input type="checkbox" id="agbAccepted" aria-describedby="agbAcceptedError" required>
+<div><label for="agbAccepted">Ich akzeptiere die Demo-AGB. *</label> <a href="Rechtliches.html#agb" data-legal-section="agb">AGB lesen</a><p class="field-error" id="agbAcceptedError" aria-live="polite" hidden></p></div>
 </div>
 <div class="check">
-<input type="checkbox" id="privacyAcknowledged" required>
-<div><label for="privacyAcknowledged">Ich habe die Datenschutzhinweise zur Kenntnis genommen. *</label> <a href="Rechtliches.html#datenschutz" data-legal-section="datenschutz">Datenschutz lesen</a></div>
+<input type="checkbox" id="privacyAcknowledged" aria-describedby="privacyAcknowledgedError" required>
+<div><label for="privacyAcknowledged">Ich habe die Datenschutzhinweise zur Kenntnis genommen. *</label> <a href="Rechtliches.html#datenschutz" data-legal-section="datenschutz">Datenschutz lesen</a><p class="field-error" id="privacyAcknowledgedError" aria-live="polite" hidden></p></div>
 </div>
 <p class="help">Die Bestätigungen werden mit Zeitstempel und Textversion zur Demo-Anfrage gespeichert. Die Kenntnisnahme ist keine pauschale Einwilligung in zusätzliche Datenverarbeitungen.</p>
 </section>
 
+<p id="requestFormFeedback" class="notice" role="alert" tabindex="-1" hidden></p>
 <button class="btn"
  type="submit"
  id="submitRequest">
@@ -2506,6 +2532,105 @@ async function ensureRequestAddress(args,snapshot){
  }
 }
 
+// Native Browser-Bubbles werden für dieses Formular durch örtliche,
+// zugängliche Fehlermeldungen ersetzt. Servervalidierung bleibt unverändert.
+const formFieldOrder=['trade','problem','address','plz','name','phone','email','agbAccepted','privacyAcknowledged'];
+function requestFieldError(id){
+ const field=$(id);
+ const value=String(field.value??'').trim();
+ switch(id){
+  case 'trade':
+   return ['Elektriker','Sanitär','Heizung','Schlüsseldienst','Schreiner','Sonstiges'].includes(value)?'':'Bitte wählen Sie ein Gewerk aus.';
+  case 'problem':
+   return value.length>=1&&value.length<=3000?'':'Bitte beschreiben Sie Ihr Anliegen (maximal 3000 Zeichen).';
+  case 'address':
+   return nd24AddressError(value,'80331');
+  case 'plz':
+   return /^[0-9]{5}$/.test(value)&&value!=='00000'?'':'Bitte geben Sie eine gültige fünfstellige PLZ ein.';
+  case 'name':
+   return value.length>=1&&value.length<=120?'':(accountMode?'Bitte ergänzen Sie Ihren Namen im Kundenkonto.':'Bitte geben Sie Vor- und Nachnamen ein.');
+  case 'phone':
+   if(nd24NormalizePhone(field.value))return '';
+   if(accountMode)return 'Die Telefonnummer im Kundenprofil ist ungültig. Bitte korrigieren Sie sie im Kundenkonto.';
+   return value?'Bitte geben Sie eine Telefonnummer mit gültigem Format und Vorwahl ein, z. B. 089 99998 000 oder +49 89 99998 000.':'Bitte geben Sie Ihre Telefonnummer mit Vorwahl ein.';
+  case 'email':
+   return value.length<=254&&/^[^\s@]+@[^\s@]+[.][^\s@]+$/.test(value)&&!field.validity?.typeMismatch
+    ?'':(accountMode?'Bitte prüfen Sie Ihre E-Mail-Adresse im Kundenkonto.':'Bitte geben Sie eine gültige E-Mail-Adresse ein.');
+  case 'agbAccepted':
+   return field.checked?'':'Bitte akzeptieren Sie die Demo-AGB.';
+  case 'privacyAcknowledged':
+   return field.checked?'':'Bitte bestätigen Sie die Kenntnisnahme der Datenschutzhinweise.';
+  default:return '';
+ }
+}
+function requestFieldTarget(id){return $(id==='trade'?'tradeChoices':id);}
+function setRequestFieldError(id,text=''){
+ const target=requestFieldTarget(id);
+ const error=$(id+'Error');
+ error.textContent=text;
+ error.hidden=!text;
+ if(text)target.setAttribute('aria-invalid','true');
+ else target.removeAttribute('aria-invalid');
+}
+function revealRequestField(id){
+ const target=requestFieldTarget(id);
+ const group=target.closest?.('.field, .check, .trade-choices')||target;
+ target.focus({preventScroll:true});
+ group.scrollIntoView?.({block:'center',inline:'nearest'});
+}
+function refreshRequestError(id){
+ // Beim Eingeben nur bestehende Fehler aktualisieren, nicht neue Fehler provozieren.
+ if(!$(id+'Error').hidden)setRequestFieldError(id,requestFieldError(id));
+}
+function requestFormFeedback(text='',reveal=true){
+ const feedback=$('requestFormFeedback');
+ feedback.textContent=text;
+ feedback.hidden=!text;
+ if(text&&reveal){
+  feedback.focus({preventScroll:true});
+  feedback.scrollIntoView?.({block:'center',inline:'nearest'});
+ }
+}
+function clearRequestErrors(){
+ for(const id of formFieldOrder)setRequestFieldError(id);
+ requestFormFeedback();
+}
+function validateRequestFields(){
+ let first=null;
+ for(const id of formFieldOrder){
+  const text=requestFieldError(id);
+  setRequestFieldError(id,text);
+  if(text&&first===null)first=id;
+ }
+ if(first!==null)revealRequestField(first);
+ return first===null;
+}
+function showRequestCreationError(error){
+ const text=String(error?.message??'');
+ let field=null;
+ if(/Telefonnummer/i.test(text))field='phone';
+ else if(/fünfstellige.*PLZ|Postleitzahl/i.test(text))field='plz';
+ else if(/Straße und Hausnummer/i.test(text))field='address';
+ else if(/Vor- und Nachnamen/i.test(text))field='name';
+ else if(/gültige E-Mail-Adresse/i.test(text))field='email';
+ else if(/gültiges Gewerk/i.test(text))field='trade';
+ else if(/fiktives Problem/i.test(text))field='problem';
+ if(field){
+  setRequestFieldError(field,requestFieldError(field)||
+   (field==='phone'?'Die Telefonnummer konnte nicht akzeptiert werden. Bitte prüfen Sie das Format und die Vorwahl.':'Diese Angabe konnte nicht akzeptiert werden. Bitte prüfen Sie sie.'));
+  revealRequestField(field);
+  return;
+ }
+ if(/Einsatzadresse zuerst abgleichen/i.test(text)){
+  resetAddressProof();
+  addressStatus('Der Adressnachweis ist nicht mehr gültig. Bitte senden Sie das Formular erneut ab.','error');
+  return;
+ }
+ requestFormFeedback(/Rechtstexte wurden aktualisiert/i.test(text)
+  ?'Die Rechtstexte wurden aktualisiert. Bitte laden Sie die Seite neu.'
+  :'Anfrage konnte nicht bestätigt werden. Bitte erneut versuchen.');
+}
+
 async function submitRequest(e){
 
  e.preventDefault();
@@ -2513,28 +2638,15 @@ async function submitRequest(e){
  if(busy || active){
   return;
  }
+ message();
+ requestFormFeedback();
  if(!accountAvailable()){
-  message('Bitte melden Sie sich im Kundenkonto an oder wählen Sie den Gastzugang.');
+  requestFormFeedback('Bitte melden Sie sich im Kundenkonto an oder wählen Sie den Gastzugang.');
   return;
  }
 
- if(!['name','email','phone','address','plz','trade','problem'].every(id => $(id).value.trim())){
-  message('Bitte füllen Sie alle Pflichtfelder aus.');
-  return;
- }
-
- const addressError=nd24AddressError($('address').value,$('plz').value);
- if(addressError){message(addressError);return;}
+ if(!validateRequestFields())return;
  const normalizedPhone=nd24NormalizePhone($('phone').value);
- if(!normalizedPhone){
-  message(accountMode?'Bitte korrigieren Sie Ihre Telefonnummer im Kundenkonto.':'Bitte eine plausible Telefonnummer mit Vorwahl eingeben.');
-  return;
- }
-
- if(!$('agbAccepted').checked || !$('privacyAcknowledged').checked){
-  message('Bitte akzeptieren Sie die Demo-AGB und bestätigen Sie die Kenntnisnahme der Datenschutzhinweise.');
-  return;
- }
 
  const snapshot=requestSnapshot();
  busy = true;
@@ -2551,6 +2663,7 @@ async function submitRequest(e){
    const checked = await verifiedAccount();
    if(!accountReady || before !== accountUserId || before !== checked.userId){
     accountUnavailable('Bitte erneut über das Kundenkonto anmelden.');
+    requestFormFeedback('Bitte melden Sie sich erneut über das Kundenkonto an.');
     return;
    }
    const actual = checked.data;
@@ -2560,13 +2673,14 @@ async function submitRequest(e){
     applyAccountContact(actual,false);
     $('agbAccepted').checked = false;
     $('privacyAcknowledged').checked = false;
-    message('Ihre Kontaktdaten wurden aktualisiert. Bitte prüfen und erneut bestätigen.');
+    requestFormFeedback('Ihre Kontaktdaten wurden aktualisiert. Bitte prüfen und erneut bestätigen.',false);
+    if(validateRequestFields())requestFormFeedback('Ihre Kontaktdaten wurden aktualisiert. Bitte prüfen und erneut bestätigen.');
     return;
    }
   }
 
   if(!sameRequest(snapshot)){
-   message('Die Angaben wurden geändert. Bitte prüfen und erneut absenden.');
+   requestFormFeedback('Die Angaben wurden geändert. Bitte prüfen und erneut absenden.');
    return;
   }
   if(!token){
@@ -2615,13 +2729,7 @@ async function submitRequest(e){
 
  }catch(e){
 
-  message(
-
-   'Anfrage konnte nicht bestätigt werden. Bitte erneut versuchen: ' +
-
-   e.message
-
-  );
+  showRequestCreationError(e);
 
  }finally{
 
@@ -2904,6 +3012,7 @@ function newRequest(){
 
  $('requestForm').reset();
  resetAddressProof();
+ clearRequestErrors();
  if(accountMode && accountReady && customerProfile) applyAccountContact(customerProfile,true);
  $('submitRequest').disabled = !accountAvailable();
  $('agbAccepted').checked = false;
@@ -2964,6 +3073,13 @@ try{
   submitRequest
 
  );
+ // Erst nach registriertem Submit-Handler die native Bubble-Validierung deaktivieren.
+ $('requestForm').noValidate=true;
+ clearRequestErrors();
+ for(const id of formFieldOrder.filter(key=>key!=='trade')){
+  $(id).addEventListener('input',()=>refreshRequestError(id));
+  $(id).addEventListener('change',()=>refreshRequestError(id));
+ }
  for(const id of ['address','plz']){
   $(id).addEventListener('input',resetAddressProof);
   $(id).addEventListener('change',()=> {
@@ -3045,6 +3161,7 @@ try{
  function syncTrade(){
   const choice = tradeChoices.querySelector('input:checked');
   trade.value = choice ? choice.value : '';
+  refreshRequestError('trade');
  }
  function syncSort(){
   const choice = sortChoices.querySelector('input:checked');
