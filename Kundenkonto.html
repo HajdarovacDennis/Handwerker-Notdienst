@@ -125,8 +125,8 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 <h2>Meine Kontaktdaten</h2><p class="muted">Für zukünftige Anfragen. Die Einsatzadresse darf jedes Mal abweichen.</p>
 <form id="profileForm">
 <div class="field"><label for="name">Vor- und Nachname</label><input id="name" required maxlength="120" autocomplete="name"></div>
-<div class="field"><label for="phone">Telefonnummer</label><input id="phone" type="tel" required maxlength="40" autocomplete="tel"></div>
-<div class="field"><label for="address">Straße und Hausnummer (optional)</label><input id="address" maxlength="250" autocomplete="street-address"></div>
+<div class="field"><label for="phone">Telefonnummer</label><input id="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="z. B. 089 99998 000"><p class="muted small">Mit Vorwahl oder Ländercode. SMS-Bestätigung ist in der Demo noch nicht aktiv.</p></div>
+<div class="field"><label for="address">Straße und Hausnummer (optional)</label><input id="address" maxlength="250" autocomplete="street-address" placeholder="z. B. Musterstraße 12a"></div>
 <div class="field"><label for="plz">PLZ (optional)</label><input id="plz" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code"></div>
 <button id="saveProfile" type="submit" class="full">Profil speichern</button>
 </form>
@@ -384,10 +384,32 @@ $('codeForm').addEventListener('submit',async e=>{
   }catch(err){message('authMsg',err?.status===429?authError(err):'Der Code ist ungültig oder abgelaufen. Bitte prüfe ihn oder fordere einen neuen an.','error')}
   finally{setAuthBusy(false)}
 });
+// ND24: lokale Plausibilitätsprüfung. Keine Aussage über Echtheit,
+// Erreichbarkeit oder Übereinstimmung von Straße, Hausnummer und PLZ.
+function nd24NormalizePhone(value){
+ let v=String(value??'').replace(/[\u00a0\u202f]/g,' ').trim();
+ if(v.length<1||v.length>40||!/^[+0-9 ()/ .-]+$/.test(v))return null;
+ v=v.replace(/^(\+49|0049)[ .-]*\(0\)/,'+49').replace(/[ ()/.-]/g,'');
+ if(v.startsWith('00'))v='+'+v.slice(2);
+ else if(v.startsWith('0'))v='+49'+v.slice(1);
+ if(!/^\+[1-9][0-9]{6,14}$/.test(v)||v.startsWith('+49')&&!/^\+49[1-9][0-9]{4,12}$/.test(v))return null;
+ return v;
+}
+function nd24AddressError(address,postcode){
+ const a=String(address??'').replace(/[\u00a0\u202f]/g,' ').trim(), z=String(postcode??'').trim();
+ if(!/^[0-9]{5}$/.test(z)||z==='00000')return 'Bitte eine fünfstellige deutsche PLZ eingeben.';
+ if(a.length<3||a.length>250||/[\u0000-\u001f\u007f-\u009f]/.test(a)||
+    !/\p{L}.*[0-9]+[ ]*[A-Za-z]?(?:[ ]*[-/–][ ]*[0-9]+[ ]*[A-Za-z]?)?$/u.test(a))
+   return 'Bitte Straße und Hausnummer vollständig eingeben.';
+ return '';
+}
+
 $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!$('profileForm').reportValidity())return;
-  const name=$('name').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim(),plz=$('plz').value.trim();
-  if(!name||!phone||Boolean(address)!==Boolean(plz)||(plz&&!/^[0-9]{5}$/.test(plz))){message('accountMsg','Bitte Name und Telefonnummer sowie entweder die vollständige Standardadresse oder keine Standardadresse angeben.','error');return}
+  const name=$('name').value.trim(),phone=nd24NormalizePhone($('phone').value),address=$('address').value.trim(),plz=$('plz').value.trim();
+  if(!name||Boolean(address)!==Boolean(plz)){message('accountMsg','Bitte Name und entweder die vollständige Standardadresse oder keine Standardadresse angeben.','error');return}
+  if(!phone){message('accountMsg','Bitte eine plausible Telefonnummer mit Vorwahl eingeben.','error');return}
+  if(address){const error=nd24AddressError(address,plz);if(error){message('accountMsg',error,'error');return}}
   await accountAction(async run=>{const result=await rpc('nd24_save_customer_profile',{p_name:name,p_telefon:phone,p_adresse:address||null,p_plz:plz||null});if(run!==epoch)return;fillProfile(result.profile);message('accountMsg','Dein Kundenprofil wurde gespeichert.','ok');await updateClaimPanel(run)},$('saveProfile'))
 });
 $('claim').addEventListener('click',async()=>{
