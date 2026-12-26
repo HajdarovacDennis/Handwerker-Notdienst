@@ -486,6 +486,14 @@ footer .footer-inner{max-width:1024px}
 .address-check-status[data-state="matched"]{background:#edf8f1;border-color:#badfc7;color:#12633b}
 .address-check-status[data-state="review"]{background:#fff6e3;border-color:#f0d9a8;color:#80550b}
 .address-check-status[data-state="error"]{background:#fff1f1;border-color:#edb9b9;color:#9a2222}
+.address-check-status[data-state="mismatch"]{color:#991b1b;background:#fff0f0;border:2px solid #b91c28;border-left-width:5px;font-weight:700}
+.address-check-status[data-state="mismatch"]::before{content:"!";display:inline-grid;place-items:center;vertical-align:baseline;line-height:1;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#a41420;color:white;font-size:14px;font-weight:800}
+#requestLocationHeading{scroll-margin-block-start:18px}
+#addressCheckStatus{scroll-margin-block-start:18px}
+#requestLocationHeading + #addressCheckStatus:not([hidden]){margin:0 0 16px}
+#requestForm #address[data-address-review="true"],#requestForm #plz[data-address-review="true"]{border:2px solid #b91c28;background:#fff7f7;padding:11px 13px}
+@media(max-width:600px){.address-check-status{font-size:15px;line-height:1.55}}
+
 .address-confirm-choice{margin:12px 0 0;padding:12px 14px;border:1px solid #e5d4ac;background:#fffcf5;border-radius:10px;display:flex;align-items:flex-start;gap:12px;line-height:1.5}
 .address-confirm-choice input{width:20px;height:20px;flex-shrink:0;accent-color:var(--red);margin:2px 0 0}
 .address-confirm-choice label{margin:0;cursor:pointer;font-size:14px}
@@ -624,10 +632,11 @@ footer .footer-inner{max-width:1024px}
 
 <section class="request-block" aria-labelledby="requestLocationHeading">
 <h2 id="requestLocationHeading">Einsatzort</h2>
+<div id="addressCheckStatus" class="address-check-status" tabindex="-1" role="status" aria-live="polite" hidden></div>
 <div class="grid address-grid">
 <div class="field">
 <label for="address">Straße und Hausnummer *</label>
-<input id="address" aria-describedby="addressError"
+<input id="address" aria-describedby="addressError addressCheckStatus"
  required
  maxlength="250"
  autocomplete="off" placeholder="z. B. Musterstraße 12a">
@@ -635,7 +644,7 @@ footer .footer-inner{max-width:1024px}
 </div>
 <div class="field">
 <label for="plz">Postleitzahl *</label>
-<input id="plz" aria-describedby="plzError"
+<input id="plz" aria-describedby="plzError addressCheckStatus"
  required
  inputmode="numeric"
  pattern="[0-9]{5}"
@@ -646,7 +655,6 @@ footer .footer-inner{max-width:1024px}
 </div>
 </div>
 <p class="help">Beim Absenden werden Straße, Hausnummer und PLZ über den Adressdienst Geoapify abgeglichen. Name, Telefon und E-Mail werden nicht an diesen Dienst übermittelt. Nur Testadressen verwenden.</p>
-<div id="addressCheckStatus" class="address-check-status" tabindex="-1" role="status" aria-live="polite" hidden></div>
 <div id="addressConfirmChoice" class="address-confirm-choice" hidden>
  <input type="checkbox" id="addressConfirmed">
  <label for="addressConfirmed">Ich habe Straße, Hausnummer und PLZ geprüft und bestätige, dass diese Angaben richtig sind. Die Adresse bleibt als nicht automatisch verifiziert gekennzeichnet.</label>
@@ -2418,12 +2426,55 @@ function sameRequest(snapshot){
   snapshot.addressRevision===addressRevision && accountAvailable() &&
   (!accountMode || (accountEpoch===snapshot.accountEpoch && accountUserId===snapshot.accountUser));
 }
+// The asynchronous provider response often arrives after tapping Submit at
+// the bottom of the mobile form. Focus the notice above the address fields,
+// not the checkbox below. Scroll again after rendering when necessary.
+let addressNoticeVersion=0;
+function revealAddressNotice(){
+ const status=$('addressCheckStatus');
+ const revision=addressNoticeVersion;
+ const current=()=>revision===addressNoticeVersion&&!status.hidden&&!$('formPanel').hidden;
+ if(!current())return;
+ status.focus({preventScroll:true});
+ const jump=()=>{
+  if(!current())return;
+  status.scrollIntoView?.({block:'start',inline:'nearest',behavior:'auto'});
+ };
+ jump();
+ // Wait until the updated message and the final submit-button state are laid out.
+ window.requestAnimationFrame?.(()=>{
+  if(!current())return;
+  jump();
+  // Safari can reposition the visual viewport as its keyboard closes.
+  // Correct the scroll only if the notice is still the target and is outside view.
+  setTimeout(()=>{
+   if(!current()||!status.getBoundingClientRect||
+      (document.activeElement&&document.activeElement!==status&&document.activeElement!==document.body))return;
+   const box=status.getBoundingClientRect();
+   const top=window.visualViewport?.offsetTop||0;
+   const height=window.visualViewport?.height||window.innerHeight;
+   if(!height||!(box.top<top||box.top>=top+height||box.bottom>top+height))return;
+   jump();
+   if(window.scrollTo&&Number.isFinite(window.scrollY)){
+    const after=status.getBoundingClientRect();
+    if(after.top<top||after.top>top+height-60){
+     window.scrollTo({top:Math.max(0,window.scrollY+after.top-top-18),behavior:'auto'});
+    }
+   }
+  },180);
+ });
+}
 function addressStatus(text='',kind=''){
  const status=$('addressCheckStatus');
+ ++addressNoticeVersion;
  status.textContent=text;
  status.dataset.state=kind;
  status.hidden=!text;
- if(kind==='error'){status.focus({preventScroll:true});status.scrollIntoView?.({block:'center'});}
+ for(const id of ['address','plz']){
+  if(kind==='mismatch')$(id).setAttribute('data-address-review','true');
+  else $(id).removeAttribute('data-address-review');
+ }
+ if(kind==='error'||kind==='mismatch')revealAddressNotice();
 }
 function resetAddressProof(){
  ++addressRevision;
@@ -2440,11 +2491,11 @@ function showAddressReview(args,status){
  addressProof={token:args.p_token,address:args.p_adresse,postcode:args.p_plz,status,revision:addressRevision};
  $('addressConfirmed').checked=false;
  $('addressConfirmChoice').hidden=false;
- addressStatus(status==='provider_unavailable'||status==='quota_or_rate_limit'
-  ? 'Die automatische Adressprüfung ist derzeit nicht verfügbar. Bitte bestätigen Sie Ihre Angaben ausdrücklich und senden Sie die Anfrage erneut.'
-  : 'Die Adresse konnte nicht eindeutig abgeglichen werden. Bitte korrigieren Sie Ihre Angaben oder bestätigen Sie die Adresse ausdrücklich. Anschließend erneut absenden.','review');
- $('addressConfirmed').focus({preventScroll:true});
- $('addressConfirmChoice').scrollIntoView?.({block:'center'});
+ const unavailable=status==='provider_unavailable'||status==='quota_or_rate_limit';
+ addressStatus(unavailable
+  ? 'Adressprüfung vorübergehend nicht verfügbar. Bitte prüfen und bestätigen Sie die Adresse unter den Eingabefeldern. Anschließend erneut absenden.'
+  : 'Adresse nicht eindeutig gefunden. Bitte prüfen Sie Straße, Hausnummer und PLZ. Korrigieren Sie die Angaben oder bestätigen Sie die Adresse unter den Eingabefeldern, falls sie richtig ist.',unavailable?'review':'mismatch');
+ if(unavailable)revealAddressNotice();
 }
 async function requestAddressCheck(args){
  const controller=new AbortController();
@@ -2458,10 +2509,10 @@ async function requestAddressCheck(args){
   const result=await response.json();
   if(response.status===409 && result?.status==='already_used')return {alreadyUsed:true};
   if(!response.ok){
-   if(response.status===429 || result?.status==='rate_limited')throw new Error('Das Adressprüfkontingent ist momentan ausgeschöpft. Bitte später erneut versuchen.');
-   if(result?.status==='in_progress')throw new Error('Die Adressprüfung läuft bereits. Bitte kurz warten und erneut absenden.');
-   if(result?.status==='invalid_input')throw new Error('Bitte prüfen Sie Straße, Hausnummer und PLZ auf unzulässige Zeichen oder fehlende Angaben.');
-   throw new Error('Die Adressprüfung ist zurzeit nicht verfügbar. Bitte erneut versuchen.');
+   if(response.status===429 || result?.status==='rate_limited')throw Object.assign(new Error('Das Adressprüfkontingent ist momentan ausgeschöpft. Bitte später erneut versuchen.'),{addressNoticeKind:'review'});
+   if(result?.status==='in_progress')throw Object.assign(new Error('Die Adressprüfung läuft bereits. Bitte kurz warten und erneut absenden.'),{addressNoticeKind:'review'});
+   if(result?.status==='invalid_input')throw Object.assign(new Error('Bitte prüfen Sie Straße, Hausnummer und PLZ auf unzulässige Zeichen oder fehlende Angaben.'),{addressNoticeKind:'mismatch'});
+   throw Object.assign(new Error('Die Adressprüfung ist zurzeit nicht verfügbar. Bitte erneut versuchen.'),{addressNoticeKind:'review'});
   }
   if(result?.status==='matched' && result.matched===true && result.plz===args.p_plz &&
    result.country==='DE')return result;
@@ -2476,8 +2527,13 @@ async function ensureRequestAddress(args,snapshot){
  let result;
  try{result=await requestAddressCheck(args);}
  catch(e){
-  if(sameRequest(snapshot))addressStatus(e?.name==='AbortError'?'Die Adressprüfung hat zu lange gedauert. Bitte erneut versuchen.':
-   (e instanceof Error && e.message ? e.message : 'Die Adressprüfung ist zurzeit nicht verfügbar. Bitte erneut versuchen.'),'error');
+  if(sameRequest(snapshot)){
+   const kind=e?.addressNoticeKind==='mismatch'?'mismatch':'review';
+   // Netzwerk-/Anbieterfehler sind keine Aussage zur Richtigkeit der Adresse.
+   addressStatus(e?.name==='AbortError'?'Die Adressprüfung hat zu lange gedauert. Bitte erneut versuchen.':
+    (e?.addressNoticeKind&&typeof e.message==='string'?e.message:'Die Adressprüfung ist zurzeit nicht verfügbar. Bitte erneut versuchen.'),kind);
+   if(kind==='review')revealAddressNotice();
+  }
   return false;
  }
  if(!sameRequest(snapshot)){
@@ -2521,7 +2577,7 @@ async function ensureRequestAddress(args,snapshot){
   }
   if(ok!==true){
    showAddressReview(args,result.status);
-   addressStatus('Der Prüfnachweis ist nicht mehr gültig. Bitte bestätigen und erneut absenden.','review');
+   addressStatus('Der Prüfnachweis ist nicht mehr gültig. Bitte bestätigen und erneut absenden.','error');
    return false;
   }
   addressStatus('Adresse selbst bestätigt · nicht automatisch verifiziert','review');
