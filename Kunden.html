@@ -480,6 +480,15 @@ footer .footer-inner{max-width:1024px}
 }
 @media(max-width:380px){.trade-grid{grid-template-columns:minmax(0,1fr)}.trade-tile{min-height:0;padding:13px}}
 @media(prefers-reduced-motion:reduce){.trade-tile,.btn{transition:none}}
+
+/* Einsatzadresse: kompakter Status im bestehenden Formularstil */
+.address-check-status{margin:12px 0 0;padding:13px 15px;border:1px solid #d5dce5;border-radius:10px;background:#f4f6f9;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.address-check-status[data-state="matched"]{background:#edf8f1;border-color:#badfc7;color:#12633b}
+.address-check-status[data-state="review"]{background:#fff6e3;border-color:#f0d9a8;color:#80550b}
+.address-check-status[data-state="error"]{background:#fff1f1;border-color:#edb9b9;color:#9a2222}
+.address-confirm-choice{margin:12px 0 0;padding:12px 14px;border:1px solid #e5d4ac;background:#fffcf5;border-radius:10px;display:flex;align-items:flex-start;gap:12px;line-height:1.5}
+.address-confirm-choice input{width:20px;height:20px;flex-shrink:0;accent-color:var(--red);margin:2px 0 0}
+.address-confirm-choice label{margin:0;cursor:pointer;font-size:14px}
 </style>
 </head>
 
@@ -614,7 +623,12 @@ footer .footer-inner{max-width:1024px}
  placeholder="z. B. 80331">
 </div>
 </div>
-<p class="help">Demo: Formatprüfung. Ein Abgleich mit einem Adressverzeichnis erfolgt noch nicht.</p>
+<p class="help">Beim Absenden werden Straße, Hausnummer und PLZ über den Adressdienst Geoapify abgeglichen. Name, Telefon und E-Mail werden nicht an diesen Dienst übermittelt. Nur Testadressen verwenden.</p>
+<div id="addressCheckStatus" class="address-check-status" tabindex="-1" role="status" aria-live="polite" hidden></div>
+<div id="addressConfirmChoice" class="address-confirm-choice" hidden>
+ <input type="checkbox" id="addressConfirmed">
+ <label for="addressConfirmed">Ich habe Straße, Hausnummer und PLZ geprüft und bestätige, dass diese Angaben richtig sind. Die Adresse bleibt als nicht automatisch verifiziert gekennzeichnet.</label>
+</div>
 </section>
 
 <section class="request-block" aria-labelledby="requestContactHeading">
@@ -878,7 +892,7 @@ footer .footer-inner{max-width:1024px}
 <p>Die Inhalte zeigen eine fiktive Vermittlungsplattform. Angebote, Preise und Verfügbarkeiten sind Demo-Daten und keine Aussagen über tatsächliche Unternehmen. Gesetzliche Ansprüche und Haftung bleiben unberührt.</p>
 </template>
 <template id="legalTemplate-datenschutz" data-title="Datenschutzhinweise (Muster und technische Beschreibung)">
-<p class="version">Textversion: nd24-demo-datenschutz-2026-12-24-v2</p>
+<p class="version">Textversion: nd24-demo-datenschutz-2026-12-26-v3</p>
 <p>Die folgenden Informationen beschreiben die vorgesehenen Datenverarbeitungen in dieser Demo. Auch bei einer Demo können beim technischen Zugriff personenbezogene Daten entstehen. Diese Darstellung ersetzt keine vollständige, auf die tatsächlichen Verhältnisse abgestimmte Information nach Art. 13 und 14 DSGVO.</p>
 <h3>1. Verantwortliche Stelle</h3>
 <p>Notdienst 24 GmbH, Musterstraße 1, 00000 Musterstadt, datenschutz@example.invalid (alles fiktiv, nicht erreichbar). Die tatsächliche verantwortliche Stelle, ihre Kontaktdaten und gegebenenfalls Kontaktdaten eines Datenschutzbeauftragten sind vor Verwendung echter Daten einzutragen.</p>
@@ -888,13 +902,14 @@ footer .footer-inner{max-width:1024px}
 <h3>3. Fiktive Anfragen und Angebotssuche</h3>
 <p>Die Demo speichert die ausgewählte Postleitzahl, das Gewerk, die fiktive Problembeschreibung, den Zeitpunkt, den Bearbeitungsverlauf und die vom Kunden eingegebenen Kontaktdaten (Name, E-Mail, Telefonnummer und Straße mit Hausnummer). Im Demobetrieb sind diese Felder frei ausfüllbar, aber ausschließlich mit selbst gewählten fiktiven Testangaben zu befüllen. Passende freigeschaltete Online-Partner können Gewerk, PLZ und Problembeschreibung sehen. Bei Auswahl und Bestätigung eines Angebots wird der simulierte Auftrag dem gewählten Partner zugeordnet. Im Rahmen der Auftragsbearbeitung kann dieser die dafür vorgesehenen Kontaktdaten der Anfrage sehen. Die Verwaltung kann im Rahmen ihrer Berechtigungen Demo-Daten einsehen.</p>
 <p>Die Anfragen und Angebote werden über Supabase verarbeitet. Ein zufälliger Zugangsschlüssel ermöglicht den Zugriff auf die eigene Anfrage; in der Datenbank wird dafür ein Hash verwendet. Die AGB-Bestätigung und Kenntnisnahme der Datenschutzhinweise werden mit Textversion und Zeitstempel zur Anfrage gespeichert. Die beim Absenden eingegebenen Kontakt- und Anfragedaten werden an Supabase übermittelt. Verwenden Sie für die Demo ausschließlich fiktive Testidentitäten und geben Sie auch im Freitext keine echten personenbezogenen Daten ein.</p>
+<p><strong>Adressabgleich:</strong> Nach Bestätigung der AGB und Kenntnisnahme der Datenschutzhinweise wird beim Absenden die Test-Einsatzadresse (Straße, Hausnummer und PLZ) über eine Supabase Edge Function an Geoapify zur Geokodierung übertragen. Name, Telefonnummer, E-Mail, Problembeschreibung und der geheime Anfragezugang werden nicht an Geoapify übermittelt. Supabase speichert zur Begrenzung der Abfragen einen gehashten Anfragezugang und Adressfingerabdruck, Ergebnis, Zeitpunkte und gegebenenfalls den ermittelten Ort. Prüfversuche werden bei späteren Prüfungen nach 48 Stunden bereinigt; ein Prüfnachweis wird bei Auftragsanlage zum Auftrag gespeichert. Eine ausdrücklich selbst bestätigte Adresse ohne eindeutigen Treffer bleibt von einer automatisch abgeglichenen Adresse unterscheidbar. Ein fehlender Treffer beweist nicht, dass die Adresse falsch ist. Vor Nutzung echter Kundendaten sind die vertraglichen Rollen, Rechtsgrundlage und Aufbewahrung beim Adressdienst zu prüfen.</p>
 <p>Bei einer späteren echten Anfrage kann die erforderliche Datenverarbeitung für vorvertragliche Maßnahmen auf Wunsch der betroffenen Person und zur Vertragserfüllung insbesondere auf Art. 6 Abs. 1 lit. b DSGVO beruhen. Diese Grundlage setzt die jeweiligen Voraussetzungen voraus. Für die Demo ist die Rechtsgrundlage einer etwaigen Verarbeitung echter personenbezogener Daten gesondert festzulegen. Die Kenntnisnahme dieses Hinweises ist keine Einwilligung in sachfremde Verarbeitung.</p>
 <h3>4. Partnerkonten und Benachrichtigungen</h3>
 <p>Der Partnerbereich verwendet Supabase für Anmeldung und Kontoverwaltung sowie die Speicherung von Betriebsdaten, Einsatzgebieten, Konditionen, Angeboten und Aufträgen. Im Demobetrieb sollen nur Testkonten und fiktive Unternehmensangaben eingesetzt werden. Bei freiwilliger Aktivierung von Web-Push werden technische Abonnementdaten (Push-Endpunkt und öffentliche Verschlüsselungsinformationen) für den Versand gespeichert. Je nach Gerät kann der Push-Dienst des Browseranbieters beteiligt sein. Die Erlaubnis für Benachrichtigungen lässt sich in den Browsereinstellungen widerrufen. Rechtsgrundlagen, konkrete Empfänger, Speicherfristen und Löschabläufe sind vor dem Realbetrieb zu prüfen.</p>
 <h3>5. Browser-Speicher und Tracking</h3>
 <p>Die Kundenseite nutzt sessionStorage, um den zufälligen Anfragezugang während der Browsersitzung wiederherzustellen. Beim Öffnen der Rechtstexte direkt im Anfrageformular bleiben die noch nicht abgesendeten Eingaben im geöffneten Formular erhalten. Die eingegebenen Kontaktdaten werden dafür nicht zusätzlich im Browser-Speicher gespeichert. Die Anmeldung im Partner- und Verwaltungsbereich kann eigenen Browser-Speicher benötigen. Der Service Worker und Push-Abonnements dienen der App- und Benachrichtigungsfunktion. In den hier bereitgestellten Musterseiten sind keine eigenen Analyse-, Werbe- oder Marketing-Tracker vorgesehen. Ob weitere Dienste Informationen auf dem Endgerät speichern oder auslesen, muss für das vollständige Projekt geprüft werden. Für Zugriffe auf Endgeräte gilt insbesondere § 25 TDDDG; technisch nicht erforderliche Zugriffe dürfen nicht ohne die gegebenenfalls nötige vorherige Einwilligung erfolgen.</p>
 <h3>6. Empfänger und Verarbeitung außerhalb der EU</h3>
-<p>Als beteiligte Dienste sind GitHub Pages, jsDelivr, Supabase und gegebenenfalls der Browser-Push-Dienst vorgesehen. Je nach Verarbeitung können Demo-Partner und berechtigte Verwaltungspersonen Daten erhalten. Tatsächliche Vertragspartner, Serverregionen, Auftragsverarbeitungsverträge, Unterauftragnehmer und eventuelle Drittlandübermittlungen einschließlich ihrer Rechtsgrundlage und Schutzmaßnahmen sind vor einem Realbetrieb zu ermitteln. Eine Verarbeitung ausschließlich in der EU wird hier nicht zugesichert.</p>
+<p>Als beteiligte Dienste sind GitHub Pages, jsDelivr, Supabase, Geoapify für den Adressabgleich und gegebenenfalls der Browser-Push-Dienst vorgesehen. Je nach Verarbeitung können Demo-Partner und berechtigte Verwaltungspersonen Daten erhalten. Tatsächliche Vertragspartner, Serverregionen, Auftragsverarbeitungsverträge, Unterauftragnehmer und eventuelle Drittlandübermittlungen einschließlich ihrer Rechtsgrundlage und Schutzmaßnahmen sind vor einem Realbetrieb zu ermitteln. Eine Verarbeitung ausschließlich in der EU wird hier nicht zugesichert.</p>
 <h3>7. Aufbewahrung und Löschung</h3>
 <p>Demo-Anfragen bleiben derzeit serverseitig gespeichert, solange sie nicht durch eingerichtete Löschmechanismen oder die Verwaltung entfernt werden. Ein abgelaufenes Angebot löscht nicht automatisch seine Daten. Eine verbindliche Löschfrist ist noch nicht eingerichtet. Vorgeschlagenes Muster-Löschkonzept: Demo-Anfragen nach 30 Tagen entfernen, sofern keine berechtigte weitere Aufbewahrung erforderlich ist. Diese Frist ist eine Planung, keine aktuell garantierte automatische Löschung. Für den Produktivbetrieb sind tatsächliche Fristen für Anfragen, Nachweise, Verträge, Konten, Protokolle und Backups festzulegen.</p>
 <h3>8. Rechte betroffener Personen</h3>
@@ -953,7 +968,7 @@ const STORAGE =
  'nd24_customer_demo_token_v2';
 
 const AGB_VERSION = 'nd24-demo-agb-2026-12-24-v2';
-const PRIVACY_VERSION = 'nd24-demo-datenschutz-2026-12-24-v2';
+const PRIVACY_VERSION = 'nd24-demo-datenschutz-2026-12-26-v3';
 
 const OLD_STORAGE =
  'nd24_customer_demo_token_v1';
@@ -2360,6 +2375,137 @@ function nd24AddressError(address,postcode){
 }
 
 
+// Adressprüfung nur beim bewussten Absenden, nie bei Tastatureingaben.
+const addressReviewStatuses = new Set(['needs_review','not_found','provider_unavailable','quota_or_rate_limit']);
+let addressProof = null;
+let addressRevision = 0;
+const requestFields = ['name','email','phone','address','plz','trade','problem'];
+function requestSnapshot(){
+ const values = {};
+ for(const id of requestFields) values[id] = $(id).value;
+ return {values,agb:$('agbAccepted').checked,privacy:$('privacyAcknowledged').checked,
+  accountUser:accountUserId,accountEpoch,addressRevision};
+}
+function sameRequest(snapshot){
+ return requestFields.every(id=>$(id).value===snapshot.values[id]) &&
+  $('agbAccepted').checked===snapshot.agb && $('privacyAcknowledged').checked===snapshot.privacy &&
+  snapshot.addressRevision===addressRevision && accountAvailable() &&
+  (!accountMode || (accountEpoch===snapshot.accountEpoch && accountUserId===snapshot.accountUser));
+}
+function addressStatus(text='',kind=''){
+ const status=$('addressCheckStatus');
+ status.textContent=text;
+ status.dataset.state=kind;
+ status.hidden=!text;
+ if(kind==='error'){status.focus({preventScroll:true});status.scrollIntoView?.({block:'center'});}
+}
+function resetAddressProof(){
+ ++addressRevision;
+ addressProof=null;
+ $('addressConfirmed').checked=false;
+ $('addressConfirmChoice').hidden=true;
+ addressStatus();
+}
+function sameAddressProof(proof,args,status){
+ return !!proof && proof.token===args.p_token && proof.address===args.p_adresse &&
+  proof.postcode===args.p_plz && proof.status===status && proof.revision===addressRevision;
+}
+function showAddressReview(args,status){
+ addressProof={token:args.p_token,address:args.p_adresse,postcode:args.p_plz,status,revision:addressRevision};
+ $('addressConfirmed').checked=false;
+ $('addressConfirmChoice').hidden=false;
+ addressStatus(status==='provider_unavailable'||status==='quota_or_rate_limit'
+  ? 'Die automatische Adressprüfung ist derzeit nicht verfügbar. Bitte bestätigen Sie Ihre Angaben ausdrücklich und senden Sie die Anfrage erneut.'
+  : 'Die Adresse konnte nicht eindeutig abgeglichen werden. Bitte korrigieren Sie Ihre Angaben oder bestätigen Sie die Adresse ausdrücklich. Anschließend erneut absenden.','review');
+ $('addressConfirmed').focus({preventScroll:true});
+ $('addressConfirmChoice').scrollIntoView?.({block:'center'});
+}
+async function requestAddressCheck(args){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),25000);
+ try{
+  const response=await fetch(SUPABASE_URL+'/functions/v1/nd24-validate-address',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
+   body:JSON.stringify({token:args.p_token,adresse:args.p_adresse,plz:args.p_plz}),
+   cache:'no-store',credentials:'omit',signal:controller.signal
+  });
+  const result=await response.json();
+  if(response.status===409 && result?.status==='already_used')return {alreadyUsed:true};
+  if(!response.ok){
+   if(response.status===429 || result?.status==='rate_limited')throw new Error('Das Adressprüfkontingent ist momentan ausgeschöpft. Bitte später erneut versuchen.');
+   if(result?.status==='in_progress')throw new Error('Die Adressprüfung läuft bereits. Bitte kurz warten und erneut absenden.');
+   if(result?.status==='invalid_input')throw new Error('Bitte prüfen Sie Straße, Hausnummer und PLZ auf unzulässige Zeichen oder fehlende Angaben.');
+   throw new Error('Die Adressprüfung ist zurzeit nicht verfügbar. Bitte erneut versuchen.');
+  }
+  if(result?.status==='matched' && result.matched===true && result.plz===args.p_plz &&
+   result.country==='DE')return result;
+  if(addressReviewStatuses.has(result?.status) && result.matched===false)return result;
+  throw new Error('Die Antwort der Adressprüfung war unvollständig. Bitte erneut versuchen.');
+ }finally{clearTimeout(timeout);}
+}
+async function ensureRequestAddress(args,snapshot){
+ const prior=addressProof;
+ const wasConfirmed=$('addressConfirmed').checked;
+ addressStatus('Einsatzadresse wird geprüft …','checking');
+ let result;
+ try{result=await requestAddressCheck(args);}
+ catch(e){
+  if(sameRequest(snapshot))addressStatus(e?.name==='AbortError'?'Die Adressprüfung hat zu lange gedauert. Bitte erneut versuchen.':
+   (e instanceof Error && e.message ? e.message : 'Die Adressprüfung ist zurzeit nicht verfügbar. Bitte erneut versuchen.'),'error');
+  return false;
+ }
+ if(!sameRequest(snapshot)){
+  addressStatus('Die Angaben wurden während der Prüfung geändert. Bitte erneut absenden.','review');
+  return false;
+ }
+ if(result.alreadyUsed){
+  // Der frühere Schreibaufruf kann trotz Netzwerkfehler erfolgreich gewesen sein.
+  // Nur einen bereits gespeicherten Zugriff wiederherstellen, nie einen neuen Auftrag anlegen.
+  if(sessionStorage.getItem(STORAGE)===args.p_token){
+   active=true;
+   state=null;
+   show('waiting');
+  }else{
+   resetAddressProof();
+   token=null;
+   addressStatus('Der Anfragezugang wurde bereits verwendet. Bitte erneut absenden, um einen neuen Zugang zu erzeugen.','error');
+  }
+  return false;
+ }
+ if(result.status==='matched'){
+  addressProof={token:args.p_token,address:args.p_adresse,postcode:args.p_plz,status:'matched',revision:addressRevision};
+  $('addressConfirmed').checked=false;
+  $('addressConfirmChoice').hidden=true;
+  const place=typeof result.ort==='string' && result.ort ? ' · '+result.ort : '';
+  addressStatus('✓ Einsatzadresse abgeglichen: '+args.p_adresse+', '+args.p_plz+place,'matched');
+  return true;
+ }
+ if(!wasConfirmed || !$('addressConfirmed').checked ||
+   !sameAddressProof(prior,args,result.status)){
+  showAddressReview(args,result.status);
+  return false;
+ }
+ try{
+  const ok=await rpc('nd24_confirm_customer_address',{
+   p_token:args.p_token,p_adresse:args.p_adresse,p_plz:args.p_plz
+  });
+  if(!sameRequest(snapshot) || !$('addressConfirmed').checked){
+   addressStatus('Die Angaben wurden geändert. Bitte erneut absenden.','review');
+   return false;
+  }
+  if(ok!==true){
+   showAddressReview(args,result.status);
+   addressStatus('Der Prüfnachweis ist nicht mehr gültig. Bitte bestätigen und erneut absenden.','review');
+   return false;
+  }
+  addressStatus('Adresse selbst bestätigt · nicht automatisch verifiziert','review');
+  return true;
+ }catch{
+  addressStatus('Die Bestätigung konnte nicht gespeichert werden. Bitte erneut versuchen.','error');
+  return false;
+ }
+}
+
 async function submitRequest(e){
 
  e.preventDefault();
@@ -2390,9 +2536,11 @@ async function submitRequest(e){
   return;
  }
 
+ const snapshot=requestSnapshot();
  busy = true;
 
  $('submitRequest').disabled = true;
+ $('submitRequest').textContent = 'Adresse wird geprüft …';
 
  message();
 
@@ -2417,10 +2565,13 @@ async function submitRequest(e){
    }
   }
 
+  if(!sameRequest(snapshot)){
+   message('Die Angaben wurden geändert. Bitte prüfen und erneut absenden.');
+   return;
+  }
   if(!token){
    token = crypto.randomUUID();
   }
-  sessionStorage.setItem(STORAGE,token);
 
   const args = {
    p_token:token,
@@ -2433,6 +2584,16 @@ async function submitRequest(e){
    p_agb_accepted:$('agbAccepted').checked,
    p_datenschutz_acknowledged:$('privacyAcknowledged').checked
   };
+  if(!await ensureRequestAddress(args,snapshot))return;
+  if(!sameRequest(snapshot)){
+   addressStatus('Die Angaben wurden geändert. Bitte erneut absenden.','review');
+   return;
+  }
+  // Den geheimen Zugang erst unmittelbar vor dem Anlage-RPC speichern.
+  // Nach einem Abbruch der reinen Adressprüfung gibt es keinen Auftrag zum Wiederherstellen.
+  sessionStorage.setItem(STORAGE,token);
+  $('submitRequest').textContent = 'Anfrage wird gesendet …';
+
   if(accountMode){
    // Kontaktdaten bestimmt der Server aus dem verifizierten Konto.
    const {error} = await accountClient.rpc('nd24_create_account_customer_job',args);
@@ -2466,6 +2627,7 @@ async function submitRequest(e){
 
   busy = false;
 
+  $('submitRequest').textContent = 'Kostenlose Demo-Anfrage absenden';
   $('submitRequest').disabled = !accountAvailable();
 
   if(active){
@@ -2741,6 +2903,7 @@ function newRequest(){
  renderSearchDecision(null);
 
  $('requestForm').reset();
+ resetAddressProof();
  if(accountMode && accountReady && customerProfile) applyAccountContact(customerProfile,true);
  $('submitRequest').disabled = !accountAvailable();
  $('agbAccepted').checked = false;
@@ -2801,6 +2964,13 @@ try{
   submitRequest
 
  );
+ for(const id of ['address','plz']){
+  $(id).addEventListener('input',resetAddressProof);
+  $(id).addEventListener('change',()=> {
+   if(addressProof && (addressProof.address!==$('address').value.trim() ||
+      addressProof.postcode!==$('plz').value.trim()))resetAddressProof();
+  });
+ }
 
  $('sort').addEventListener(
 
