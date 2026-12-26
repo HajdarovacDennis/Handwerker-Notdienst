@@ -962,6 +962,8 @@ Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
 
 <h2>Meine abgegebenen Angebote</h2>
 
+<p class="offer-note">Hier werden nur die heute abgegebenen Angebote angezeigt.</p>
+
 <div id="offerSent">
 <div class="empty">Angebote werden geladen.</div>
 </div>
@@ -3088,17 +3090,21 @@ function paintOfferJobs(){
 
 function paintSentOffers(list){
 
- const signature=JSON.stringify(list);
+ // Kalendertag in Deutschland, analog zur Auftragshistorie.
+ // Bei jeder Aktualisierung neu berechnen (auch über Mitternacht).
+ const today=archiveDateKey(new Date());
+ const dailyOffers=list.filter(o=>archiveDateKey(o.created_at)===today);
+ const signature=JSON.stringify(dailyOffers);
 
  if(signature===sentSignature)return;
 
  sentSignature=signature;
 
- if(!list.length){
+ if(!dailyOffers.length){
 
   offerEmpty(
    'offerSent',
-   'Du hast noch keine Angebote abgegeben.'
+   'Du hast heute noch keine Angebote abgegeben.'
   );
 
   return;
@@ -3136,7 +3142,7 @@ function paintSentOffers(list){
 
  };
 
- for(const o of list){
+ for(const o of dailyOffers){
 
   const card=document.createElement('article');
 
@@ -3168,7 +3174,7 @@ function paintSentOffers(list){
    detail(
     card,
     'Abgegeben',
-    created.toLocaleString('de-DE')
+    created.toLocaleString('de-DE',{timeZone:archiveTimeZone})
    );
 
   }
