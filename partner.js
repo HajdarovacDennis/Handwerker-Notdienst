@@ -132,6 +132,34 @@ let offerSignature='';
 let sentSignature='';
 
 const offerDrafts=new Map();
+const clockDrafts=new Map();
+const arrivalByJob=new Map();
+const arrivalLabels=new Map();
+const berlinClock=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function offerArrival(o){
+ const n=Number(o.ankunft_minuten);
+ if(!o.created_at||!Number.isInteger(n)||n<1||n>1440)return '';
+ const d=new Date(new Date(o.created_at).getTime()+60000*n);
+ if(!Number.isFinite(d.getTime()))return '';
+ return d.toLocaleDateString('de-DE',{timeZone:'Europe/Berlin'})+' · '+berlinClock.format(d)+' Uhr';
+}
+function syncArrivalLabels(){
+ for(const [id,el] of arrivalLabels){
+  const time=arrivalByJob.get(id);
+  el.hidden=!time;el.style.display=time?'block':'none';
+  el.textContent=time?'Geplante Ankunft · '+time:'';
+ }
+}
+function minutesToClock(day,clock,now=new Date()){
+ if(!clock)return 0;
+ // Berlin: Auch bei Zeitumstellung nur tatsächlich vorkommende Minuten anbieten.
+ const start=now.getTime();
+ for(let m=1;m<=1440;m++){
+  const d=new Date(start+m*60000);
+  if(berlinClock.format(d)===clock&&archiveDateKey(d)===day)return m;
+ }
+ return 0;
+}
 const offerSubmits=new Map();
 
 
@@ -1725,6 +1753,7 @@ function resetOffers(){
  sentSignature='';
 
  offerDrafts.clear();
+ clockDrafts.clear();arrivalByJob.clear();syncArrivalLabels();
 
  offerSubmits.clear();
 
@@ -2006,6 +2035,34 @@ function paintOfferJobs(){
    label.append(input);
 
    form.append(label);
+   const clockLabel=document.createElement('div');
+   clockLabel.className='field';
+   clockLabel.textContent='Alternativ: Ankunft um (deutsche Ortszeit)';
+   const day=document.createElement('select');
+   day.setAttribute('aria-label','Ankunftstag');
+   const today=archiveDateKey(new Date());
+   const tomorrow=new Date(Date.parse(today+'T12:00:00Z')+86400000).toISOString().slice(0,10);
+   for(const [value,text] of [[today,'Heute'],[tomorrow,'Morgen']]){
+    const opt=document.createElement('option');opt.value=value;opt.textContent=text;day.append(opt);
+   }
+   const clock=document.createElement('input');
+   clock.type='time';clock.step='60';clock.setAttribute('aria-label','Uhrzeit der Ankunft');
+   const draft=clockDrafts.get(j.id);
+   day.value=draft?.day||today;
+   clock.value=draft?.time||'';
+   day.disabled=clock.disabled=input.disabled;
+   const updateClock=()=>{
+    clock.setCustomValidity('');
+    if(clock.value){input.value='';offerDrafts.delete(j.id);clockDrafts.set(j.id,{day:day.value,time:clock.value});}
+    else clockDrafts.delete(j.id);
+    input.required=!clock.value;
+   };
+   day.addEventListener('change',updateClock);
+   clock.addEventListener('input',updateClock);
+   input.addEventListener('input',()=>{clock.value='';updateClock();});
+   input.required=!clock.value;
+   clockLabel.append(day,clock);
+   form.append(clockLabel);
 
    const button=document.createElement('button');
 
@@ -2031,9 +2088,14 @@ function paintOfferJobs(){
 
     e.preventDefault();
 
+    const raw=clock.value?minutesToClock(day.value,clock.value):input.value;
+    if(clock.value&&!raw){
+     clock.setCustomValidity('Bitte wähle eine zukünftige Uhrzeit innerhalb der nächsten 24 Stunden.');
+     clock.reportValidity();return;
+    }
     return submitOffer(
      j,
-     input.value,
+     raw,
      snapshot
     );
 
@@ -2055,6 +2117,11 @@ function paintOfferJobs(){
 // EIGENE ABGEGEBENE ANGEBOTE ANZEIGEN
 
 function paintSentOffers(list){
+ arrivalByJob.clear();
+ for(const o of list){
+  if(o.status==='selected'&&o.job_id)arrivalByJob.set(o.job_id,offerArrival(o));
+ }
+ syncArrivalLabels();
 
  // Kalendertag in Deutschland, analog zur Auftragshistorie.
  // Bei jeder Aktualisierung neu berechnen (auch über Mitternacht).
@@ -2126,6 +2193,7 @@ function paintSentOffers(list){
   card.append(badge);
 
   offerHeading(card,o);
+  if(offerArrival(o))detail(card,'Geplante Ankunft',offerArrival(o));
 
   detail(
    card,
@@ -2319,7 +2387,7 @@ async function submitOffer(job,raw,snapshot){
 
  offerSubmits.set(job.id,request);
 
- offerDrafts.set(job.id,String(arrival));
+ if(!clockDrafts.has(job.id))offerDrafts.set(job.id,String(arrival));
 
  paintOfferJobs();
 
@@ -2353,7 +2421,7 @@ async function submitOffer(job,raw,snapshot){
 
   }
 
-  offerDrafts.delete(job.id);
+  offerDrafts.delete(job.id);clockDrafts.delete(job.id);
 
   offerJobsCache=offerJobsCache.filter(
    j=>j.id!==job.id
@@ -2694,6 +2762,7 @@ async function saveProfile(){
 // AUFTRAGSVERWALTUNG
 
 function clearAssignedJobs(){
+ arrivalLabels.clear();
 
  historyGeneration++;
 
@@ -2808,6 +2877,14 @@ function buildAssignedCard(order){
 
  card.append(title);
 
+ if(confirmed&&!completed&&order.id){
+  const eta=document.createElement('p');
+  eta.className='order-badge order-confirmed';
+  eta.hidden=true;
+  arrivalLabels.set(order.id,eta);
+  card.append(eta);
+  syncArrivalLabels();
+ }
  detail(card,'Problem',order.beschreibung);
 
  const created=new Date(order.created_at);
@@ -3009,6 +3086,7 @@ async function renderAssignedJobs(){
 
   const cards=document.createDocumentFragment();
 
+  arrivalLabels.clear();
   const completedOrders=[];
 
   let activeCount=0;
