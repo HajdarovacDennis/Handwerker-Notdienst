@@ -150,16 +150,6 @@ function syncArrivalLabels(){
   el.textContent=time?'Geplante Ankunft · '+time:'';
  }
 }
-function minutesToClock(day,clock,now=new Date()){
- if(!clock)return 0;
- // Berlin: Auch bei Zeitumstellung nur tatsächlich vorkommende Minuten anbieten.
- const start=now.getTime();
- for(let m=1;m<=1440;m++){
-  const d=new Date(start+m*60000);
-  if(berlinClock.format(d)===clock&&archiveDateKey(d)===day)return m;
- }
- return 0;
-}
 const offerSubmits=new Map();
 
 
@@ -2034,36 +2024,91 @@ function paintOfferJobs(){
 
    label.append(input);
 
-   form.append(label);
-   const clockLabel=document.createElement('div');
-   clockLabel.className='field';
-   clockLabel.textContent='Alternativ: Ankunft um (deutsche Ortszeit)';
-   const day=document.createElement('select');
-   day.setAttribute('aria-label','Ankunftstag');
-   const today=archiveDateKey(new Date());
-   const tomorrow=new Date(Date.parse(today+'T12:00:00Z')+86400000).toISOString().slice(0,10);
-   for(const [value,text] of [[today,'Heute'],[tomorrow,'Morgen']]){
-    const opt=document.createElement('option');opt.value=value;opt.textContent=text;day.append(opt);
+   const box=document.createElement('div');
+   box.className='eta-picker';
+   form.append(box);
+   function element(parent,tag,text,cls){
+    const el=document.createElement(tag);el.className=cls||'';el.textContent=text;parent.append(el);return el;
    }
-   const clock=document.createElement('input');
-   clock.type='time';clock.step='60';clock.setAttribute('aria-label','Uhrzeit der Ankunft');
-   const draft=clockDrafts.get(j.id);
-   day.value=draft?.day||today;
-   clock.value=draft?.time||'';
-   day.disabled=clock.disabled=input.disabled;
-   const updateClock=()=>{
-    clock.setCustomValidity('');
-    if(clock.value){input.value='';offerDrafts.delete(j.id);clockDrafts.set(j.id,{day:day.value,time:clock.value});}
-    else clockDrafts.delete(j.id);
-    input.required=!clock.value;
+   function action(parent,text,fn){
+    const b=element(parent,'button',text);b.type='button';b.disabled=input.disabled;
+    b.addEventListener('click',fn);return b;
+   }
+   element(box,'strong','Wann bist du vor Ort?');
+   const modes=element(box,'div','','eta-modes');
+   const quick=element(box,'div','','eta-grid');
+   const exact=element(box,'div','','eta-exact');
+   const nav=element(exact,'div','','eta-nav');
+   const slots=element(exact,'div','','eta-grid');
+   const custom=element(box,'div','','eta-manual');
+   custom.append(label);
+   const preview=element(box,'div','','eta-preview');
+   preview.setAttribute('role','status');
+   const minutes=[15,30,45,60,90,120,180,240,360];
+   let target=clockDrafts.get(j.id)||0;
+   let mode=target?'clock':input.value&&!minutes.includes(Number(input.value))?'manual':'quick';
+   const firstSlot=()=>Math.floor(Date.now()/900000)*900000+900000;
+   let start=target?Math.max(firstSlot(),target-3*900000):firstSlot();
+   const dayName=t=>archiveDateKey(t)===archiveDateKey(Date.now())?'Heute':'Morgen';
+   const caption=t=>dayName(t)+' · '+berlinClock.format(t)+' Uhr';
+   const duration=n=>n<60?n+' Min.':Math.floor(n/60)+' Std.'+(n%60?' '+n%60+' Min.':'');
+   const readMinutes=()=>mode==='clock'?(target?Math.floor(target/60000)-Math.floor(Date.now()/60000):0):Number(input.value);
+   function showTime(){
+    const n=readMinutes();
+    const valid=Number.isInteger(n)&&n>=1&&n<=1440;
+    preview.textContent=valid?'Ankunft ca. '+caption(target||Date.now()+n*60000):
+     target?'Zeit abgelaufen. Bitte neu wählen.':'Bitte Ankunft wählen';
+    preview.className='eta-preview'+(valid?' eta-ready':'');
+   }
+   function choose(n,t){
+    target=t;
+    input.value=n?String(n):'';
+    if(t){clockDrafts.set(j.id,t);offerDrafts.delete(j.id);}
+    else {clockDrafts.delete(j.id);offerDrafts.set(j.id,input.value);}
+    showTime();
+   }
+   const tabs=['Dauer','Uhrzeit','Minuten'].map((title,i)=>action(modes,title,()=>{
+    const next=['quick','clock','manual'][i];
+    if(mode===next)return;
+    mode=next;start=firstSlot();choose(0,0);draw();
+    if(mode==='manual')input.focus();
+   }));
+   const choices=minutes.map(n=>action(quick,duration(n),()=>{choose(n,0);draw();}));
+   const prev=action(nav,'‹',()=>{start=Math.max(firstSlot(),start-9*900000);draw();});
+   prev.setAttribute('aria-label','Frühere Uhrzeiten');
+   const pageTitle=element(nav,'strong','');
+   const next=action(nav,'›',()=>{start+=9*900000;draw();});
+   next.setAttribute('aria-label','Spätere Uhrzeiten');
+   function draw(){
+    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===['quick','clock','manual'][i])));
+    quick.hidden=mode!=='quick';exact.hidden=mode!=='clock';custom.hidden=mode!=='manual';
+    input.required=mode==='manual';
+    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(Number(input.value)===minutes[i])));
+    if(mode==='clock'){
+     const first=firstSlot(),last=first+95*900000;
+     start=Math.max(start,first);
+     prev.disabled=input.disabled||start===first;next.disabled=input.disabled||start+9*900000>last;
+     const end=Math.min(last,start+8*900000);
+     const mixed=dayName(start)!==dayName(end);
+     pageTitle.textContent=mixed?'Heute / Morgen':dayName(start);
+     slots.replaceChildren();
+     for(let t=start;t<=end;t+=900000){
+      const b=action(slots,berlinClock.format(t),()=>{choose(0,t);draw();});
+      if(mixed)element(b,'small',dayName(t));
+      b.setAttribute('aria-label',caption(t));b.setAttribute('aria-pressed',String(t===target));
+     }
+    }
+    showTime();
+   }
+   input.addEventListener('input',showTime);
+   draw();
+   form.addEventListener('focusin',showTime);
+   const refreshTime=()=>{
+    if(!box.isConnected)return;
+    if(mode==='clock'&&start<firstSlot())draw();else showTime();
+    setTimeout(refreshTime,60000-Date.now()%60000+50);
    };
-   day.addEventListener('change',updateClock);
-   clock.addEventListener('input',updateClock);
-   input.addEventListener('input',()=>{clock.value='';updateClock();});
-   input.required=!clock.value;
-   clockLabel.append(day,clock);
-   form.append(clockLabel);
-
+   setTimeout(refreshTime,60000-Date.now()%60000+50);
    const button=document.createElement('button');
 
    button.type='submit';
@@ -2088,10 +2133,10 @@ function paintOfferJobs(){
 
     e.preventDefault();
 
-    const raw=clock.value?minutesToClock(day.value,clock.value):input.value;
-    if(clock.value&&!raw){
-     clock.setCustomValidity('Bitte wähle eine zukünftige Uhrzeit innerhalb der nächsten 24 Stunden.');
-     clock.reportValidity();return;
+    const raw=readMinutes();
+    if(!Number.isInteger(raw)||raw<1||raw>1440){
+     preview.textContent='Bitte eine Ankunft innerhalb der nächsten 24 Stunden wählen.';
+     preview.className='status error';return;
     }
     return submitOffer(
      j,
