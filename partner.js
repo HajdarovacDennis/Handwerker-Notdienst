@@ -124,7 +124,7 @@ let pricesBusy=false;
 let pricesSaved=null;
 
 let offerGeneration=0;
-let offerFlight=null;
+
 let offerJobsCache=[];
 let offerJobError='';
 let offerListReady=false;
@@ -790,15 +790,142 @@ function esc(value){
 }
 
 
+// Nur lesende Dashboard-Aufrufe. Schreibvorgänge werden nie wiederholt.
+let board=newBoard();
+function newBoard(){
+ return {flight:null,again:false,failures:0,probe:null,next:0,stale:new Set(),notes:new Map(),active:false};
+}
 function stopJobsRefresh(){
-
- if(jobsTimer){
-
-  clearTimeout(jobsTimer);
-
- }
-
+ clearTimeout(jobsTimer);
  jobsTimer=null;
+ for(const note of board.notes.values())note.remove();
+ board=newBoard();
+ // Keine Aufträge eines vorherigen Benutzers anzeigen.
+ $('jobs')?.replaceChildren();
+}
+function boardNotice(b,id,text){
+ let el=b.notes.get(id);
+ if(!text){if(el)el.hidden=true;return;}
+ if(!el){
+  el=document.createElement('p');
+  el.setAttribute('role','status');
+  el.style.cssText='padding:12px;border-radius:10px;background:#fff3d6;color:#714100;font-size:15px';
+  $(id).before(el);
+  b.notes.set(id,el);
+ }
+ el.hidden=false;
+ el.textContent=text;
+}
+function staleAction(id){
+ if(!board.stale.has(id))return false;
+ board.notes.get(id)?.scrollIntoView?.({block:'center'});
+ return true;
+}
+async function boardRead(name){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const {data,error,status}=await client.rpc(name).abortSignal(controller.signal);
+  if(error||!Array.isArray(data)){
+   console.warn('Dashboard',name,status,error?.code);
+   return {failed:true,auth:status===401||status===403,code:error?.code||status};
+  }
+  return {data};
+ }catch{
+  console.warn('Dashboard-Abruf fehlgeschlagen',name);
+  return {failed:true};
+ }finally{clearTimeout(timeout);}
+}
+function scheduleBoard(b,first=false){
+ if(board!==b||!b.active)return;
+ clearTimeout(jobsTimer);
+ const interval=first?5000+Math.random()*10000:9000+Math.random()*2000;
+ const wait=b.next?Math.max(1,b.next-Date.now()):interval;
+ jobsTimer=setTimeout(()=>{
+  if(board!==b)return;
+  if(!currentUser||!partner||accountDeleteBusy||accountStateUncertain||partner.status==='deleted'){
+   b.next=Date.now()+10000;scheduleBoard(b);return;
+  }
+  void refreshAllJobs();
+ },Math.ceil(wait));
+}
+function startJobsRefresh(){
+ board.active=true;
+ scheduleBoard(board,true);
+}
+async function refreshAllJobs(){
+ const b=board;
+ if(!currentUser||!partner||accountDeleteBusy||accountStateUncertain||partner.status==='deleted')return;
+ if(b.flight){b.again=true;return b.flight;}
+ if(b.next>Date.now()){scheduleBoard(b);return;}
+ clearTimeout(jobsTimer);
+ b.flight=readDashboard(b).catch(()=>{
+  console.warn('Dashboard konnte nicht aktualisiert werden.');
+  if(board===b)b.next=Date.now()+15000;
+ }).finally(()=>{
+  b.flight=null;
+  if(board!==b)return;
+  const again=b.again;
+  b.again=false;
+  if(again&&b.next<=Date.now())void refreshAllJobs();
+  else scheduleBoard(b);
+ });
+ return b.flight;
+}
+async function readDashboard(b){
+ const owner=partner,uid=currentUser.id,online=owner.online;
+ const approved=owner.status==='approved';
+ const valid=()=>board===b&&partner===owner&&currentUser?.id===uid&&
+  !b.again&&owner.online===online&&!accountDeleteBusy&&!accountStateUncertain;
+ const names={history:'nd24_get_partner_jobs_v2',jobs:'get_matching_jobs',
+  offerJobs:'nd24_get_offer_jobs',offerSent:'nd24_get_my_offers'};
+ const keys=Object.keys(names).filter(k=>k==='offerSent'||(approved&&(k==='history'||online)));
+ const result={};
+ const read=async k=>{result[k]=await boardRead(names[k]);};
+ // Nach Öffnung nur einen Testabruf erlauben.
+ if(b.failures>=3){
+  const key=keys.includes(b.probe)?b.probe:keys[0];
+  await read(key);
+  if(!valid())return;
+  if(result[key].failed){markFailures(b,[key],result,true);return;}
+ }
+ await Promise.all(keys.filter(k=>!result[k]).map(read));
+ if(!valid())return;
+ const bad=keys.filter(k=>result[k].failed);
+ if(bad.some(k=>result[k].auth)){
+  clearAssignedJobs();
+  resetOffers();
+  $('jobs').replaceChildren();
+  markFailures(b,Object.keys(names),result,false);
+  b.probe=bad[0];
+  return;
+ }
+ if(!result.jobs?.failed)await renderJobs(result.jobs||{data:[]});
+ if(!valid())return;
+ if(!result.history?.failed)await renderAssignedJobs(result.history||{data:[]});
+ if(!valid())return;
+ await renderOfferArea(result.offerJobs||{data:[]},result.offerSent);
+ if(!valid())return;
+ markFailures(b,bad,result,false);
+}
+function markFailures(b,bad,result,probeFailed){
+ b.failures=bad.length?b.failures+1:0;
+ b.probe=bad[0];
+ const n=b.failures;
+ const wait=n===0?0:n===1?15000+Math.random()*3000:n===2?30000+Math.random()*5000:
+  Math.min(270000,60000*2**Math.min(3,n-3))+Math.random()*30000;
+ b.next=wait?Date.now()+Math.ceil(wait):0;
+ for(const id of ['jobs','history','offerJobs','offerSent']){
+  if(n<3&&!bad.includes(id)&&!probeFailed){
+   b.stale.delete(id);boardNotice(b,id,'');continue;
+  }
+  if(n<3&&!bad.includes(id)&&!b.stale.has(id))continue;
+  b.stale.add(id);
+  const text=result[id]?.auth?'Zugriff fehlgeschlagen. Bitte Anmeldung prüfen. ':
+   'Daten eventuell veraltet. ';
+  boardNotice(b,id,text+(n>=3?'Abrufe pausiert. ':'')+'Nächster Versuch gegen '+
+   new Date(b.next).toLocaleTimeString('de-DE')+' Uhr.');
+ }
 
 }
 
@@ -1730,7 +1857,7 @@ function resetOffers(){
 
  offerGeneration++;
 
- offerFlight=null;
+ 
 
  offerJobsCache=[];
 
@@ -2271,114 +2398,20 @@ function paintSentOffers(list){
 
 // ANGEBOTE AUS SUPABASE LADEN
 
-async function renderOfferArea(){
-
- if(
-  !currentUser||
-  !partner||
-  offerFlight||
-  accountDeleteBusy||
-  accountStateUncertain||
-  partner.status==='deleted'
- )return;
-
- const valid=offerContext();
-
- const request={};
-
- offerFlight=request;
-
- try{
-
-  const [matching,own]=await Promise.all([
-
-   partner.status==='approved'&&partner.online
-
-    ?client.rpc('nd24_get_offer_jobs')
-
-    :Promise.resolve({data:[],error:null}),
-
-   client.rpc('nd24_get_my_offers')
-
-  ]);
-
-  if(!valid()||offerFlight!==request)return;
-
+async function renderOfferArea(matching,own){
+ if(!matching.failed){
   offerListReady=true;
-
-  offerJobError=
-
-  matching.error
-
-  ?'Anfragen konnten nicht geladen werden: '+matching.error.message
-
-  :'';
-
-  offerJobsCache=
-
-  matching.error
-
-  ?[]
-
-  :(Array.isArray(matching.data)?matching.data:[]);
-
+  offerJobError='';
+  offerJobsCache=matching.data;
   paintOfferJobs();
-
-  if(own.error){
-
-   sentSignature='';
-
-   offerEmpty(
-    'offerSent',
-    'Angebote konnten nicht geladen werden: '+own.error.message
-   );
-
-  }else{
-
-   paintSentOffers(
-    Array.isArray(own.data)?own.data:[]
-   );
-
-  }
-
- }catch(e){
-
-  if(valid()&&offerFlight===request){
-
-   offerJobError=
-
-   'Angebote konnten nicht geladen werden: '+
-
-   (e.message||'Unbekannter Fehler');
-
-   offerJobsCache=[];
-
-   offerListReady=true;
-
-   paintOfferJobs();
-
-   sentSignature='';
-
-   offerEmpty('offerSent',offerJobError);
-
-  }
-
- }finally{
-
-  if(offerFlight===request){
-
-   offerFlight=null;
-
-  }
-
  }
-
+ if(!own.failed)paintSentOffers(own.data);
 }
-
 
 // ANGEBOT VERBINDLICH ÜBERMITTELN
 
 async function submitOffer(job,raw,snapshot){
+ if(staleAction('offerJobs'))return;
 
  if(
   !currentUser||
@@ -2501,9 +2534,9 @@ async function submitOffer(job,raw,snapshot){
 
    paintOfferJobs();
 
-   offerFlight=null;
+   
 
-   await renderOfferArea();
+   await refreshAllJobs();
 
   }
 
@@ -3072,7 +3105,7 @@ function buildAssignedCard(order){
 
 // AUFTRÄGE UND HISTORIE LADEN
 
-async function renderAssignedJobs(){
+async function renderAssignedJobs(response){
 
  if(
   !currentUser||
@@ -3121,9 +3154,7 @@ async function renderAssignedJobs(){
 
  try{
 
-  const {data,error}=await client.rpc(
-   'nd24_get_partner_jobs_v2'
-  );
+  const {data,error}=response;
 
   if(!stillCurrent())return;
 
@@ -3211,6 +3242,7 @@ async function renderAssignedJobs(){
 // AUFTRÄGE STARTEN UND ABSCHLIESSEN
 
 async function updateOrder(order,action,button){
+ if(staleAction('history'))return;
 
  if(
   !currentUser||
@@ -3320,7 +3352,7 @@ async function updateOrder(order,action,button){
 
    historyFlight=null;
 
-   await renderAssignedJobs();
+   await refreshAllJobs();
 
   }
 
@@ -3329,36 +3361,9 @@ async function updateOrder(order,action,button){
 }
 
 
-// AUTOMATISCHE AKTUALISIERUNG
-
-async function refreshAllJobs(){
-
- if(
-
-  accountDeleteBusy||
-
-  accountStateUncertain||
-
-  partner?.status==='deleted'
-
- )return;
-
- await Promise.all([
-
-  renderJobs(),
-
-  renderAssignedJobs(),
-
-  renderOfferArea()
-
- ]);
-
-}
-
-
 // OFFENE AUFTRÄGE
 
-async function renderJobs(){
+async function renderJobs(response){
 
  if(jobsBusy)return;
 
@@ -3383,9 +3388,7 @@ async function renderJobs(){
 
   }
 
-  const {data,error}=await client.rpc(
-   'get_matching_jobs'
-  );
+  const {data,error}=response;
 
   if(error)throw error;
 
@@ -3468,38 +3471,10 @@ async function renderJobs(){
 
 }
 
-// Der erste Abruf beim Öffnen bleibt sofort. Nur Folgeabrufe streuen.
-function startJobsRefresh(){
- stopJobsRefresh();
- let running=false;
-
- function schedule(first){
-  const delay=first
-   ? 5000+Math.floor(Math.random()*10000)
-   : 9000+Math.floor(Math.random()*2000);
-  const handle=setTimeout(async ()=>{
-   if(jobsTimer!==handle)return;
-   schedule(false);
-   if(running||!currentUser||!partner||partner.status==='deleted'||
-      accountDeleteBusy||accountStateUncertain)return;
-   running=true;
-   try{
-    await refreshAllJobs();
-   }catch{
-    console.warn('Automatische Aktualisierung des Partnerbereichs fehlgeschlagen.');
-   }finally{
-    running=false;
-   }
-  },delay);
-  jobsTimer=handle;
- }
-
- schedule(true);
-}
-
 // AUFTRAGSANNAHME
 
 async function acceptJob(jobId,button){
+ if(staleAction('jobs'))return;
 
  if(
   accountDeleteBusy||
