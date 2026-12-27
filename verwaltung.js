@@ -213,7 +213,77 @@ function clearData(){
  msg('dashboardMessage');
 }
 
+// Systemüberwachung nur im geöffneten Adminbereich abrufen.
+function setupMonitoring(){
+ const panel=document.createElement('details');
+ panel.className='panel';
+ panel.innerHTML=`
+ <summary style="cursor:pointer;font-size:19px;font-weight:700">Systemüberwachung</summary>
+ <div class="topline" style="margin-top:16px">
+  <p class="muted" role="status" id="monitorStatus"></p>
+  <button type="button" id="monitorRefresh">Messwerte aktualisieren</button>
+ </div>
+ <div class="stats" id="monitorStats"></div>
+ <p class="muted" style="margin:14px 0">Dashboard-Meldungen der letzten 12 Minuten. Eine unterbrochene Verbindung kann Meldungen verzögern. Mehrere Tabs eines Partners können getrennt zählen.</p>
+ <h2>Störungen und Wiederherstellungen</h2>
+ <p class="muted">Bis zu 100 Meldungen aus den letzten 24 Stunden · Berliner Zeit</p>
+ <div style="overflow:auto;max-height:380px"><table>
+  <thead><tr><th>Ereignis</th><th>Empfangen</th><th>Zustand</th><th>Grund</th><th>Fehlaufrufe</th></tr></thead>
+  <tbody id="monitorEvents"></tbody>
+ </table></div>`;
+ $('dashboardMessage').after(panel);
+ const button=$('monitorRefresh'),status=$('monitorStatus'),stats=$('monitorStats'),events=$('monitorEvents');
+ let flight=null;
+ const fmt=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'medium'});
+ const stamp=v=>v?fmt.format(new Date(v)):'–';
+ const states={degraded:'Störung',open:'Schutzschalter offen',half_open:'Testabruf',recovered:'Wiederhergestellt',ok:'Normalbetrieb'};
+ const reasons={none:'–',network:'Verbindung',timeout:'Zeitüberschreitung',auth:'Zugriff',server:'Server',rate_limit:'Anfragelimit',other:'Sonstiges'};
+ function clear(){stats.replaceChildren();events.replaceChildren();status.textContent='';}
+ function reset(){
+  panel.open=false;flight?.abort();flight=null;button.disabled=false;clear();
+ }
+ async function load(){
+  if(!admin||!panel.open||document.hidden||flight)return;
+  const gen=generation,ctrl=new AbortController();
+  flight=ctrl;button.disabled=true;status.textContent='Messwerte werden geladen …';
+  const timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+   const {data:d,error}=await client.rpc('nd24_monitor_summary').abortSignal(ctrl.signal);
+   if(gen!==generation||!admin||flight!==ctrl)return;
+   if(error||!Array.isArray(d?.events))throw Error();
+   clear();
+   for(const [label,n,unit] of [
+    ['Zuletzt aktive Dashboards',d.active],['Mit Störung',d.degraded],['Schutzschalter offen / Test',d.open],
+    ['Wiederherstellungen · 24 h',d.recoveries_24h],['Leseaufrufe · 24 h',d.calls_24h],
+    ['Fehlaufrufe · 24 h',d.failures_24h],['Fehlerquote · 24 h',d.error_percent,' %'],
+    ['Ø Dauer pro Aufruf · 24 h',d.avg_ms,' ms']]){
+    const card=document.createElement('div'),num=document.createElement('strong'),title=document.createElement('span');
+    card.className='stat';num.textContent=n==null?'–':Number(n).toLocaleString('de-DE')+(unit||'');
+    title.textContent=label;card.append(num,title);stats.append(card);
+   }
+   for(const e of d.events){
+    const tr=document.createElement('tr');
+    for(const text of [stamp(e.observed_at),stamp(e.received_at),states[e.state]||'–',reasons[e.reason]||'–',e.failures]){
+     const td=document.createElement('td');td.textContent=String(text);tr.append(td);
+    }
+    events.append(tr);
+   }
+   status.textContent=d.calls_24h?'Stand '+stamp(Date.now())+' · Letzter Fehler '+stamp(d.last_error_24h):'Noch keine Messwerte in den letzten 24 Stunden.';
+  }catch{
+   if(gen===generation&&flight===ctrl){clear();status.textContent='Messwerte derzeit nicht abrufbar. Bitte erneut versuchen.';}
+  }finally{
+   clearTimeout(timer);
+   if(flight===ctrl){flight=null;button.disabled=false;}
+  }
+ }
+ panel.addEventListener('toggle',()=>{if(panel.open)void load();});
+ button.addEventListener('click',load);
+ return {reset,load};
+}
+const monitoring=setupMonitoring();
+
 function closeView(){
+ monitoring.reset();
  generation++;
  admin=false;
  busy=false;
@@ -961,7 +1031,7 @@ async function login(e){
   if(admin){
 
    timer=setInterval(()=>{
-    if(!document.hidden)refresh();
+    if(!document.hidden){refresh();void monitoring.load();}
    },30000);
 
   }
