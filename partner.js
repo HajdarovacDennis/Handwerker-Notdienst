@@ -4629,7 +4629,7 @@ if (!document.getElementById('pushPanel')) {
     verfügbare Betriebe mit passendem Einsatzgebiet
     und Gewerk verschickt.
 
-    Beim Abmelden wird dieses Gerät getrennt.
+    Beim Abmelden kannst du Push auf deinem persönlichen Gerät behalten. Auf gemeinsam genutzten Geräten bitte ausschalten.
 
    </small>
 
@@ -5642,97 +5642,76 @@ const originalShowView = showView;
 
 showView = function(view) {
 
- const wasDashboard =
- !$('dashboardView').classList.contains('hidden');
-
  originalShowView(view);
-
- if(view !== 'dashboard') {
-
+ if(view!=='dashboard'){
+  if(logoutDialog?.open)logoutDialog.close('cancel');
   resetPushView();
-
-  if(wasDashboard && !currentUser) {
-
-   void disconnectPush(false);
-
-  }
-
+  if(accountDeleteBusy&&!currentUser)void disconnectPush(false);
  }
-
 };
 
-
-// GERÄT BEIM ABMELDEN TRENNEN
-
-let replayLogout = false;
-
-$('logoutBtn').addEventListener(
-
- 'click',
-
- async event => {
-
-  if(replayLogout) return;
-
-  event.preventDefault();
-
-  event.stopImmediatePropagation();
-
-  if(accountDeleteBusy) return;
-
-  if(pushBusy) {
-
-   message(
-    'Bitte warte, bis die Benachrichtigungseinstellung verarbeitet wurde.'
-   );
-
-   return;
-
+// Beim Abmelden getrennt über die Erreichbarkeit dieses Geräts entscheiden.
+let logoutDialog=null;
+function choosePushLogout(){
+ if(!pushHasSubscription && !['active','loading','idle','error'].includes(pushMode))return 'keep';
+ const dialog=document.createElement('dialog');
+ if(typeof dialog.showModal!=='function'){
+  return window.confirm('Beim Abmelden aktive Benachrichtigungen auf diesem Gerät behalten? Nur auf deinem eigenen Gerät bestätigen. Mit „Abbrechen“ bleibst du angemeldet und kannst Push zuerst unter Benachrichtigungen deaktivieren.')?'keep':'cancel';
+ }
+ dialog.style.cssText='width:min(92vw,420px);box-sizing:border-box;padding:22px;border:1px solid #d5deea;border-radius:16px;color:#17212b;background:white;max-height:90vh;overflow:auto;box-shadow:0 12px 48px #17212b45';
+ dialog.setAttribute('aria-labelledby','pushLogoutTitle');
+ dialog.innerHTML=`
+ <h2 id="pushLogoutTitle" style="font-size:21px;margin:0">Nach dem Abmelden erreichbar bleiben?</h2>
+ <p>Die Verfügbarkeit deines Betriebs bleibt unverändert. Behalte Push nur auf deinem eigenen Gerät. Meldungen können auf dem Sperrbildschirm erscheinen.</p>
+ <p id="pushLogoutHint" style="font-size:14px"></p>
+ <div style="display:grid;gap:10px">
+ <button class="btn secondary" type="button" id="pushStay">Abmelden und Push behalten</button>
+ <button class="btn" type="button" id="pushLeave">Abmelden und Push ausschalten</button>
+ <button type="button" id="pushCancel" style="background:white;color:#17212b;border:1px solid #cad4e0;border-radius:8px;min-height:44px" autofocus>Abbrechen</button>
+ </div>`;
+ document.body.append(dialog);
+ logoutDialog=dialog;
+ dialog.querySelector('#pushLogoutHint').textContent=pushMode==='active'
+ ?'Zum Bearbeiten neuer Anfragen meldest du dich wieder an.'
+ :'Push ist nicht bestätigt. „Behalten“ lässt vorhandene Einstellungen unverändert. Prüfe für den Empfang zuerst den Gerätestatus.';
+ return new Promise(resolve=>{
+  dialog.addEventListener('close',()=>{
+   logoutDialog=null;
+   dialog.remove();
+   resolve(dialog.returnValue||'cancel');
+  },{once:true});
+  for(const [id,value] of [['pushStay','keep'],['pushLeave','off'],['pushCancel','cancel']]){
+   dialog.querySelector('#'+id).addEventListener('click',()=>dialog.close(value));
   }
+  dialog.showModal();
+ });
+}
 
-  pushGeneration++;
-
-  pushBusy = true;
-
-  $('logoutBtn').disabled = true;
-
+let replayLogout=false;
+$('logoutBtn').addEventListener('click',async event=>{
+ if(replayLogout)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if(accountDeleteBusy||logoutDialog)return;
+ if(pushBusy){message('Bitte warte, bis die Benachrichtigungseinstellung verarbeitet wurde.');return;}
+ const uid=currentUser?.id;
+ const decision=await choosePushLogout();
+ if(!['keep','off'].includes(decision)||uid!==currentUser?.id||accountDeleteBusy||pushBusy)return;
+ pushGeneration++;
+ if(decision==='off'){
+  pushBusy=true;
+  $('logoutBtn').disabled=true;
   paintPush();
-
-  const disconnected =
-  await disconnectPush(true);
-
-  pushBusy = false;
-
-  $('logoutBtn').disabled = false;
-
+  const disconnected=await disconnectPush(true);
+  pushBusy=false;
+  $('logoutBtn').disabled=accountDeleteBusy;
   paintPush();
-
-  if(!disconnected) {
-
-   window.alert(
-    'Die Push-Abmeldung konnte nicht bestätigt werden. Bitte deaktiviere Mitteilungen in den Geräteeinstellungen.'
-   );
-
-  }
-
-  replayLogout = true;
-
-  try {
-
-   $('logoutBtn').click();
-
-  } finally {
-
-   replayLogout = false;
-
-  }
-
- },
-
- true
-
-);
-
+  if(!disconnected)window.alert('Die Push-Abmeldung konnte nicht bestätigt werden. Bitte deaktiviere Mitteilungen in den Geräteeinstellungen.');
+ }
+ if(uid!==currentUser?.id||accountDeleteBusy)return;
+ replayLogout=true;
+ try{$('logoutBtn').click();}finally{replayLogout=false;}
+},true);
 
 // KONTOLÖSCHUNG WÄHREND PUSH-AKTIVIERUNG VERHINDERN
 
