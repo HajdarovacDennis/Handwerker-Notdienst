@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Notdienst 24 – Partnerbereich</title>
+<title>ND24 Partner</title>
+<link rel="manifest" href="./nd24-manifest.json">
+<meta name="apple-mobile-web-app-title" content="ND24 Partner">
+<link rel="apple-touch-icon" href="./nd24-icon-192.png">
 
 <link rel="stylesheet" href="./global.css">
 <link rel="stylesheet" href="./partner.css">
 </head>
 
 <body>
-
 <header>
 <a href="index.html">NOTDIENST 24 · Partnerbereich</a>
 <a href="index.html">Startseite</a>
@@ -29,6 +31,10 @@ Bitte anmelden oder einen Partnerzugang registrieren.
 <section id="authView" class="panel">
 
 <h2>Partner-Anmeldung</h2>
+<div id="pkLoginBox" hidden style="margin:16px 0;padding:16px;border:1px solid #d5deea;background:#f6f9fc;border-radius:14px">
+<button id="pkLogin" class="btn secondary" type="button" style="width:100%">Mit Passkey anmelden</button>
+<p id="pkLoginInfo" role="status" style="margin:10px 0 0">Mit Face ID, Touch ID oder Gerätecode. Nach vollständigem Neuladen bitte erneut anmelden. Beim ersten Mal unten mit Passwort anmelden und im Dashboard einen Passkey einrichten.</p>
+</div>
 
 <p class="muted">
 Melde dich mit deinem persönlichen Zugang an
@@ -189,7 +195,26 @@ Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
 <p id="approvalText" class="status"></p>
 
 <div id="businessSummary"></div>
+<details id="pkAddBox" hidden style="margin:16px 0;padding:16px;background:#f6f9fc;border:1px solid #d5deea;border-radius:14px">
+<summary style="cursor:pointer;font-weight:700;font-size:18px">Meine Passkeys verwalten</summary>
+<p>Gib jedem Passkey einen eigenen Namen. Ein Passkey kann auf mehreren Geräten verfügbar sein. Alle Zeiten gelten für Berlin.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" class="btn secondary" id="pkAdd">Passkey hinzufügen</button>
+<button type="button" class="btn secondary" id="pkRefresh">Liste aktualisieren</button>
+</div>
+<p id="pkAddInfo" role="status"></p>
+<p id="pkListInfo" role="status"></p>
+<div id="pkList"></div>
+<p style="font-size:14px">Beim Entfernen wird der Zugang für diesen Passkey bei Notdienst 24 gesperrt. Der Eintrag im Passwortmanager kann erhalten bleiben. Bei Geräteverlust musst du offene Sitzungen separat beenden. Dein Passwort bleibt gültig.</p>
+</details>
 
+<details id="sessionBox" hidden style="margin:16px 0;padding:16px;background:#f6f9fc;border:1px solid #d5deea;border-radius:14px">
+<summary style="cursor:pointer;font-weight:700;font-size:18px">Geräte und Sitzungen</summary>
+<p>Diese Sitzung bleibt aktiv. Mit aktivem Sitzungsschutz sperrt die Daten-API neue Zugriffe anderer Sitzungen. Bereits sichtbare Daten verschwinden erst, wenn die App die Abmeldung erkennt.</p>
+<button type="button" class="btn secondary" id="endOthers" style="width:100%;min-height:48px;white-space:normal">Alle anderen Sitzungen abmelden</button>
+<p id="sessionInfo" role="status" aria-live="polite"></p>
+<p style="font-size:15px"><strong>Gerät verloren?</strong> Offene Sitzungen, Passkeys und Push-Abos sind getrennt. Prüfe oben deine Passkeys. Ein verlorenes Gerät kann weiterhin Push-Mitteilungen empfangen.</p>
+</details>
 <div class="availability-row">
 
 <label for="online">
@@ -559,7 +584,7 @@ Weitere Tage anzeigen
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="./partner.js"></script>
+<script src="./partner.js?v=partner6"></script>
 
 </body>
 </html>
