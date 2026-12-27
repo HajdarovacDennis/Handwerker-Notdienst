@@ -12,7 +12,7 @@ function authError(err){
   if(err?.status===429 || /rate.limit|over_email/i.test(err?.code||''))return 'Zu viele Anfragen. Bitte warte etwas, bevor du es erneut versuchst.';
   return 'Der Vorgang konnte nicht abgeschlossen werden. Bitte prüfe deine Eingaben und versuche es erneut.';
 }
-function setAuthBusy(v){requestBusy=v;for(const id of ['send','verify','changeEmail'])$(id).disabled=v;cooldown()}
+function setAuthBusy(v){requestBusy=v;for(const id of ['send','verify','changeEmail','ckLogin'])if($(id))$(id).disabled=v;cooldown()}
 function cooldown(){
   const seconds=Math.max(0,Math.ceil((resendAt-Date.now())/1000));
   $('resend').disabled=requestBusy||seconds>0;
@@ -20,6 +20,7 @@ function cooldown(){
 }
 function guestToken(){try{const t=sessionStorage.getItem(GUEST_KEY);return typeof t==='string'&&uuid.test(t)?t:null}catch{return null}}
 function loginScreen(){
+  clearKeys();
   epoch++;claimCheck++;claimAllowed=false;activeUser=null;profile=null;accountBusy=false;
   $('profileForm').reset();$('jobs').replaceChildren();$('accountEmail').textContent='';
   $('claimPanel').hidden=true;$('claim').disabled=true;$('accountMsg').hidden=true;
@@ -28,7 +29,9 @@ function loginScreen(){
   for(const id of ['refresh','saveProfile','logout'])$(id).disabled=false;
   setMode('login');setAuthBusy(false);
 }
-async function rpc(name,args){const {data,error}=await client.rpc(name,args||{});if(error)throw error;return data}
+async function rpc(name,args){const run=epoch;const {data,error}=await client.rpc(name,args||{});if(error?.code==='PT403'&&error.message==='ND24_SESSION_REVOKED'&&activeUser&&run===epoch){
+ loginScreen();message('authMsg','Diese Sitzung wurde beendet. Bitte melde dich erneut an.','error');
+}if(error)throw error;return data}
 async function sendCode(email){
   if(requestBusy)return;
   email=email.trim().toLowerCase();
@@ -43,12 +46,12 @@ async function sendCode(email){
   finally{setAuthBusy(false)}
 }
 async function enterAccount(user){
-  const run=++epoch;activeUser=user.id;profile=null;setMode('loading');
+  clearKeys();const run=++epoch;activeUser=user.id;profile=null;setMode('loading');$('jobs').replaceChildren();
   try{
     const result=await rpc('nd24_get_customer_profile');
     if(run!==epoch)return;
     $('accountEmail').textContent=result.email;
-    fillProfile(result.profile);setMode('account');await Promise.all([loadJobs(run),updateClaimPanel(run)]);
+    fillProfile(result.profile);showCustomerSecurity();setMode('account');await Promise.all([loadJobs(run),updateClaimPanel(run)]);
   }catch(err){
     if(run!==epoch)return;
     setMode('account');$('accountEmail').textContent='Angemeldet';$('profileForm').hidden=true;
@@ -267,13 +270,13 @@ $('profileForm').addEventListener('submit',async e=>{
   if(!name||Boolean(address)!==Boolean(plz)){message('accountMsg','Bitte Name und entweder die vollständige Standardadresse oder keine Standardadresse angeben.','error');return}
   if(!phone){message('accountMsg','Bitte eine plausible Telefonnummer mit Vorwahl eingeben.','error');return}
   if(address){const error=nd24AddressError(address,plz);if(error){message('accountMsg',error,'error');return}}
-  await accountAction(async run=>{const result=await rpc('nd24_save_customer_profile',{p_name:name,p_telefon:phone,p_adresse:address||null,p_plz:plz||null});if(run!==epoch)return;fillProfile(result.profile);message('accountMsg','Dein Kundenprofil wurde gespeichert.','ok');await updateClaimPanel(run)},$('saveProfile'))
+  await accountAction(async run=>{const result=await rpc('nd24_save_customer_profile',{p_name:name,p_telefon:phone,p_adresse:address||null,p_plz:plz||null});if(run!==epoch)return;fillProfile(result.profile);showCustomerSecurity();message('accountMsg','Dein Kundenprofil wurde gespeichert.','ok');await updateClaimPanel(run)},$('saveProfile'))
 });
 $('claim').addEventListener('click',async()=>{
   const token=guestToken();if(!profile||!token||!claimAllowed)return;
   await accountAction(async run=>{await rpc('nd24_claim_customer_job',{p_token:token});if(run!==epoch)return;claimAllowed=false;$('claimPanel').hidden=true;message('accountMsg','Die Anfrage wurde deinem Kundenkonto hinzugefügt.','ok');await Promise.all([loadJobs(run),updateClaimPanel(run)])},$('claim'));
 });
-$('refresh').addEventListener('click',async()=>accountAction(async run=>{const result=await rpc('nd24_get_customer_profile');if(run!==epoch)return;fillProfile(result.profile);await Promise.all([loadJobs(run),updateClaimPanel(run)])},$('refresh')));
+$('refresh').addEventListener('click',async()=>accountAction(async run=>{const result=await rpc('nd24_get_customer_profile');if(run!==epoch)return;fillProfile(result.profile);showCustomerSecurity();await Promise.all([loadJobs(run),updateClaimPanel(run)])},$('refresh')));
 $('logout').addEventListener('click',async()=>{
   if(accountBusy)return;
   if(guestToken()&&!confirm('Kundenkonto abmelden? Eine vorhandene Gastanfrage bleibt in diesem Tab erreichbar. Auf gemeinsam genutzten Geräten solltest du nach dem Abmelden auch den Tab schließen.'))return;
@@ -290,10 +293,125 @@ $('logout').addEventListener('click',async()=>{
     message(activeUser?'accountMsg':'authMsg','Abmelden fehlgeschlagen. Bitte erneut versuchen.','error');
   }finally{accountBusy=false;$('logout').disabled=false}
 });
+// Kundenkonto – freiwilliger Passkey, E-Mail-Code bleibt verfügbar.
+let customerKeysEnabled=false;
+function showCustomerSecurity(){
+ if(!$('ckPanel'))return;
+ $('ckPanel').hidden=false;
+ $('ckFallback').hidden=true;
+}
+function clearKeys(){
+ if(!$('ckPanel'))return;
+ $('ckFallback').hidden=true;$('ckList').replaceChildren();$('ckPanel').open=false;$('ckPanel').hidden=true;
+ message('ckMsg','');$('ckAdd').disabled=false;$('ckReload').disabled=false;$('ckOthers').disabled=false;
+}
+function setupCustomerKeys(){
+ if(!$('ckPanel'))return;
+ const auth=client.auth;
+ const supported=!!(window.isSecureContext&&window.PublicKeyCredential&&window.navigator?.credentials&&
+   typeof auth.signInWithPasskey==='function'&&typeof auth.registerPasskey==='function');
+ customerKeysEnabled=!!(auth.passkey?.list&&auth.passkey?.update&&auth.passkey?.delete);
+ $('ckLoginBox').hidden=!supported;
+ $('ckAdd').hidden=!supported||!customerKeysEnabled;
+ $('ckReload').hidden=!customerKeysEnabled;
+ $('ckSupport').hidden=supported&&customerKeysEnabled;
+ if(!customerKeysEnabled)$('ckSupport').textContent='Die Passkey-Verwaltung ist nicht verfügbar. Bitte lade die Seite neu. Die Anmeldung per E-Mail bleibt möglich.';
+ $('ckLogin').addEventListener('click',async()=>{
+  if(!supported||requestBusy||activeUser)return;
+  setAuthBusy(true);message('authMsg','Bestätige die Anmeldung auf deinem Gerät.');
+  try{
+   const {data,error}=await auth.signInWithPasskey();
+   if(error||!data?.session||!data.user?.id)throw error||Error();
+   message('authMsg','');await enterAccount(data.user);
+  }catch{
+   message('authMsg','Passkey-Anmeldung nicht abgeschlossen. Versuche es erneut oder nutze den E-Mail-Code.','error');
+  }finally{setAuthBusy(false)}
+ });
+ $('ckPanel').addEventListener('toggle',()=>{if($('ckPanel').open)return manageKeys('list')});
+ $('ckReload').addEventListener('click',()=>manageKeys('list'));
+ $('ckAdd').addEventListener('click',()=>manageKeys('add'));
+ $('ckOthers').addEventListener('click',()=>manageKeys('others'));
+}
+async function manageKeys(op,key,version){
+ if(!activeUser||accountBusy||(!customerKeysEnabled&&op!=="others")||!$('ckPanel').open||version!=null&&version!==epoch)return;
+ const uid=activeUser,run=epoch,valid=()=>run===epoch&&activeUser===uid;
+ const list=$('ckList'),auth=client.auth;
+ let label;
+ if(op==='rename'){
+  const value=window.prompt('Name des Passkeys (maximal 120 Zeichen)',key.friendly_name||'');
+  if(value===null)return;
+  label=value.trim();
+  if(!label||label.length>120||/[\x00-\x1f\x7f]/.test(label)){message('ckMsg','Bitte gib einen Namen mit 1 bis 120 Zeichen ein.','error');return}
+ }
+ if(op==='delete'&&!window.confirm('Passkey „'+(key.friendly_name||'Ohne Namen')+'“ · '+key.id.slice(0,8)+' wirklich entfernen?\n'+
+  (list.children.length===1?'Dies ist der letzte angezeigte Passkey. Prüfe zuerst deinen E-Mail-Zugang.\n':'')+
+  'Das gilt für alle synchronisierten Geräte und alle Bereiche dieses Kontos. Offene Sitzungen bleiben bestehen.'))return;
+ if(op==='others'&&!window.confirm('Alle anderen Sitzungen dieses Kontos abmelden? Auch andere Bereiche desselben Kontos sind betroffen. Hier bleibst du angemeldet. Passkeys und Push-Abos bleiben bestehen.'))return;
+ if(!valid())return;
+ accountBusy=true;
+ const locks=['ckAdd','ckReload','ckOthers','logout','refresh','saveProfile','claim'];
+ for(const id of locks)$(id).disabled=true;
+ let saved='';
+ message('ckMsg',op==='add'?'Bestätige den neuen Passkey auf deinem Gerät.':op==='list'?'Passkeys werden geladen …':'Änderung wird bestätigt …');
+ try{
+  if(op==='others'){
+   const res=await auth.getUser();
+   if(!valid())return;
+   if(res.error||res.data?.user?.id!==uid)throw Error();
+   const done=await auth.signOut({scope:'others'});
+   if(!done||done.error)throw Error();
+   if(valid())message('ckMsg','Andere Sitzungen können ihren Zugang nicht mehr verlängern. Bereits angezeigte Daten können noch sichtbar sein.','ok');
+   return;
+  }
+  list.replaceChildren();
+  if(op==='add'){
+   const {data,error}=await auth.registerPasskey();
+   if(error||!data?.id)throw error||Error();
+   saved='Passkey eingerichtet. ';
+  }else if(op==='delete'||op==='rename'){
+   const args={passkeyId:key.id};
+   const result=op==='delete'?await auth.passkey.delete(args):await auth.passkey.update({...args,friendlyName:label});
+   if(!result||result.error)throw Error();
+   saved=op==='delete'?'Passkey entfernt. ':'Name gespeichert. ';
+  }
+  if(!valid())return;
+  const {data,error}=await auth.passkey.list();
+  if(!valid())return;
+  if(error||!Array.isArray(data)||data.some(k=>!k||typeof k.id!=='string'||!k.id))throw Error();
+  message('ckMsg',saved+(data.length===0?'Noch kein Passkey eingerichtet.':data.length===1?'1 Passkey registriert.':data.length+' Passkeys registriert.'),saved?'ok':'');
+  for(const item of data){
+   const row=el('div',null,'ck-row'),title=(item.friendly_name||'Passkey')+' · '+item.id.slice(0,8);
+   const actions=el('div',null,'actions');
+   for(const [type,text] of [['rename','Umbenennen'],['delete','Entfernen']]){
+    const button=el('button',text,type==='delete'?'ck-remove':'secondary');
+    button.type='button';button.setAttribute('aria-label',text+' – '+title);
+    button.addEventListener('click',()=>{if(valid()&&list.children.length)return manageKeys(type,item,run)});
+    actions.append(button);
+   }
+   row.append(el('strong',title),el('p','Erstellt am '+(date(item.created_at)||'–')+' · Zuletzt genutzt '+(date(item.last_used_at)||'–'),'muted'),actions);
+   list.append(row);
+  }
+ }catch{
+  if(valid())message('ckMsg',saved||op==='list'?saved+'Liste konnte nicht geladen werden. Bitte aktualisieren.':op==='add'?'Einrichtung nicht bestätigt. Prüfe die Liste oder versuche es mit einem anderen Passwortmanager.':'Änderung nicht bestätigt. Bitte prüfe die Verbindung und versuche es erneut.','error');
+ }finally{
+  if(valid()){
+   accountBusy=false;
+   for(const id of locks)$(id).disabled=false;
+   $('claim').disabled=!profile||!claimAllowed;
+  }
+ }
+}
+
 async function initialize(){
   if(!window.supabase){$('loading').textContent='Die Anmeldung konnte nicht geladen werden. Bitte lade die Seite erneut.';return}
   try{
-    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'nd24-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{experimental:{passkey:true},storageKey:'nd24-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    try{setupCustomerKeys()}catch{
+      if($('ckPanel')){
+       $('ckLoginBox').hidden=true;$('ckAdd').hidden=true;$('ckReload').hidden=true;$('ckOthers').hidden=true;
+       $('ckSupport').hidden=false;$('ckSupport').textContent='Die Sicherheitsfunktionen konnten nicht geladen werden. Bitte aktualisiere die Seite.';
+      }
+    }
     client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&activeUser)loginScreen();else if(event==='SIGNED_IN'&&activeUser&&session?.user?.id!==activeUser)window.location.reload()});
     const {data,error}=await client.auth.getSession();if(error)throw error;
     if(data?.session){
