@@ -794,7 +794,7 @@ function stopJobsRefresh(){
 
  if(jobsTimer){
 
-  clearInterval(jobsTimer);
+  clearTimeout(jobsTimer);
 
  }
 
@@ -3468,34 +3468,34 @@ async function renderJobs(){
 
 }
 
+// Der erste Abruf beim Öffnen bleibt sofort. Nur Folgeabrufe streuen.
 function startJobsRefresh(){
-
  stopJobsRefresh();
+ let running=false;
 
- jobsTimer=setInterval(()=>{
+ function schedule(first){
+  const delay=first
+   ? 5000+Math.floor(Math.random()*10000)
+   : 9000+Math.floor(Math.random()*2000);
+  const handle=setTimeout(async ()=>{
+   if(jobsTimer!==handle)return;
+   schedule(false);
+   if(running||!currentUser||!partner||partner.status==='deleted'||
+      accountDeleteBusy||accountStateUncertain)return;
+   running=true;
+   try{
+    await refreshAllJobs();
+   }catch{
+    console.warn('Automatische Aktualisierung des Partnerbereichs fehlgeschlagen.');
+   }finally{
+    running=false;
+   }
+  },delay);
+  jobsTimer=handle;
+ }
 
-  if(
-
-   currentUser&&
-
-   partner&&
-
-   partner.status!=='deleted'&&
-
-   !accountDeleteBusy&&
-
-   !accountStateUncertain
-
-  ){
-
-   refreshAllJobs();
-
-  }
-
- },5000);
-
+ schedule(true);
 }
-
 
 // AUFTRAGSANNAHME
 
