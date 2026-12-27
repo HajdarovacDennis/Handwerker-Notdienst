@@ -41,7 +41,7 @@ const client = recoveryMode
    })
  : window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
     // Keine dauerhafte Ablage der Partner-Sitzung, auch nicht im sessionStorage.
-    auth:{storageKey:'nd24-partner-memory-v1',persistSession:false,
+    auth:{experimental:{passkey:true},storageKey:'nd24-partner-memory-v1',persistSession:false,
       autoRefreshToken:true,detectSessionInUrl:true}
    });
 let recoveryEventSeen=false;
@@ -3960,6 +3960,72 @@ $('recoveryForm').addEventListener('submit',async event=>{
 });
 
 
+// Passkey-Test nur auf der konfigurierten Testdomain.
+let pkBusy=false;
+function setupPasskeys(){
+ const login=$('pkLogin'),add=$('pkAdd');
+ if(!login||!add||recoveryMode)return;
+ let problem='';
+ if(!window.isSecureContext||window.location.origin!=='https://hajdarovacdennis.github.io'){
+  problem='Bitte öffne die Testseite auf hajdarovacdennis.github.io über HTTPS.';
+ }else if(!window.PublicKeyCredential||!navigator.credentials){
+  problem='Dieser Browser bietet hier keine Passkeys an. Verwende die Passwortanmeldung.';
+ }else if(typeof client.auth.registerPasskey!=='function'||typeof client.auth.signInWithPasskey!=='function'){
+  problem='Die geladene Supabase-Version unterstützt hier keine Passkeys. Die Passwortanmeldung bleibt verfügbar.';
+ }
+ for(const id of ['pkLoginBox','pkAddBox'])$(id).hidden=false;
+ if(problem){
+  login.disabled=add.disabled=true;
+  $('pkLoginInfo').textContent=$('pkAddInfo').textContent=problem;
+  return;
+ }
+ async function run(create){
+  if(pkBusy||authBusy||recoveryMode||accountDeleteBusy)return;
+  const note=$(create?'pkAddInfo':'pkLoginInfo');
+  if(create&&(!currentUser||partner?.user_id!==currentUser.id||partner?.status!=='approved')){
+   note.textContent='Bitte zuerst mit einem freigeschalteten Testbetrieb anmelden.';return;
+  }
+  if(!create&&($('loginBtn').disabled||$('signupBtn').disabled))return;
+  const locks=(create?['logoutBtn','deleteAccountBtn']:['loginBtn','signupBtn','forgotPasswordBtn']).map(id=>[$(id),$(id).disabled]);
+  pkBusy=true;
+  for(const [el] of locks)el.disabled=true;
+  login.disabled=add.disabled=true;
+  note.textContent='Bitte bestätige die Anfrage auf deinem Gerät.';
+  let registered=false;
+  try{
+   if(create){
+    const {data,error}=await client.auth.registerPasskey();
+    if(error||!data?.id)throw error||Error();
+    registered=true;
+    note.textContent='Passkey eingerichtet. Lade die Seite neu und wähle „Mit Passkey anmelden“.';
+   }else{
+    const {data,error}=await client.auth.signInWithPasskey();
+    if(error||!data?.user?.id||!data.session)throw error||Error();
+    $('password').value='';
+    note.textContent='Anmeldung bestätigt.';
+    if(currentUser?.id!==data.user.id)await enterAuthenticatedArea(data.user);
+   }
+  }catch(e){
+   const code=String(e?.code||'');
+   const name=e?.name||'';
+   note.textContent=name==='NotAllowedError'||code.includes('cancel')
+    ?'Abgebrochen oder Zeit abgelaufen. Du kannst es erneut versuchen.'
+    :name==='InvalidStateError'?'Passkey möglicherweise schon vorhanden. Probiere die Passkey-Anmeldung.'
+    :name==='SecurityError'?'Prüfe die Domain und die Passkey-Einstellungen in Supabase.'
+    :(create?'Passkey konnte nicht eingerichtet werden.':'Passkey-Anmeldung fehlgeschlagen. Du kannst das Passwort verwenden.')+
+      (/^[a-z0-9_]{2,64}$/i.test(code)?' ('+code+')':'');
+  }finally{
+   pkBusy=false;
+   for(const [el,disabled] of locks)el.disabled=disabled;
+   login.disabled=false;
+   add.disabled=registered;
+  }
+ }
+ login.addEventListener('click',()=>run(false));
+ add.addEventListener('click',()=>run(true));
+}
+setupPasskeys();
+
 // PARTNER ANMELDEN
 
 $('loginBtn').addEventListener('click',async()=>{
@@ -4476,7 +4542,7 @@ $('logoutBtn').addEventListener('click',async()=>{
 
  showView('auth');
 
- const {error}=await client.auth.signOut();
+ const {error}=await client.auth.signOut({scope:'local'});
 
  if(error){
 
