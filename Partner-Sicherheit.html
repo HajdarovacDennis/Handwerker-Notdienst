@@ -209,7 +209,7 @@ Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
 
 <details id="sessionBox" hidden style="margin:16px 0;padding:16px;background:#f6f9fc;border:1px solid #d5deea;border-radius:14px">
 <summary style="cursor:pointer;font-weight:700;font-size:18px">Geräte und Sitzungen</summary>
-<p>Diese Sitzung bleibt aktiv. Andere Sitzungen desselben Kontos verlieren ihren Zugriff spätestens beim Ablauf ihres aktuellen Zugangstokens.</p>
+<p>Diese Sitzung bleibt aktiv. Mit aktivem Sitzungsschutz sperrt die Daten-API neue Zugriffe anderer Sitzungen. Bereits sichtbare Daten verschwinden erst, wenn die App die Abmeldung erkennt.</p>
 <button type="button" class="btn secondary" id="endOthers" style="width:100%;min-height:48px;white-space:normal">Alle anderen Sitzungen abmelden</button>
 <p id="sessionInfo" role="status" aria-live="polite"></p>
 <p style="font-size:15px"><strong>Gerät verloren?</strong> Offene Sitzungen, Passkeys und Push-Abos sind getrennt. Prüfe oben deine Passkeys. Ein verlorenes Gerät kann weiterhin Push-Mitteilungen empfangen.</p>
@@ -583,7 +583,7 @@ Weitere Tage anzeigen
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="./partner-sicherheit.js?v=sessions3"></script>
+<script src="./partner-sicherheit.js?v=sessionguard4"></script>
 
 </body>
 </html>
