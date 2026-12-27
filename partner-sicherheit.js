@@ -4727,8 +4727,8 @@ $('logoutBtn').addEventListener('click',async()=>{
 if (!document.getElementById('pushPanel')) {
 
  document.head.insertAdjacentHTML('beforeend', `
-  <link rel="manifest" href="./nd24-manifest.json">
-  <link rel="apple-touch-icon" href="./nd24-icon-192.png">
+
+
   <meta name="theme-color" content="#17212b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ND24 Partner">
@@ -5059,10 +5059,10 @@ function matchingWorker(reg) {
  }
 
  const script =
- new URL('./nd24-sw.js', location.href).href;
+ new URL('./nd24-test-sw.js', location.href).href;
 
  const scope =
- new URL('./', location.href).href;
+ new URL('./Partner-Sicherheit.html', location.href).href;
 
  return reg.scope === scope &&
  [
@@ -5079,7 +5079,7 @@ async function getPushWorker(install) {
  if(!pushSupported()) return null;
 
  const scope =
- new URL('./', location.href).href;
+ new URL('./Partner-Sicherheit.html', location.href).href;
 
  let reg = await pushTimed(
   navigator.serviceWorker.getRegistration(scope)
@@ -5106,8 +5106,8 @@ async function getPushWorker(install) {
   reg = await pushTimed(
 
    navigator.serviceWorker.register(
-    './nd24-sw.js',
-    {scope:'./'}
+    './nd24-test-sw.js',
+    {scope:'./Partner-Sicherheit.html'}
    )
 
   );
@@ -5119,9 +5119,19 @@ async function getPushWorker(install) {
   reg.active.state !== 'activated'
  ) {
 
-  reg = await pushTimed(
-   navigator.serviceWorker.ready
-  );
+  // Auf genau diese Registrierung warten, auch bei vorhandener Standard-App.
+  await pushTimed(new Promise((resolve,reject)=>{
+   const w=reg.installing||reg.waiting||reg.active;
+   if(!w)return reject(Error('PUSH_WORKER_MISSING'));
+   function check(){
+    if(w.state==='activated'||w.state==='redundant'){
+     w.removeEventListener('statechange',check);
+     if(w.state==='activated')resolve();else reject(Error('PUSH_WORKER_FAILED'));
+    }
+   }
+   w.addEventListener('statechange',check);
+   check();
+  }));
 
  }
 
@@ -5129,7 +5139,7 @@ async function getPushWorker(install) {
   !matchingWorker(reg) ||
   !reg.active ||
   reg.active.scriptURL !==
-  new URL('./nd24-sw.js', location.href).href
+  new URL('./nd24-test-sw.js', location.href).href
  ) {
 
   throw new Error('PUSH_WORKER_NOT_READY');
