@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notdienst 24 – Partnerbereich</title>
+
+<link rel="stylesheet" href="./global.css">
+<link rel="stylesheet" href="./partner.css">
+</head>
+
+<body>
+<div style="padding:12px 18px;background:#fff2ce;color:#513500;text-align:center;font-size:15px"><strong>Sicherheitstest · Nur Testkonto verwenden</strong><br>Nach einem vollständigen Neuladen ist eine neue Anmeldung nötig. Auftragsaktionen betreffen die bestehende Demo.</div>
+
+<header>
+<a href="index.html">NOTDIENST 24 · Partnerbereich</a>
+<a href="index.html">Startseite</a>
+</header>
+
+<main class="wrap">
+
+<h1 id="pageHeading">Partnerbereich</h1>
+
+<div id="notice" class="status">
+Bitte anmelden oder einen Partnerzugang registrieren.
+</div>
+
+<!-- ANMELDUNG -->
+
+<section id="authView" class="panel">
+
+<h2>Partner-Anmeldung</h2>
+
+<p class="muted">
+Melde dich mit deinem persönlichen Zugang an
+oder registriere deinen Handwerksbetrieb.
+</p>
+
+<div class="field">
+<label for="email">E-Mail-Adresse</label>
+<input id="email" type="email"
+autocomplete="username"
+placeholder="name@betrieb.de">
+</div>
+
+<div class="field">
+<label for="password">Passwort</label>
+<input id="password" type="password"
+autocomplete="current-password"
+placeholder="Mindestens 8 Zeichen">
+</div>
+
+<button id="forgotPasswordBtn" class="reset-link" type="button">
+Passwort vergessen?
+</button>
+
+<div>
+<button class="btn" id="loginBtn" type="button">
+Anmelden
+</button>
+
+<button class="btn secondary" id="signupBtn" type="button">
+Neuen Betrieb registrieren
+</button>
+</div>
+
+<p>
+<small>
+Bitte verwende ein sicheres Passwort und teile es niemals mit anderen.
+</small>
+</p>
+
+</section>
+
+<!-- PASSWORTWIEDERHERSTELLUNG -->
+<section id="resetRequestView" class="panel reset-panel hidden">
+<h2>Passwort vergessen?</h2>
+<p class="muted">Gib die E-Mail-Adresse deines Partnerkontos ein. Wir senden dir einen Link, mit dem du ein neues Passwort festlegen kannst.</p>
+<form id="resetRequestForm">
+<div class="field">
+<label for="resetEmail">E-Mail-Adresse</label>
+<input id="resetEmail" type="email" autocomplete="email" required placeholder="name@betrieb.de">
+</div>
+<div id="resetRequestMessage" class="status" role="status" aria-live="polite" hidden></div>
+<button class="btn" id="resetRequestBtn" type="submit">Rücksetzlink anfordern</button>
+<button class="btn secondary" id="resetBackBtn" type="button">Zurück zur Anmeldung</button>
+</form>
+</section>
+
+<section id="recoveryView" class="panel reset-panel hidden">
+<h2>Neues Passwort festlegen</h2>
+<div id="recoveryMessage" class="status" role="status" aria-live="polite">Dein Rücksetzlink wird geprüft …</div>
+<form id="recoveryForm" hidden>
+<p class="muted">Wähle ein neues Passwort mit mindestens 8 Zeichen.</p>
+<div class="field">
+<label for="recoveryPassword">Neues Passwort</label>
+<input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required disabled>
+</div>
+<div class="field">
+<label for="recoveryRepeat">Neues Passwort wiederholen</label>
+<input id="recoveryRepeat" type="password" autocomplete="new-password" minlength="8" required disabled>
+</div>
+<button class="btn" id="recoverySaveBtn" type="submit" disabled>Passwort speichern</button>
+</form>
+<p><a href="Partner.html" class="btn secondary">Zur Partner-Anmeldung</a></p>
+</section>
+
+<!-- BETRIEBSDATEN -->
+
+<section id="profileView" class="panel hidden">
+
+<h2>Betriebsdaten</h2>
+
+<p class="muted">
+Bitte trage deine Unternehmensdaten ein.
+Diese Angaben werden gespeichert und anschließend von Notdienst 24 geprüft.
+</p>
+
+<div class="field">
+<label for="business">Betriebsname</label>
+<input id="business" autocomplete="organization"
+placeholder="z. B. Muster Elektro GmbH">
+</div>
+
+<div class="field">
+<label for="trade">Gewerk</label>
+
+<select id="trade">
+<option>Elektriker</option>
+<option>Sanitär</option>
+<option>Heizung</option>
+<option>Schlüsseldienst</option>
+<option>Schreiner</option>
+<option>Sonstiges</option>
+</select>
+
+</div>
+
+<div class="field">
+<label for="phone">Telefonnummer</label>
+<input id="phone" type="tel"
+autocomplete="tel" placeholder="Telefonnummer">
+</div>
+
+<div class="field">
+<label for="plz">Haupt-PLZ des Einsatzgebiets</label>
+<input id="plz" inputmode="numeric"
+maxlength="5" placeholder="z. B. 80331">
+</div>
+
+<button class="btn" id="saveProfileBtn" type="button">
+Betriebsdaten speichern
+</button>
+
+</section>
+
+<!-- PARTNER-DASHBOARD -->
+
+<section id="dashboardView" class="hidden">
+
+<div class="panel dashboard-head">
+
+<div class="topline">
+
+<h1>Mein Partner-Dashboard</h1>
+
+<div class="account-actions" aria-label="Kontoaktionen">
+
+<button class="btn secondary" id="logoutBtn" type="button">
+Abmelden
+</button>
+
+<button class="btn danger-outline" id="deleteAccountBtn"
+type="button" aria-describedby="accountDeleteDescription">
+Konto löschen
+</button>
+
+</div>
+
+</div>
+
+<p id="accountDeleteDescription" class="account-description muted" hidden>
+Wenn du dein Partnerkonto löschst, endet der Zugriff auf den Partnerbereich.
+Bereits abgeschlossene Aufträge und Angebote bleiben in der Historie erhalten.
+Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
+</p>
+
+<div id="accountDeleteMessage" class="status" role="status" hidden></div>
+
+<p id="approvalText" class="status"></p>
+
+<div id="businessSummary"></div>
+
+<div class="availability-row">
+
+<label for="online">
+
+<input type="checkbox" role="switch" id="online">
+
+<span>
+Jetzt verfügbar
+<small>Nur freigeschaltete Betriebe können Aufträge erhalten.</small>
+</span>
+
+</label>
+
+</div>
+
+</div>
+
+<div id="partnerOperations">
+
+<!-- EINSTELLUNGSBUTTONS -->
+
+<div class="settings-nav" role="group" aria-label="Meine Einstellungen">
+
+<button class="settings-toggle" id="postcodeToggle"
+type="button" aria-expanded="false" aria-controls="postcodePanel">
+
+<span>
+<strong>Meine Einsatzgebiete</strong>
+<small id="postcodeSummary">Wird geladen …</small>
+</span>
+
+</button>
+
+<button class="settings-toggle" id="priceToggle"
+type="button" aria-expanded="false" aria-controls="pricePanel">
+
+<span>
+<strong>Meine Notdienstkonditionen</strong>
+<small id="priceSummary">Wird geladen …</small>
+</span>
+
+</button>
+
+</div>
+
+<!-- EINSATZGEBIETE -->
+
+<section id="postcodePanel"
+class="panel postcode-panel settings-panel"
+aria-labelledby="postcodeHeading" hidden>
+
+<div class="settings-title">
+
+<h2 id="postcodeHeading">Meine Einsatzgebiete</h2>
+
+<button class="settings-close" id="postcodeClose"
+type="button" aria-label="Einsatzgebiete schließen">
+Schließen
+</button>
+
+</div>
+
+<div class="postcode-main">
+Haupt-PLZ: <span id="mainPostcode">–</span>
+</div>
+
+<form id="postcodeForm" class="postcode-form">
+
+<div class="field">
+
+<label for="postcodeInput">Weitere PLZ hinzufügen</label>
+
+<input id="postcodeInput"
+type="text"
+inputmode="numeric"
+autocomplete="off"
+placeholder="z. B. 80333, 80335"
+aria-describedby="postcodeHelp"
+disabled>
+
+</div>
+
+<button class="btn" id="postcodeAddBtn" type="submit" disabled>
+Hinzufügen
+</button>
+
+</form>
+
+<p class="postcode-help" id="postcodeHelp">
+Eine PLZ eingeben oder mehrere durch Komma bzw. Leerzeichen trennen.
+Änderungen werden sofort gespeichert.
+</p>
+
+<div id="postcodeMessage" role="status" class="status">
+Einsatzgebiete werden geladen.
+</div>
+
+<div id="postcodeList" class="postcode-list"
+aria-label="Weitere Einsatzgebiete"></div>
+
+</section>
+
+<!-- NOTDIENSTKONDITIONEN -->
+
+<section id="pricePanel" class="panel settings-panel"
+aria-labelledby="priceHeading" hidden>
+
+<div class="settings-title">
+
+<h2 id="priceHeading">Meine Notdienstkonditionen</h2>
+
+<button class="settings-close" id="priceClose"
+type="button" aria-label="Notdienstkonditionen schließen">
+Schließen
+</button>
+
+</div>
+
+<p class="muted">
+Hinterlege deine Standardpreise netto.
+Sie werden als Grundlage für neue Angebote verwendet.
+</p>
+
+<div id="priceMessage" class="status" role="status">
+Preisvorgaben werden geladen.
+</div>
+
+<form id="priceForm">
+
+<div class="price-grid">
+
+<div class="field">
+<label for="priceTravel">Anfahrtspauschale (€ netto)</label>
+<input id="priceTravel" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 39,00" required disabled>
+</div>
+
+<div class="field">
+<label for="priceSurcharge">Notdienstzuschlag (€ netto)</label>
+<input id="priceSurcharge" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 49,00" required disabled>
+</div>
+
+<div class="field">
+<label for="priceHourly">Arbeitspreis pro Stunde (€ netto)</label>
+<input id="priceHourly" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 89,00" required disabled>
+</div>
+
+<div class="field">
+<label for="priceMaterial">Materialpauschale (€ netto)</label>
+<input id="priceMaterial" type="number"
+min="0" max="100000" step="0.01"
+inputmode="decimal"
+placeholder="z. B. 15,00" required disabled>
+</div>
+
+<div class="field">
+<label for="priceVat">Mehrwertsteuersatz</label>
+
+<select id="priceVat" required disabled>
+<option value="">Bitte auswählen</option>
+<option value="19">19 %</option>
+<option value="7">7 %</option>
+<option value="0">0 % / keine MwSt. berechnet</option>
+</select>
+
+</div>
+
+</div>
+
+<div class="price-totals" aria-live="polite">
+
+<strong>Beispielrechnung für eine Arbeitsstunde</strong>
+
+<div class="price-row">
+<span>Handwerkerkosten netto</span>
+<strong id="priceNet">–</strong>
+</div>
+
+<div class="price-row">
+<span>Mehrwertsteuer</span>
+<strong id="priceTax">–</strong>
+</div>
+
+<div class="price-row">
+<span>Handwerkerkosten brutto</span>
+<strong id="priceGross">–</strong>
+</div>
+
+<div class="price-row">
+<span>Demo-Vermittlungsgebühr</span>
+<strong>49,00 €</strong>
+</div>
+
+<div class="price-row total">
+<span>Gesamt bei 1 Std. Arbeit</span>
+<strong id="priceTotal">–</strong>
+</div>
+
+</div>
+
+<p class="price-help">
+Zusätzliche Arbeitszeit und Material außerhalb der Pauschale werden separat abgestimmt.
+Diese gespeicherten Preisvorgaben werden bei einer Angebotsabgabe
+als feste Konditionen übernommen.
+</p>
+
+<button class="btn" type="submit" id="priceSave" disabled>
+Preisvorgaben speichern
+</button>
+
+</form>
+
+</section>
+
+<!-- REITER AUFTRÄGE UND AUFTRAGSHISTORIE -->
+
+<div class="workspace-tabs" role="tablist"
+aria-label="Auftragsbereich">
+
+<button class="workspace-tab" id="ordersTab"
+type="button" role="tab"
+aria-selected="true" aria-controls="ordersPanel">
+Aufträge
+</button>
+
+<button class="workspace-tab" id="archiveTab"
+type="button" role="tab"
+aria-selected="false"
+aria-controls="archivePanel"
+tabindex="-1">
+
+Auftragshistorie
+
+<span id="historyCount" class="history-count" hidden></span>
+
+</button>
+
+</div>
+
+<!-- AKTIVE AUFTRÄGE -->
+
+<section id="ordersPanel" class="workspace-panel"
+role="tabpanel" aria-labelledby="ordersTab">
+
+<section class="offer-layout" aria-label="Echtzeit-Angebote">
+
+<div>
+
+<h2>Neue Notdienstanfragen · Angebote</h2>
+
+<p class="offer-note">
+Kunden sammeln Angebote bis zu zehn Minuten.
+Deine Angebotsabgabe ist noch keine Auftragsbestätigung.
+</p>
+
+<div id="offerJobs">
+<div class="empty">Anfragen werden geladen.</div>
+</div>
+
+</div>
+
+<div>
+
+<h2>Meine abgegebenen Angebote</h2>
+
+<p class="offer-note">Hier werden nur die heute abgegebenen Angebote angezeigt.</p>
+
+<div id="offerSent">
+<div class="empty">Angebote werden geladen.</div>
+</div>
+
+</div>
+
+</section>
+
+<div class="layout">
+
+<section>
+
+<h2>Offene Anfragen (bisheriger Ablauf)</h2>
+
+<div id="jobs">
+<div class="empty">Anfragen werden geladen.</div>
+</div>
+
+</section>
+
+<section>
+
+<h2>Meine laufenden Aufträge</h2>
+
+<div id="history">
+<div class="empty">
+Deine angenommenen Aufträge werden geladen.
+</div>
+</div>
+
+</section>
+
+</div>
+
+</section>
+
+<!-- TAGESHISTORIE -->
+
+<section id="archivePanel" class="panel workspace-panel"
+role="tabpanel" aria-labelledby="archiveTab" hidden>
+
+<div class="archive-head">
+
+<div>
+
+<h2>Auftragshistorie</h2>
+
+<p class="muted">
+Abgeschlossene Aufträge nach Abschlusstag
+</p>
+
+</div>
+
+<div class="archive-filter">
+
+<div class="field">
+<label for="archiveDate">Nach Datum suchen</label>
+<input id="archiveDate" type="date">
+</div>
+
+<button id="archiveClearDate" class="settings-close"
+type="button" hidden>
+Alle Tage
+</button>
+
+</div>
+
+</div>
+
+<div id="archiveInfo" class="muted" role="status"></div>
+
+<div id="completedHistory">
+
+<div class="empty">
+Abgeschlossene Aufträge werden geladen.
+</div>
+
+</div>
+
+<button id="archiveMore" class="archive-more"
+type="button" hidden>
+Weitere Tage anzeigen
+</button>
+
+</section>
+
+</div>
+
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="./partner-sicherheit.js"></script>
+
+</body>
+</html>
