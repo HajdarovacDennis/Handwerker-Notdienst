@@ -34,12 +34,49 @@ const initialRecoveryError = recoveryMode && (
 );
 // Eine Wiederherstellung benutzt ausschließlich eine flüchtige Sitzung.
 // Die normale Partner-/Verwaltungsanmeldung wird nicht überschrieben.
+let sessionClosed=false;
+function closeRevokedSession(){
+ if(sessionClosed||recoveryMode)return;
+ sessionClosed=true;
+ currentUser=null;
+ partner=null;
+ document.body.hidden=true;
+ try{
+  stopJobsRefresh();
+  clearAssignedJobs();
+  resetOffers();
+  resetPasskeyPanel();
+ }finally{
+  document.body.replaceChildren();
+  window.location.replace('./index.html');
+ }
+}
+async function checkedPartnerFetch(input,init){
+ const raw=typeof input==='string'?input:input?.url||String(input);
+ const url=new URL(raw,window.location.href);
+ const api=url.origin===SUPABASE_URL && url.pathname.startsWith('/rest/v1/');
+ const user=currentUser;
+ const response=await window.fetch(input,init);
+ if(api&&response.status===403&&user&&currentUser===user&&!recoveryMode){
+  const payload=await response.clone().json().catch(()=>null);
+  if(currentUser===user&&payload?.code==='PT403'&&payload.message==='ND24_SESSION_REVOKED'){
+   closeRevokedSession();
+  }
+ }
+ return response;
+}
+
 const client = recoveryMode
  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
     auth:{storageKey:'nd24-partner-recovery-v1',persistSession:false,
       autoRefreshToken:false,detectSessionInUrl:true,flowType:'implicit'}
    })
- : window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ : window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+    global:{fetch:checkedPartnerFetch},
+    // Keine dauerhafte Ablage der Partner-Sitzung, auch nicht im sessionStorage.
+    auth:{experimental:{passkey:true},storageKey:'nd24-partner-memory-v1',persistSession:false,
+      autoRefreshToken:true,detectSessionInUrl:true}
+   });
 let recoveryEventSeen=false;
 let recoveryUserId=null;
 let recoveryReady=false;
@@ -2793,6 +2830,7 @@ async function loadPartnerOnce(){
  }
 
  showView('dashboard');
+ resetPasskeyPanel();
 
  if(
 
@@ -2919,6 +2957,7 @@ async function enterAuthenticatedArea(user){
  resetPrices();
 
  currentUser=user||null;
+ resetPasskeyPanel();
 
  if(!currentUser){
 
@@ -3888,6 +3927,7 @@ function openRecoveryView(){
  recoveryMode=true;
  stopJobsRefresh();
  currentUser=null;
+ resetPasskeyPanel();
  partner=null;
  showView('recovery');
  message('');
@@ -3954,6 +3994,192 @@ $('recoveryForm').addEventListener('submit',async event=>{
   paintRecoveryForm(recoveryReady&&!recoveryComplete);
  }
 });
+
+
+// Passkey-Test nur auf der konfigurierten Testdomain.
+let pkBusy=false;
+let resetPasskeyPanel=()=>{};
+function setupPasskeyPanel(){
+ const box=$('pkAddBox'),list=$('pkList'),info=$('pkListInfo'),refresh=$('pkRefresh'),add=$('pkAdd');
+ if(!list||!refresh||!box||!add)return;
+ const api=client.auth.passkey;
+ let version=0,working=false;
+ const owner=()=>!recoveryMode&&partner?.status==='approved'&&partner.user_id===currentUser?.id?currentUser?.id:null;
+ resetPasskeyPanel=()=>{
+  version++;box.open=false;box.hidden=!owner();list.replaceChildren();
+  info.textContent='';$('pkAddInfo').textContent=add.dataset.problem||'';refresh.disabled=false;working=false;
+ };
+ const date=value=>{
+  const d=new Date(value);
+  return value&&Number.isFinite(d.getTime())?d.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'}):'–';
+ };
+ async function load(action='',key=null){
+  const uid=owner();
+  if(!uid||working||sessionAction||accountDeleteBusy||!box.open||pkBusy)return;
+  if(!api?.list){info.textContent='Passkey-Verwaltung nicht verfügbar. Bitte lade die Seite neu.';return;}
+  let name='';
+  if(action==='rename'){
+   const input=window.prompt('Name für diesen Passkey (max. 120 Zeichen)',key.friendly_name||'');
+   if(input===null)return;
+   name=input.trim();
+   if(!name||name.length>120||/[\x00-\x1f\x7f]/.test(name)){info.textContent='Bitte gib einen Namen mit 1 bis 120 Zeichen ein.';return;}
+  }
+  if(action==='remove'){
+   const last=list.children.length===1;
+   if(!window.confirm('Passkey „'+(key.friendly_name||'Ohne Namen')+'“ (Kennung '+key.id.slice(0,8)+') entfernen?\n\n'+
+    (last?'Das ist der letzte angezeigte Passkey. Prüfe zuerst, ob du dich mit deinem Passwort anmelden kannst.\n\n':'')+
+    'Dieser Passkey funktioniert danach auf keinem synchronisierten Gerät mehr für Notdienst 24. Bestehende Sitzungen bleiben davon unberührt.'))return;
+  }
+  const v=++version,valid=()=>v===version&&uid===owner();
+  working=true;refresh.disabled=true;list.replaceChildren();
+  info.textContent=action?'Änderung wird gespeichert …':'Passkeys werden geladen …';
+  let saved='';
+  try{
+   if(action){
+    const args={passkeyId:key.id};
+    const result=action==='remove'?await api.delete(args):await api.update({...args,friendlyName:name});
+    if(!valid())return;
+    if(!result||result.error)throw Error();
+    saved=action==='remove'?'Passkey entfernt. ':'Name gespeichert. ';
+   }
+   const {data,error}=await api.list();
+   if(!valid())return;
+   if(error||!Array.isArray(data)||data.some(k=>!k||typeof k.id!=='string'||!k.id))throw Error();
+   info.textContent=saved+(data.length===0?'Keine Passkeys registriert.':data.length===1?'1 Passkey registriert.':data.length+' Passkeys registriert.');
+   for(const k of data){
+    const row=document.createElement('div'),label=document.createElement('strong'),meta=document.createElement('p'),controls=document.createElement('div');
+    row.style.cssText='padding:14px 0;border-top:1px solid #d5deea;overflow-wrap:anywhere';
+    label.textContent=(k.friendly_name||'Passkey')+' · '+k.id.slice(0,8);
+    meta.style.cssText='font-size:14px;margin:6px 0 12px;white-space:pre-line';
+    meta.textContent='Erstellt am '+date(k.created_at)+'\nZuletzt genutzt: '+date(k.last_used_at);
+    controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+    for(const [op,title] of [['rename','Umbenennen'],['remove','Entfernen']]){
+     const btn=document.createElement('button');
+     btn.type='button';btn.className='btn secondary';btn.textContent=title;
+     if(op==='remove'){
+      btn.className='btn';
+      btn.style.cssText='color:#fff;background:#b42318;border:1px solid #b42318;min-height:44px';
+     }
+     btn.setAttribute('aria-label',label.textContent+' – '+title);
+     btn.addEventListener('click',()=>valid()&&load(op,k));
+     controls.append(btn);
+    }
+    row.append(label,meta,controls);list.append(row);
+   }
+  }catch{
+   if(valid())info.textContent=saved||!action?saved+'Liste konnte nicht geladen werden. Bitte aktualisieren.':'Änderung nicht bestätigt. Bitte aktualisiere die Liste und prüfe den Eintrag.';
+  }finally{if(v===version){working=false;refresh.disabled=false;}}
+ }
+ box.addEventListener('toggle',()=>box.open&&load());
+ refresh.addEventListener('click',()=>load());
+ return {busy:()=>working,reload:()=>load()};
+}
+const pkPanel=setupPasskeyPanel();
+
+function setupPasskeys(){
+ const login=$('pkLogin'),add=$('pkAdd');
+ if(!login||!add||recoveryMode)return;
+ let problem='';
+ if(!window.isSecureContext||window.location.origin!=='https://hajdarovacdennis.github.io'){
+  problem='Bitte öffne den Partnerbereich auf hajdarovacdennis.github.io über HTTPS.';
+ }else if(!window.PublicKeyCredential||!navigator.credentials){
+  problem='Dieser Browser bietet hier keine Passkeys an. Verwende die Passwortanmeldung.';
+ }else if(typeof client.auth.registerPasskey!=='function'||typeof client.auth.signInWithPasskey!=='function'){
+  problem='Die geladene Supabase-Version unterstützt hier keine Passkeys. Die Passwortanmeldung bleibt verfügbar.';
+ }
+ for(const id of ['pkLoginBox','pkAddBox'])$(id).hidden=false;
+ if(problem){
+  login.disabled=add.disabled=true;
+  add.dataset.problem=problem;
+  $('pkLoginInfo').textContent=$('pkAddInfo').textContent=problem;
+  return;
+ }
+ async function run(create){
+  if(sessionAction||pkBusy||pkPanel?.busy()||authBusy||recoveryMode||accountDeleteBusy)return;
+  const note=$(create?'pkAddInfo':'pkLoginInfo');
+  if(create&&(!currentUser||partner?.user_id!==currentUser.id||partner?.status!=='approved')){
+   note.textContent='Bitte zuerst mit einem freigeschalteten Partnerbetrieb anmelden.';return;
+  }
+  if(!create&&($('loginBtn').disabled||$('signupBtn').disabled))return;
+  const locks=(create?['logoutBtn','deleteAccountBtn']:['loginBtn','signupBtn','forgotPasswordBtn']).map(id=>[$(id),$(id).disabled]);
+  pkBusy=true;
+  for(const [el] of locks)el.disabled=true;
+  login.disabled=add.disabled=true;
+  note.textContent='Bitte bestätige die Anfrage auf deinem Gerät.';
+  let registered=false;
+  try{
+   if(create){
+    const {data,error}=await client.auth.registerPasskey();
+    if(error||!data?.id)throw error||Error();
+    registered=true;
+    note.textContent='Passkey eingerichtet. Du kannst ihn jetzt umbenennen.';
+   }else{
+    const {data,error}=await client.auth.signInWithPasskey();
+    if(error||!data?.user?.id||!data.session)throw error||Error();
+    $('password').value='';
+    note.textContent='Anmeldung bestätigt.';
+    if(currentUser?.id!==data.user.id)await enterAuthenticatedArea(data.user);
+   }
+  }catch(e){
+   const code=String(e?.code||'');
+   const name=e?.name||'';
+   note.textContent=name==='NotAllowedError'||code.includes('cancel')
+    ?'Abgebrochen oder Zeit abgelaufen. Du kannst es erneut versuchen.'
+    :name==='InvalidStateError'?'Passkey möglicherweise schon vorhanden. Probiere die Passkey-Anmeldung.'
+    :name==='SecurityError'?'Prüfe die Domain und die Passkey-Einstellungen in Supabase.'
+    :(create?'Passkey konnte nicht eingerichtet werden.':'Passkey-Anmeldung fehlgeschlagen. Du kannst das Passwort verwenden.')+
+      (/^[a-z0-9_]{2,64}$/i.test(code)?' ('+code+')':'');
+  }finally{
+   pkBusy=false;
+   for(const [el,disabled] of locks)el.disabled=disabled;
+   login.disabled=false;
+   add.disabled=false;
+   if(registered)await pkPanel?.reload();
+  }
+ }
+ login.addEventListener('click',()=>run(false));
+ add.addEventListener('click',()=>run(true));
+}
+setupPasskeys();
+let sessionAction=false;
+function setupSessionControls(){
+ const box=$('sessionBox'),button=$('endOthers'),info=$('sessionInfo');
+ if(!box||!button||!info)return;
+ const owner=()=>!recoveryMode&&partner?.status==='approved'&&partner.user_id===currentUser?.id?currentUser?.id:null;
+ const reset=resetPasskeyPanel;
+ let generation=0;
+ resetPasskeyPanel=()=>{
+  reset();
+  generation++;
+  box.hidden=!owner();
+  box.open=false;
+  info.textContent='';
+ };
+ button.addEventListener('click',async()=>{
+  const uid=owner(),v=generation;
+  if(!uid||sessionAction)return;
+  if(authBusy||accountDeleteBusy||pkBusy||pkPanel?.busy()){
+   info.textContent='Bitte warte, bis die laufende Aktion abgeschlossen ist.';return;
+  }
+  if(!window.confirm('Alle anderen Sitzungen dieses Kontos abmelden? Auch andere Browser und Tabs mit eigener Sitzung sind betroffen. Diese Sitzung bleibt aktiv. Passkeys und Push-Abos bleiben erhalten.'))return;
+  sessionAction=true;
+  button.disabled=true;
+  info.textContent='Andere Sitzungen werden abgemeldet …';
+  const valid=()=>uid===owner()&&v===generation;
+  try{
+   const {data,error}=await client.auth.getUser();
+   if(!valid())return;
+   if(error||data?.user?.id!==uid)throw Error();
+   const result=await client.auth.signOut({scope:'others'});
+   if(!valid())return;
+   if(!result||result.error)throw Error();
+   info.textContent='Andere Sitzungen können ihren Zugang nicht mehr verlängern. Mit aktivem Sitzungsschutz blockiert die Daten-API neue Zugriffe widerrufener Sitzungen. Du bleibst hier angemeldet.';
+  }catch{
+   if(valid())info.textContent='Abmeldung nicht bestätigt. Prüfe deine Verbindung und melde dich bei Bedarf erneut an.';
+  }finally{sessionAction=false;button.disabled=false;}
+ });
+}
+setupSessionControls();
 
 
 // PARTNER ANMELDEN
@@ -4316,6 +4542,7 @@ async function deletePartnerAccount(){
  if(confirmedDeleted){
 
   currentUser=null;
+  resetPasskeyPanel();
 
   partner=null;
 
@@ -4467,12 +4694,13 @@ $('logoutBtn').addEventListener('click',async()=>{
  clearAssignedJobs();
 
  currentUser=null;
+ resetPasskeyPanel();
 
  partner=null;
 
  showView('auth');
 
- const {error}=await client.auth.signOut();
+ const {error}=await client.auth.signOut({scope:'local'});
 
  if(error){
 
@@ -4499,8 +4727,8 @@ $('logoutBtn').addEventListener('click',async()=>{
 if (!document.getElementById('pushPanel')) {
 
  document.head.insertAdjacentHTML('beforeend', `
-  <link rel="manifest" href="./nd24-manifest.json">
-  <link rel="apple-touch-icon" href="./nd24-icon-192.png">
+
+
   <meta name="theme-color" content="#17212b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ND24 Partner">
@@ -4891,9 +5119,19 @@ async function getPushWorker(install) {
   reg.active.state !== 'activated'
  ) {
 
-  reg = await pushTimed(
-   navigator.serviceWorker.ready
-  );
+  // Auf genau diese Registrierung warten, auch bei vorhandener Standard-App.
+  await pushTimed(new Promise((resolve,reject)=>{
+   const w=reg.installing||reg.waiting||reg.active;
+   if(!w)return reject(Error('PUSH_WORKER_MISSING'));
+   function check(){
+    if(w.state==='activated'||w.state==='redundant'){
+     w.removeEventListener('statechange',check);
+     if(w.state==='activated')resolve();else reject(Error('PUSH_WORKER_FAILED'));
+    }
+   }
+   w.addEventListener('statechange',check);
+   check();
+  }));
 
  }
 
@@ -5761,6 +5999,7 @@ client.auth.onAuthStateChange((event,session)=>{
   setTimeout(()=>enterAuthenticatedArea(session.user),0);
  }
  if(event==='SIGNED_OUT'){
+  if(currentUser&&!accountDeleteBusy){closeRevokedSession();return;}
   resetPostcodes();
   resetOffers();
   resetPrices();
