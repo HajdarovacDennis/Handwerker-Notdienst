@@ -1,0 +1,25 @@
+{
+  "id": "./Partner-Sicherheit.html",
+  "name": "ND24 Test",
+  "short_name": "ND24 Test",
+  "lang": "de",
+  "start_url": "./Partner-Sicherheit.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#17212b",
+  "icons": [
+    {
+      "src": "./nd24-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./nd24-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
