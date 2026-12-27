@@ -77,3 +77,15 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
 .review-publication .publication-badge.is-public{background:#dcefe1;color:#166c44}
 .review-publication button{width:100%;font-size:13px;border-radius:9px}
 .review-receipt-comment{white-space:pre-wrap;overflow-wrap:anywhere;color:#344054;font-size:14px;margin:10px 0 0}
+
+.ck-primary{background:var(--dark);color:white}
+#ckLoginBox p{text-align:center;margin:9px 0}
+.ck-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:14px}
+.ck-divider:before,.ck-divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.ck-panel{background:white;border:1px solid var(--line);border-radius:16px;margin:0 0 18px;padding:17px 20px;font-size:15px;overflow-wrap:anywhere}
+.ck-panel summary{font-size:17px;min-height:44px;line-height:1.45;padding:10px 0}
+.ck-panel strong{color:var(--dark)}
+.ck-panel button{min-height:44px;max-width:100%;white-space:normal}
+.ck-row{padding:16px 0 4px;margin-top:16px;border-top:1px solid var(--line)}
+.ck-remove{background:#b42318;color:white}
+@media(max-width:540px){.ck-panel{padding:12px 15px}.ck-panel .actions button{flex:1 1 124px;padding:12px 8px}}
