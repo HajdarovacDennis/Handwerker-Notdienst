@@ -30,6 +30,10 @@ Bitte anmelden oder einen Partnerzugang registrieren.
 <section id="authView" class="panel">
 
 <h2>Partner-Anmeldung</h2>
+<div id="pkLoginBox" hidden style="margin:16px 0;padding:16px;border:1px solid #d5deea;background:#f6f9fc;border-radius:14px">
+<button id="pkLogin" class="btn secondary" type="button" style="width:100%">Mit Passkey anmelden</button>
+<p id="pkLoginInfo" role="status" style="margin:10px 0 0">Mit Face ID, Touch ID oder Gerätecode. Beim ersten Mal unten mit Passwort anmelden und im Dashboard einen Passkey einrichten.</p>
+</div>
 
 <p class="muted">
 Melde dich mit deinem persönlichen Zugang an
@@ -190,6 +194,11 @@ Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
 <p id="approvalText" class="status"></p>
 
 <div id="businessSummary"></div>
+<div id="pkAddBox" hidden style="margin:16px 0;padding:16px;background:#f6f9fc;border:1px solid #d5deea;border-radius:14px">
+<strong>Passkey für Notdienst 24</strong>
+<p id="pkAddInfo" role="status" style="margin:8px 0 12px">Nur mit deinem Testkonto auf einem vertrauenswürdigen Gerät einrichten. Das Passwort bleibt gültig.</p>
+<button type="button" class="btn secondary" id="pkAdd">Passkey einrichten</button>
+</div>
 
 <div class="availability-row">
 
@@ -560,7 +569,7 @@ Weitere Tage anzeigen
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="./partner-sicherheit.js"></script>
+<script src="./partner-sicherheit.js?v=passkey1"></script>
 
 </body>
 </html>
