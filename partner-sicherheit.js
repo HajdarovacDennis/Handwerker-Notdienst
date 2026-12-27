@@ -34,12 +34,45 @@ const initialRecoveryError = recoveryMode && (
 );
 // Eine Wiederherstellung benutzt ausschließlich eine flüchtige Sitzung.
 // Die normale Partner-/Verwaltungsanmeldung wird nicht überschrieben.
+let sessionClosed=false;
+function closeRevokedSession(){
+ if(sessionClosed||recoveryMode)return;
+ sessionClosed=true;
+ currentUser=null;
+ partner=null;
+ document.body.hidden=true;
+ try{
+  stopJobsRefresh();
+  clearAssignedJobs();
+  resetOffers();
+  resetPasskeyPanel();
+ }finally{
+  document.body.replaceChildren();
+  window.location.replace('./index.html');
+ }
+}
+async function checkedPartnerFetch(input,init){
+ const raw=typeof input==='string'?input:input?.url||String(input);
+ const url=new URL(raw,window.location.href);
+ const api=url.origin===SUPABASE_URL && url.pathname.startsWith('/rest/v1/');
+ const user=currentUser;
+ const response=await window.fetch(input,init);
+ if(api&&response.status===403&&user&&currentUser===user&&!recoveryMode){
+  const payload=await response.clone().json().catch(()=>null);
+  if(currentUser===user&&payload?.code==='PT403'&&payload.message==='ND24_SESSION_REVOKED'){
+   closeRevokedSession();
+  }
+ }
+ return response;
+}
+
 const client = recoveryMode
  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
     auth:{storageKey:'nd24-partner-recovery-v1',persistSession:false,
       autoRefreshToken:false,detectSessionInUrl:true,flowType:'implicit'}
    })
  : window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+    global:{fetch:checkedPartnerFetch},
     // Keine dauerhafte Ablage der Partner-Sitzung, auch nicht im sessionStorage.
     auth:{experimental:{passkey:true},storageKey:'nd24-partner-memory-v1',persistSession:false,
       autoRefreshToken:true,detectSessionInUrl:true}
@@ -4140,7 +4173,7 @@ function setupSessionControls(){
    const result=await client.auth.signOut({scope:'others'});
    if(!valid())return;
    if(!result||result.error)throw Error();
-   info.textContent='Andere Sitzungen können ihren Zugang nicht mehr verlängern. Bis zum Ablauf kann der Zugriff noch funktionieren. Du bleibst hier angemeldet.';
+   info.textContent='Andere Sitzungen können ihren Zugang nicht mehr verlängern. Mit aktivem Sitzungsschutz blockiert die Daten-API neue Zugriffe widerrufener Sitzungen. Du bleibst hier angemeldet.';
   }catch{
    if(valid())info.textContent='Abmeldung nicht bestätigt. Prüfe deine Verbindung und melde dich bei Bedarf erneut an.';
   }finally{sessionAction=false;button.disabled=false;}
@@ -5956,6 +5989,7 @@ client.auth.onAuthStateChange((event,session)=>{
   setTimeout(()=>enterAuthenticatedArea(session.user),0);
  }
  if(event==='SIGNED_OUT'){
+  if(currentUser&&!accountDeleteBusy){closeRevokedSession();return;}
   resetPostcodes();
   resetOffers();
   resetPrices();
