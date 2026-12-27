@@ -3982,7 +3982,7 @@ function setupPasskeyPanel(){
  };
  async function load(action='',key=null){
   const uid=owner();
-  if(!uid||working||accountDeleteBusy||!box.open||pkBusy)return;
+  if(!uid||working||sessionAction||accountDeleteBusy||!box.open||pkBusy)return;
   if(!api?.list){info.textContent='Passkey-Verwaltung nicht verfügbar. Bitte lade die Seite neu.';return;}
   let name='';
   if(action==='rename'){
@@ -4023,7 +4023,10 @@ function setupPasskeyPanel(){
     for(const [op,title] of [['rename','Umbenennen'],['remove','Entfernen']]){
      const btn=document.createElement('button');
      btn.type='button';btn.className='btn secondary';btn.textContent=title;
-     if(op==='remove')btn.style.color='#af141b';
+     if(op==='remove'){
+      btn.className='btn';
+      btn.style.cssText='color:#fff;background:#b42318;border:1px solid #b42318;min-height:44px';
+     }
      btn.setAttribute('aria-label',label.textContent+' – '+title);
      btn.addEventListener('click',()=>valid()&&load(op,k));
      controls.append(btn);
@@ -4059,7 +4062,7 @@ function setupPasskeys(){
   return;
  }
  async function run(create){
-  if(pkBusy||pkPanel?.busy()||authBusy||recoveryMode||accountDeleteBusy)return;
+  if(sessionAction||pkBusy||pkPanel?.busy()||authBusy||recoveryMode||accountDeleteBusy)return;
   const note=$(create?'pkAddInfo':'pkLoginInfo');
   if(create&&(!currentUser||partner?.user_id!==currentUser.id||partner?.status!=='approved')){
    note.textContent='Bitte zuerst mit einem freigeschalteten Testbetrieb anmelden.';return;
@@ -4105,6 +4108,46 @@ function setupPasskeys(){
  add.addEventListener('click',()=>run(true));
 }
 setupPasskeys();
+let sessionAction=false;
+function setupSessionControls(){
+ const box=$('sessionBox'),button=$('endOthers'),info=$('sessionInfo');
+ if(!box||!button||!info)return;
+ const owner=()=>!recoveryMode&&partner?.status==='approved'&&partner.user_id===currentUser?.id?currentUser?.id:null;
+ const reset=resetPasskeyPanel;
+ let generation=0;
+ resetPasskeyPanel=()=>{
+  reset();
+  generation++;
+  box.hidden=!owner();
+  box.open=false;
+  info.textContent='';
+ };
+ button.addEventListener('click',async()=>{
+  const uid=owner(),v=generation;
+  if(!uid||sessionAction)return;
+  if(authBusy||accountDeleteBusy||pkBusy||pkPanel?.busy()){
+   info.textContent='Bitte warte, bis die laufende Aktion abgeschlossen ist.';return;
+  }
+  if(!window.confirm('Alle anderen Sitzungen dieses Kontos abmelden? Auch andere Browser und Tabs mit eigener Sitzung sind betroffen. Diese Sitzung bleibt aktiv. Passkeys und Push-Abos bleiben erhalten.'))return;
+  sessionAction=true;
+  button.disabled=true;
+  info.textContent='Andere Sitzungen werden abgemeldet …';
+  const valid=()=>uid===owner()&&v===generation;
+  try{
+   const {data,error}=await client.auth.getUser();
+   if(!valid())return;
+   if(error||data?.user?.id!==uid)throw Error();
+   const result=await client.auth.signOut({scope:'others'});
+   if(!valid())return;
+   if(!result||result.error)throw Error();
+   info.textContent='Andere Sitzungen können ihren Zugang nicht mehr verlängern. Bis zum Ablauf kann der Zugriff noch funktionieren. Du bleibst hier angemeldet.';
+  }catch{
+   if(valid())info.textContent='Abmeldung nicht bestätigt. Prüfe deine Verbindung und melde dich bei Bedarf erneut an.';
+  }finally{sessionAction=false;button.disabled=false;}
+ });
+}
+setupSessionControls();
+
 
 // PARTNER ANMELDEN
 
