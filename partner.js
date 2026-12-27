@@ -951,7 +951,8 @@ function mountBoardRefresh(b){
  async function refresh(){
   if(!ready()||button.disabled)return;
   if(b.next>Date.now()){pause();return;}
-  if(last&&Date.now()-last<4000){status.textContent='Bitte kurz warten.';return;}
+  // Mehrfachgesten behalten die letzte erfolgreiche Uhrzeit.
+  if(last&&Date.now()-last<4000)return;
   button.disabled=true;
   status.textContent='Aufträge werden geladen …';
   try{
@@ -990,15 +991,22 @@ function mountBoardRefresh(b){
   if(e.cancelable)e.preventDefault();
   drag.pulled=true;
   drag.armed=dy>=80;
+  if(last&&Date.now()-last<4000&&b.next<=Date.now()){
+   status.textContent=drag.previous;
+   return;
+  }
   status.textContent=drag.armed?'Loslassen zum Aktualisieren':'Zum Aktualisieren weiterziehen';
  }
  function end(e){
   const go=drag?.armed&&e.touches.length===0&&top();
   cancel();
-  if(go)void refresh();
+  if(go){
+   if(e.cancelable)e.preventDefault();
+   void refresh();
+  }
  }
  const listeners={touchstart:start,touchmove:move,touchend:end,touchcancel:cancel};
- for(const [name,fn] of Object.entries(listeners))root.addEventListener(name,fn,{passive:name!=='touchmove'});
+ for(const [name,fn] of Object.entries(listeners))root.addEventListener(name,fn,{passive:name!=='touchmove'&&name!=='touchend'});
  b.controls={
   sync(){
    if(b.next>Date.now())pause();
