@@ -791,11 +791,81 @@ function esc(value){
 
 
 // Nur lesende Dashboard-Aufrufe. Schreibvorgänge werden nie wiederholt.
+// Technische Meldungen getrennt von Geschäftsvorgängen behandeln.
+function rememberReports(m){
+ try{sessionStorage.setItem(m.key,JSON.stringify({id:m.id,queue:m.queue}));}catch{}
+}
+function monitorCycle(b,result){
+ try{
+  if(board!==b||!currentUser||partner?.status!=='approved'||!window.crypto?.randomUUID)return;
+  const now=Date.now();
+  if(!b.metrics){
+   const key='nd24-monitor-v1-'+partner.id;
+   let saved;
+   try{saved=JSON.parse(sessionStorage.getItem(key));}catch{}
+   b.metrics={key,id:saved?.id||crypto.randomUUID(),queue:Array.isArray(saved?.queue)?saved.queue.slice(-96):[],
+    calls:0,failures:0,ms:0,last:0,state:'',next:0,sending:false};
+  }
+  const m=b.metrics;
+  const rows=Object.values(result);
+  const errors=rows.filter(x=>x.failed);
+  m.calls+=rows.length;m.failures+=errors.length;
+  m.ms+=rows.reduce((n,x)=>n+x.elapsed,0);
+  const state=b.failures>=3?'open':b.failures?'degraded':'ok';
+  const recovered=state==='ok'&&m.state&&m.state!=='ok';
+  if(state!==m.state||now-m.last>=300000||m.calls>=4500){
+   const reason=errors[0]?.reason||'none';
+   m.queue.push({p_dashboard_id:m.id,p_report_id:crypto.randomUUID(),
+    p_observed_at:new Date(now).toISOString(),p_state:recovered?'recovered':state,
+    p_calls:m.calls,p_failures:m.failures,p_duration_ms:m.ms,p_reason:reason});
+   m.queue=m.queue.slice(-96);
+   m.state=state;m.last=now;m.calls=m.failures=m.ms=0;
+   rememberReports(m);
+  }
+  if(m.queue.length&&!m.sending&&now>=m.next&&navigator.onLine!==false&&
+     !errors.some(x=>x.auth)&&(!errors.length||errors.length<rows.length)){
+   void sendReports(b,m);
+  }
+ }catch{console.warn('Monitoring vorübergehend nicht verfügbar.');}
+}
+async function sendReports(b,m){
+ m.sending=true;
+ try{
+  for(let i=0;i<5&&board===b&&m.queue.length;i++){
+   const item=m.queue[0];
+   const age=Date.now()-Date.parse(item.p_observed_at);
+   if(!Number.isFinite(age)||age>=86340000||age< -120000){
+    m.queue.shift();rememberReports(m);continue;
+   }
+   const controller=new AbortController();
+   m.controller=controller;
+   const timer=setTimeout(()=>controller.abort(),8000);
+   try{
+    const reply=await client.rpc('nd24_monitor_report',item).abortSignal(controller.signal);
+    if(board!==b)return;
+    if(reply.error||reply.data!==true){
+     if(['22023','22P02','23514','23502'].includes(reply.error?.code)){
+      m.queue.shift();rememberReports(m);continue;
+     }
+     throw Error();
+    }
+    if(m.queue[0]===item)m.queue.shift();
+    rememberReports(m);
+   }finally{clearTimeout(timer);m.controller=null;}
+  }
+  if(m.queue.length)m.next=Date.now()+65000;
+ }catch{
+  m.next=Date.now()+65000+Math.random()*15000;
+  if(board===b)console.warn('Monitoring wird später erneut übertragen.');
+ }finally{m.sending=false;}
+}
+
 let board=newBoard();
 function newBoard(){
  return {flight:null,again:false,failures:0,probe:null,next:0,stale:new Set(),notes:new Map(),active:false};
 }
 function stopJobsRefresh(){
+ board.metrics?.controller?.abort();
  clearTimeout(jobsTimer);
  jobsTimer=null;
  for(const note of board.notes.values())note.remove();
@@ -828,12 +898,12 @@ async function boardRead(name){
   const {data,error,status}=await client.rpc(name).abortSignal(controller.signal);
   if(error||!Array.isArray(data)){
    console.warn('Dashboard',name,status,error?.code);
-   return {failed:true,auth:status===401||status===403,code:error?.code||status};
+   return {failed:true,auth:status===401||status===403,reason:controller.signal.aborted?"timeout":status===401||status===403?"auth":status===429?"rate_limit":status>=500?"server":!status?"network":"other"};
   }
   return {data};
  }catch{
   console.warn('Dashboard-Abruf fehlgeschlagen',name);
-  return {failed:true};
+  return {failed:true,reason:controller.signal.aborted?'timeout':'network'};
  }finally{clearTimeout(timeout);}
 }
 function scheduleBoard(b,first=false){
@@ -881,7 +951,11 @@ async function readDashboard(b){
   offerJobs:'nd24_get_offer_jobs',offerSent:'nd24_get_my_offers'};
  const keys=Object.keys(names).filter(k=>k==='offerSent'||(approved&&(k==='history'||online)));
  const result={};
- const read=async k=>{result[k]=await boardRead(names[k]);};
+ const read=async k=>{
+  const started=performance.now();
+  result[k]=await boardRead(names[k]);
+  result[k].elapsed=Math.min(120000,Math.max(0,Math.round(performance.now()-started)));
+ };
  // Nach Öffnung nur einen Testabruf erlauben.
  if(b.failures>=3){
   const key=keys.includes(b.probe)?b.probe:keys[0];
@@ -911,6 +985,7 @@ async function readDashboard(b){
 function markFailures(b,bad,result,probeFailed){
  b.failures=bad.length?b.failures+1:0;
  b.probe=bad[0];
+ monitorCycle(b,result);
  const n=b.failures;
  const wait=n===0?0:n===1?15000+Math.random()*3000:n===2?30000+Math.random()*5000:
   Math.min(270000,60000*2**Math.min(3,n-3))+Math.random()*30000;
