@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#17212b">
 <title>Mein Kundenkonto | Notdienst 24 – Demo</title>
 <link rel="stylesheet" href="./global.css">
-<link rel="stylesheet" href="./kundenkonto.css">
+<link rel="stylesheet" href="./kundenkonto.css?v=ck2">
 </head>
 <body>
 <header><div class="bar"><a class="logo" href="./index.html">NOTDIENST <span>24</span></a><nav class="nav" aria-label="Navigation"><a href="./index.html">Zur Startseite</a><a href="./Kunden.html?neu=1">Notdienst anfragen</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></nav></div></header>
@@ -17,9 +17,14 @@
 <section id="loading" class="card auth" aria-live="polite">Kundenkonto wird geladen …</section>
 <section class="card auth" id="login" hidden>
 <h1>Mein Kundenkonto</h1>
-<p class="muted">Anmelden oder freiwillig ein Konto erstellen. Ein einmaliger Code wird an deine E-Mail-Adresse geschickt.</p>
+<p class="muted">Beim ersten Mal meldest du dich mit einem E-Mail-Code an. Danach kannst du freiwillig einen Passkey einrichten.</p>
 <div id="authMsg" class="info" role="status" hidden></div>
 <form id="emailForm">
+<div id="ckLoginBox" hidden>
+<button type="button" class="full ck-primary" id="ckLogin">Mit Passkey anmelden</button>
+<p class="muted small">Mit Face ID, Touch ID, Gerätecode oder Sicherheitsschlüssel.</p>
+<div class="ck-divider">oder per E-Mail</div>
+</div>
 <div class="field"><label for="email">E-Mail-Adresse</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@beispiel.de"></div>
 <p class="muted small">Für den Code werden deine E-Mail-Adresse und der Anmeldevorgang durch Supabase und Brevo verarbeitet. Hinweise zum Kundenkonto findest du unten.</p>
 <button class="full" id="send" type="submit">Anmeldecode anfordern</button>
@@ -31,7 +36,8 @@
 <div class="actions"><button type="button" id="resend" class="plain">Code erneut senden</button><button type="button" id="changeEmail" class="plain">E-Mail ändern</button></div>
 </form>
 <details><summary>Datenschutzhinweis zum Kundenkonto (Demo)</summary>
-<p>Für die Anmeldung verarbeiten Supabase und der Maildienst Brevo deine E-Mail-Adresse und den Anmeldecode. Dein Browser speichert die Anmeldesitzung lokal, bis du dich abmeldest oder die Sitzung endet.</p>
+<p>Bei der Anmeldung mit E-Mail-Code verarbeiten Supabase und der Maildienst Brevo deine E-Mail-Adresse und den Anmeldecode. Dein Browser speichert die Anmeldesitzung lokal, bis du dich abmeldest oder die Sitzung endet.</p>
+<p>Bei Passkeys speichert Supabase den öffentlichen Schlüssel und die Registrierungsdaten. Die biometrische Prüfung erfolgt auf deinem Gerät.</p>
 <p>Nach Anmeldung kannst du freiwillig ein Profil anlegen und Anfragen mit passendem Auftragstoken und derselben E-Mail-Adresse hinzufügen. Gespeichert werden die Profildaten, zugeordnete Anfragen und deine Bewertungen. Du entscheidest, ob du deine Bewertung der Vermittlung durch Notdienst24 privat übermittelst oder ohne Kontonamen öffentlich auf der Demo-Startseite anzeigen lässt. Die Freigabe für Sterne, Problemlösung und Kommentar kannst du jederzeit in deinem Kundenkonto zurücknehmen. Frühere Handwerkerbewertungen zählen nicht zur öffentlichen Bewertung von Notdienst24. Veröffentliche keine persönlichen oder vertraulichen Angaben. Bereits von Dritten kopierte Inhalte können nicht zurückgeholt werden.</p>
 <p>Eine Löschfunktion für das Kundenkonto und die endgültigen Datenschutzregelungen folgen vor dem Produktivbetrieb. Nutze die Demo nur mit Testdaten. Weitere Hinweise: <a href="./Rechtliches.html#datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz (Demo)</a>.</p></details>
 <p class="muted section">Du brauchst sofort Hilfe? <a href="./Kunden.html?neu=1">Ohne Kundenkonto anfragen</a>.</p>
@@ -39,6 +45,24 @@
 <section id="account" hidden>
 <div class="heading"><div><h1>Mein Kundenkonto</h1><p class="muted" id="accountEmail"></p></div><button id="refresh" class="secondary" type="button">Aktualisieren</button></div>
 <div class="info" id="accountMsg" role="status" hidden></div>
+<p id="ckFallback" class="info" role="status">Die Passkey-Verwaltung wurde nicht geladen. Bitte lade die Seite erneut.</p>
+<details class="ck-panel" id="ckPanel" hidden>
+<summary>Passkeys und Sitzungen verwalten</summary>
+<p>Richte einen Passkey nur auf einem vertrauenswürdigen Gerät ein. Die Anmeldung per E-Mail bleibt möglich.</p>
+<p class="small">Passkeys können auf mehreren Geräten verfügbar sein. Änderungen gelten für das gesamte Konto, auch für einen damit verbundenen Partnerzugang. Zeiten in Berliner Zeit.</p>
+<p id="ckSupport" role="status" hidden>Auf diesem Gerät ist die Einrichtung nicht verfügbar. Verwende den E-Mail-Code.</p>
+<div class="actions">
+<button type="button" id="ckAdd" class="ck-primary">Passkey hinzufügen</button>
+<button type="button" id="ckReload" class="secondary">Liste aktualisieren</button>
+</div>
+<div class="info" id="ckMsg" role="status" hidden></div>
+<div id="ckList"></div>
+<div class="ck-row">
+<strong>Gerät verloren?</strong>
+<p>Entferne betroffene Passkeys und beende bei Bedarf andere Sitzungen. Einträge im Passwortmanager und Push-Abos können erhalten bleiben.</p>
+<button type="button" id="ckOthers" class="secondary">Alle anderen Sitzungen abmelden</button>
+</div>
+</details>
 <div class="layout">
 <div class="card">
 <h2>Meine Kontaktdaten</h2><p class="muted">Für zukünftige Anfragen. Die Einsatzadresse darf jedes Mal abweichen.</p>
@@ -60,6 +84,6 @@
 </main>
 <footer><a href="./Rechtliches.html#datenschutz">Datenschutz</a> · <a href="./Rechtliches.html">Rechtliches</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./kundenkonto.js"></script>
+<script src="./kundenkonto.js?v=ck2"></script>
 </body>
 </html>
