@@ -2797,6 +2797,7 @@ async function loadPartnerOnce(){
  }
 
  showView('dashboard');
+ resetPasskeyPanel();
 
  if(
 
@@ -2923,6 +2924,7 @@ async function enterAuthenticatedArea(user){
  resetPrices();
 
  currentUser=user||null;
+ resetPasskeyPanel();
 
  if(!currentUser){
 
@@ -3892,6 +3894,7 @@ function openRecoveryView(){
  recoveryMode=true;
  stopJobsRefresh();
  currentUser=null;
+ resetPasskeyPanel();
  partner=null;
  showView('recovery');
  message('');
@@ -3962,6 +3965,81 @@ $('recoveryForm').addEventListener('submit',async event=>{
 
 // Passkey-Test nur auf der konfigurierten Testdomain.
 let pkBusy=false;
+let resetPasskeyPanel=()=>{};
+function setupPasskeyPanel(){
+ const box=$('pkAddBox'),list=$('pkList'),info=$('pkListInfo'),refresh=$('pkRefresh'),add=$('pkAdd');
+ if(!list||!refresh||!box||!add)return;
+ const api=client.auth.passkey;
+ let version=0,working=false;
+ const owner=()=>!recoveryMode&&partner?.status==='approved'&&partner.user_id===currentUser?.id?currentUser?.id:null;
+ resetPasskeyPanel=()=>{
+  version++;box.open=false;box.hidden=!owner();list.replaceChildren();
+  info.textContent='';$('pkAddInfo').textContent=add.dataset.problem||'';refresh.disabled=false;working=false;
+ };
+ const date=value=>{
+  const d=new Date(value);
+  return value&&Number.isFinite(d.getTime())?d.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'}):'–';
+ };
+ async function load(action='',key=null){
+  const uid=owner();
+  if(!uid||working||accountDeleteBusy||!box.open||pkBusy)return;
+  if(!api?.list){info.textContent='Passkey-Verwaltung nicht verfügbar. Bitte lade die Seite neu.';return;}
+  let name='';
+  if(action==='rename'){
+   const input=window.prompt('Name für diesen Passkey (max. 120 Zeichen)',key.friendly_name||'');
+   if(input===null)return;
+   name=input.trim();
+   if(!name||name.length>120||/[\x00-\x1f\x7f]/.test(name)){info.textContent='Bitte gib einen Namen mit 1 bis 120 Zeichen ein.';return;}
+  }
+  if(action==='remove'){
+   const last=list.children.length===1;
+   if(!window.confirm('Passkey „'+(key.friendly_name||'Ohne Namen')+'“ (Kennung '+key.id.slice(0,8)+') entfernen?\n\n'+
+    (last?'Das ist der letzte angezeigte Passkey. Prüfe zuerst, ob du dich mit deinem Passwort anmelden kannst.\n\n':'')+
+    'Dieser Passkey funktioniert danach auf keinem synchronisierten Gerät mehr für Notdienst 24. Bestehende Sitzungen bleiben davon unberührt.'))return;
+  }
+  const v=++version,valid=()=>v===version&&uid===owner();
+  working=true;refresh.disabled=true;list.replaceChildren();
+  info.textContent=action?'Änderung wird gespeichert …':'Passkeys werden geladen …';
+  let saved='';
+  try{
+   if(action){
+    const args={passkeyId:key.id};
+    const result=action==='remove'?await api.delete(args):await api.update({...args,friendlyName:name});
+    if(!valid())return;
+    if(!result||result.error)throw Error();
+    saved=action==='remove'?'Passkey entfernt. ':'Name gespeichert. ';
+   }
+   const {data,error}=await api.list();
+   if(!valid())return;
+   if(error||!Array.isArray(data)||data.some(k=>!k||typeof k.id!=='string'||!k.id))throw Error();
+   info.textContent=saved+(data.length===0?'Keine Passkeys registriert.':data.length===1?'1 Passkey registriert.':data.length+' Passkeys registriert.');
+   for(const k of data){
+    const row=document.createElement('div'),label=document.createElement('strong'),meta=document.createElement('p'),controls=document.createElement('div');
+    row.style.cssText='padding:14px 0;border-top:1px solid #d5deea;overflow-wrap:anywhere';
+    label.textContent=(k.friendly_name||'Passkey')+' · '+k.id.slice(0,8);
+    meta.style.cssText='font-size:14px;margin:6px 0 12px;white-space:pre-line';
+    meta.textContent='Erstellt am '+date(k.created_at)+'\nZuletzt genutzt: '+date(k.last_used_at);
+    controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+    for(const [op,title] of [['rename','Umbenennen'],['remove','Entfernen']]){
+     const btn=document.createElement('button');
+     btn.type='button';btn.className='btn secondary';btn.textContent=title;
+     if(op==='remove')btn.style.color='#af141b';
+     btn.setAttribute('aria-label',label.textContent+' – '+title);
+     btn.addEventListener('click',()=>valid()&&load(op,k));
+     controls.append(btn);
+    }
+    row.append(label,meta,controls);list.append(row);
+   }
+  }catch{
+   if(valid())info.textContent=saved||!action?saved+'Liste konnte nicht geladen werden. Bitte aktualisieren.':'Änderung nicht bestätigt. Bitte aktualisiere die Liste und prüfe den Eintrag.';
+  }finally{if(v===version){working=false;refresh.disabled=false;}}
+ }
+ box.addEventListener('toggle',()=>box.open&&load());
+ refresh.addEventListener('click',()=>load());
+ return {busy:()=>working,reload:()=>load()};
+}
+const pkPanel=setupPasskeyPanel();
+
 function setupPasskeys(){
  const login=$('pkLogin'),add=$('pkAdd');
  if(!login||!add||recoveryMode)return;
@@ -3976,11 +4054,12 @@ function setupPasskeys(){
  for(const id of ['pkLoginBox','pkAddBox'])$(id).hidden=false;
  if(problem){
   login.disabled=add.disabled=true;
+  add.dataset.problem=problem;
   $('pkLoginInfo').textContent=$('pkAddInfo').textContent=problem;
   return;
  }
  async function run(create){
-  if(pkBusy||authBusy||recoveryMode||accountDeleteBusy)return;
+  if(pkBusy||pkPanel?.busy()||authBusy||recoveryMode||accountDeleteBusy)return;
   const note=$(create?'pkAddInfo':'pkLoginInfo');
   if(create&&(!currentUser||partner?.user_id!==currentUser.id||partner?.status!=='approved')){
    note.textContent='Bitte zuerst mit einem freigeschalteten Testbetrieb anmelden.';return;
@@ -3997,7 +4076,7 @@ function setupPasskeys(){
     const {data,error}=await client.auth.registerPasskey();
     if(error||!data?.id)throw error||Error();
     registered=true;
-    note.textContent='Passkey eingerichtet. Lade die Seite neu und wähle „Mit Passkey anmelden“.';
+    note.textContent='Passkey eingerichtet. Du kannst ihn jetzt umbenennen.';
    }else{
     const {data,error}=await client.auth.signInWithPasskey();
     if(error||!data?.user?.id||!data.session)throw error||Error();
@@ -4018,7 +4097,8 @@ function setupPasskeys(){
    pkBusy=false;
    for(const [el,disabled] of locks)el.disabled=disabled;
    login.disabled=false;
-   add.disabled=registered;
+   add.disabled=false;
+   if(registered)await pkPanel?.reload();
   }
  }
  login.addEventListener('click',()=>run(false));
@@ -4386,6 +4466,7 @@ async function deletePartnerAccount(){
  if(confirmedDeleted){
 
   currentUser=null;
+  resetPasskeyPanel();
 
   partner=null;
 
@@ -4537,6 +4618,7 @@ $('logoutBtn').addEventListener('click',async()=>{
  clearAssignedJobs();
 
  currentUser=null;
+ resetPasskeyPanel();
 
  partner=null;
 
