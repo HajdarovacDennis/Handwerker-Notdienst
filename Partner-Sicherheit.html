@@ -194,11 +194,18 @@ Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
 <p id="approvalText" class="status"></p>
 
 <div id="businessSummary"></div>
-<div id="pkAddBox" hidden style="margin:16px 0;padding:16px;background:#f6f9fc;border:1px solid #d5deea;border-radius:14px">
-<strong>Passkey für Notdienst 24</strong>
-<p id="pkAddInfo" role="status" style="margin:8px 0 12px">Nur mit deinem Testkonto auf einem vertrauenswürdigen Gerät einrichten. Das Passwort bleibt gültig.</p>
-<button type="button" class="btn secondary" id="pkAdd">Passkey einrichten</button>
+<details id="pkAddBox" hidden style="margin:16px 0;padding:16px;background:#f6f9fc;border:1px solid #d5deea;border-radius:14px">
+<summary style="cursor:pointer;font-weight:700;font-size:18px">Meine Passkeys verwalten</summary>
+<p>Gib jedem Passkey einen eigenen Namen. Ein Passkey kann auf mehreren Geräten verfügbar sein. Alle Zeiten gelten für Berlin.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" class="btn secondary" id="pkAdd">Passkey hinzufügen</button>
+<button type="button" class="btn secondary" id="pkRefresh">Liste aktualisieren</button>
 </div>
+<p id="pkAddInfo" role="status"></p>
+<p id="pkListInfo" role="status"></p>
+<div id="pkList"></div>
+<p style="font-size:14px">Beim Entfernen wird der Zugang für diesen Passkey bei Notdienst 24 gesperrt. Der Eintrag im Passwortmanager kann erhalten bleiben. Bei Geräteverlust musst du offene Sitzungen separat beenden. Dein Passwort bleibt gültig.</p>
+</details>
 
 <div class="availability-row">
 
@@ -569,7 +576,7 @@ Weitere Tage anzeigen
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="./partner-sicherheit.js?v=passkey1"></script>
+<script src="./partner-sicherheit.js?v=passkey2"></script>
 
 </body>
 </html>
