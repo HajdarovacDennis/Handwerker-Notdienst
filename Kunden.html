@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="nd24-icon-192.png">
 
 <link rel="stylesheet" href="./global.css">
-<link rel="stylesheet" href="./kunden.css">
+<link rel="stylesheet" href="./kunden.css?v=20261228-release1">
 </head>
 
 <body>
@@ -59,7 +59,7 @@
 <h1>Notdienst anfordern</h1>
 
 <p class="muted">
- Beschreiben Sie Ihr Anliegen, geben Sie Ihre Kontaktdaten (Testdaten) ein und vergleichen Sie passende Angebote.
+ Beschreiben Sie Ihr Anliegen, geben Sie Ihre Kontaktdaten (Testdaten) ein und vergleichen Sie passende Angebote innerhalb von 30 Minuten.
 </p>
 
 <div id="guestChoice" class="account-choice">
@@ -240,13 +240,13 @@
 </h1>
 
 <p class="muted" id="searchText">
- Passende Handwerksbetriebe können Ihnen ein Angebot senden.
+ Passende Handwerksbetriebe können Ihnen während der 30-minütigen Suchzeit Angebote senden.
 </p>
 
 <div class="timer" id="timer">--:--</div>
 
 <p class="muted" id="timerLabel">
- Verbleibende Sammelzeit
+ Verbleibende Suchzeit
 </p>
 
 </div>
@@ -292,38 +292,23 @@
 
 <section class="panel" id="found" hidden>
 
-<h1>Angebot bestätigen</h1>
+<h1>Ausgewähltes Angebot</h1>
 
 <p class="muted">
- Prüfen Sie die Konditionen vor der simulierten Beauftragung. Es entsteht kein echter Vertrag.
+ Die Beauftragung und Auftragsverfolgung erfolgen in Ihrem Kundenkonto.
 </p>
 
 <p class="mini" id="confirmTime"></p>
 
 <div id="selectedOffer"></div>
 
-<p class="demo">
- Demo-Zahlung: Es wird kein echtes Geld abgebucht.
- Handwerkerleistungen sind nicht Teil einer echten Zahlung.
-</p>
-
-<label class="check">
-
-<input type="checkbox" id="consent">
-
-<span id="consentText">
- Ich akzeptiere die angezeigten Konditionen
- und die simulierte Vermittlungsgebühr.
-</span>
-
-</label>
-
+<section class="checkout-gate" aria-labelledby="checkoutHeading">
+<h2 id="checkoutHeading">Im Kundenkonto fortfahren</h2>
+<p id="checkoutStatus" role="status">Die Beauftragung erfolgt im Kundenkonto.</p>
+<button class="btn" type="button" id="checkoutConnect" disabled>Zum Kundenkonto</button>
+<p class="mini">Die Suchzeit läuft auch während der Anmeldung weiter.</p>
+</section>
 <div class="actions">
-
-<button class="btn" type="button" id="confirm">
- Demo-Auftrag bestätigen – keine Zahlung
-</button>
-
 <button class="btn outline" type="button" id="back">
  Zurück zu den Angeboten
 </button>
@@ -383,15 +368,7 @@
  </div>
 </section>
 <div id="donePartner"></div>
-<section id="searchDecision" class="search-decision" hidden aria-labelledby="searchDecisionTitle">
- <div class="search-clock" aria-hidden="true">◷</div>
- <h2 id="searchDecisionTitle">Sollen wir weitersuchen?</h2>
- <p id="searchDecisionText"></p>
- <p class="muted" id="searchRound"></p>
- <button type="button" class="btn" id="extendSearch">Weitere 10 Minuten suchen</button>
- <button type="button" class="btn outline" id="endSearch">Suche beenden</button>
- <p class="mini">Es entstehen keine zusätzlichen Gebühren.</p>
-</section>
+
 
 <div class="actions">
 
@@ -504,7 +481,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="./kunden.js?v=202612261930"></script>
+<script src="./kunden.js?v=20261228-release1"></script>
 <script src="./kunden-auswahl.js"></script>
 
 </body>

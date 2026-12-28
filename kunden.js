@@ -79,12 +79,15 @@ let selected = null;
 let poll = null;
 let clock = null;
 let offset = 0;
+let expiryCheckRequested = false;
 
 // Expliziter Kontoweg; der Gastmodus verwendet weiterhin ausschließlich
 // den bisherigen anonymen Client und das bisherige Anfragetoken.
 const pageParams = new URLSearchParams(window.location?.search || '');
 const accountMode = pageParams.get('konto') === '1';
 const newIntent = pageParams.get('neu') === '1';
+const CHECKOUT_KEY = 'nd24_checkout_intent_v1';
+let checkoutNotice = '';
 // Older access tokens are kept only in the same tab, not in localStorage,
 // the URL, the database, or the customer account.
 const PREVIOUS_REQUESTS = 'nd24_customer_previous_requests_v1';
@@ -193,11 +196,11 @@ function renderCustomerPush(){
  // erscheinen. Den Gerätezugang zur letzten Meldung bis zum Ablauf behalten.
  // Die globale Browser-Erlaubnis und andere Anfragen bleiben unverändert.
  const finished=!legacy&&(state?.search_closed===true||state?.status==='confirmed'||
-   (state?.status==='timeout'&&state.can_extend===false));
+   state?.status==='timeout');
  if(finished){
   customerPushChecked=null;customerPushEnabled=false;
   $('customerPushHeading').textContent='Benachrichtigungen beendet';
-  $('customerPushDetail').textContent=state.search_closed===true||state.status==='confirmed'
+  $('customerPushDetail').textContent=state.status==='confirmed'
    ? 'Diese Anfrage ist abgeschlossen. Es werden keine weiteren Benachrichtigungen veranlasst.'
    : 'Die Suche ist beendet. Die letzte Ablaufbenachrichtigung kann noch eintreffen.';
   $('customerPushEnable').hidden=true;
@@ -294,6 +297,8 @@ function returnAfterClosedSearch(data){
  try{if(requestUuid.test(data.id||''))forgetPushRecord(data.id)}catch{}
  stop();
  active=false;
+ selected=null;
+ clearCheckoutIntent();
  token=null;
  if(typeof window.location.replace==='function')window.location.replace('index.html');
  else window.location.href='index.html';
@@ -313,7 +318,7 @@ async function cancelOpenRequest(id){
  const round=state.search_round,access=token;
  statusGeneration++;checkingStatus=false;cancelRunning=true;busy=true;stop();
  $('offerList').inert=true;
- $('confirm').disabled=true;$('back').disabled=true;
+ $('back').disabled=true;
  renderSearchDecision(state);
  warn('Abbruch wird bestätigt …');
  let result,code='';
@@ -327,7 +332,7 @@ async function cancelOpenRequest(id){
    result=await rpc('nd24_customer_offers_status',{p_token:access});
    if(!['pending','confirmed','timeout'].includes(result?.status))throw Error();
   }
-  selected=null;$('consent').checked=false;
+  selected=null;clearCheckoutIntent();
   note.hidden=true;
   display(result);
   if(result.status==='pending'){
@@ -338,46 +343,21 @@ async function cancelOpenRequest(id){
   warn('Status unklar'+code+'. Die Anfrage kann noch aktiv sein. Die Verbindung wird erneut geprüft.');
  }finally{
   cancelRunning=false;busy=false;$('offerList').inert=false;
-  $('confirm').disabled=false;$('back').disabled=false;
+  $('back').disabled=false;
   renderSearchDecision(state);schedule();
  }
 }
+// Die Suchrunde bleibt ausschließlich als serverseitiger Abbruchparameter erhalten.
 function renderSearchDecision(data){
  const cancelable=!legacy&&data?.status==='pending'&&Number.isInteger(data.search_round);
  for(const id of ['cancelList','cancelReview']){
   $(id+'Box').hidden=!cancelable;
   $(id).disabled=cancelRunning;
  }
- const timeout=data?.status==='timeout', round=data?.search_round;
- const canEnd=timeout&&!legacy&&Number.isInteger(round)&&!data.search_closed;
- const canExtend=canEnd&&data.can_extend===true;
- $('searchDecision').hidden=!canEnd;
- $('extendSearch').hidden=!canExtend;
- $('extendSearch').disabled=busy;
- $('endSearch').disabled=busy;
- $('searchDecisionTitle').textContent=canExtend?'Sollen wir weitersuchen?':'Suche beenden';
- $('searchDecisionText').textContent=canExtend
-   ? 'Aktuell wurde kein Angebot bestätigt. Wir können weitere 10 Minuten nach verfügbaren Betrieben suchen. Ihre Angaben bleiben erhalten.'
-   : 'Es wurde kein Angebot bestätigt. Sie können diese Suche beenden oder eine neue Anfrage starten.';
- if(canEnd&&Number.isFinite(Date.parse(data.close_deadline))){
-  $('searchDecisionText').textContent += ' Ohne erneute Suche endet diese Suchrunde automatisch 20 Minuten nach ihrem Beginn.';
+ if(cancelable&&!withinSearchWindow()){
+  $('offerList').querySelectorAll('button').forEach(button=>{button.disabled=true;});
  }
- $('searchRound').textContent=Number.isInteger(round)?'Suchrunde '+round+' von 3':'';
-}
-async function changeSearch(extend){
- if(busy||legacy||!token||state?.status!=='timeout'||state.search_closed||
-    !Number.isInteger(state.search_round)||(extend&&!state.can_extend))return;
- busy=true;renderSearchDecision(state);message();
- try{
-  const data=await rpc(extend?'nd24_extend_customer_search':'nd24_end_customer_search',
-    {p_token:token,p_expected_round:state.search_round});
-  selected=null;
-  active=data.status==='pending';
-  if(active){$('consent').checked=false;show('waiting');}
-  display(data);
- }catch{
-  message('Die Suchentscheidung konnte nicht bestätigt werden. Bitte erneut versuchen.');
- }finally{busy=false;renderSearchDecision(state);schedule()}
+ renderCheckoutControls();
 }
 
 
@@ -453,6 +433,59 @@ let completionTimer = null;
 let completionEpoch = 0;
 let completionLinked = null;
 
+// Same-tab account session; never pass JWTs or request tokens in URLs.
+// This is browser-tab storage, not a server-side HttpOnly session.
+function ensureAccountClient(){
+ if(accountClient) return accountClient;
+ accountClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{storage:window.sessionStorage,storageKey:'nd24-customer-auth-v2-tab',
+   persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+ });
+ accountClient.auth.onAuthStateChange((event,session)=>{
+  const priorUser=accountUserId;
+  if(event==='SIGNED_OUT' || (priorUser && session?.user?.id!==priorUser)){
+   ++accountEpoch;
+   if(accountMode)accountUnavailable('Die Anmeldung hat sich geändert. Bitte erneut über das Kundenkonto öffnen.');
+   renderCheckoutControls();
+  }
+ });
+ return accountClient;
+}
+// The guest page never confirms a job, even with an existing account session.
+function clearCheckoutIntent(){
+ checkoutNotice='';
+ try{sessionStorage.removeItem(CHECKOUT_KEY)}catch{}
+}
+function checkoutOffer(){
+ return currentOffers().find(o=>o.id===selected && o.status==='offered' && calc(o));
+}
+function checkoutSnapshot(){
+ if(legacy||!active||!token||!requestUuid.test(state?.id||'')||
+    !requestUuid.test(selected||'')||!withinSearchWindow()||!checkoutOffer())return null;
+ return {jobId:state.id,offerId:selected};
+}
+function renderCheckoutControls(){
+ const available=!!checkoutSnapshot();
+ $('checkoutConnect').hidden=legacy;
+ $('checkoutConnect').disabled=!available||cancelRunning||(busy&&!checkingStatus);
+ const statusText=legacy?'Diese ältere Anfrage kann hier nicht mehr bestätigt werden.':
+  !available?'Das Angebot ist nicht mehr verfügbar oder die Suchzeit ist abgelaufen.':
+  checkoutNotice||'Die Beauftragung erfolgt ausschließlich im Kundenkonto. Die Suchzeit läuft weiter.';
+ if($('checkoutStatus').textContent!==statusText)$('checkoutStatus').textContent=statusText;
+}
+function goCheckoutAccount(){
+ const snap=checkoutSnapshot();
+ if(!snap||cancelRunning||(busy&&!checkingStatus))return false;
+ try{
+  sessionStorage.setItem(CHECKOUT_KEY,JSON.stringify({...snap,accountMode}));
+  window.location.href='Kundenkonto.html?checkout=1';
+  return true;
+ }catch{
+  checkoutNotice='Die Angebotsauswahl konnte in diesem Tab nicht gespeichert werden. Bitte erneut versuchen.';
+  renderCheckoutControls();return false;
+ }
+}
+
 function accountAvailable(){
  return !accountMode || accountReady;
 }
@@ -481,6 +514,7 @@ function accountUnavailable(text){
 }
 
 async function verifiedAccount(){
+ ensureAccountClient();
  const {data,error} = await accountClient.auth.getUser();
  if(error || !data?.user?.id) throw new Error('Bitte melden Sie sich im Kundenkonto an.');
  const result = await accountClient.rpc('nd24_get_customer_profile');
@@ -497,16 +531,8 @@ async function setupAccount(){
  $('requestForm').classList.add('account-form');
  for(const id of ['name','phone','email']) $(id).readOnly = true;
  try{
-  accountClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-   auth:{storageKey:'nd24-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
-  });
-  const run = ++accountEpoch;
-  accountClient.auth.onAuthStateChange((event,session) => {
-   if(event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && accountUserId && session?.user?.id !== accountUserId)){
-    ++accountEpoch;
-    accountUnavailable('Die Anmeldung hat sich geändert. Bitte erneut über das Kundenkonto öffnen.');
-   }
-  });
+  ensureAccountClient();
+  const run = accountEpoch;
   const result = await verifiedAccount();
   if(run !== accountEpoch) return;
   accountUserId = result.userId;
@@ -559,7 +585,7 @@ function beginCompletion(refresh=false){
   setCompletionStage('planned');
   $('completionTitle').textContent = 'Ihr Einsatz ist geplant';
   $('completionText').textContent = 'Der Partnerbetrieb ist beauftragt. Sobald er die Bearbeitung startet, ändert sich hier der Status.';
-  $('completionLink').textContent = 'Auftrag im Kundenkonto speichern (freiwillig)';
+  $('completionLink').textContent = 'Auftrag im Kundenkonto ansehen';
  }
  const run = completionEpoch;
  const requestedToken = token;
@@ -609,11 +635,11 @@ window.addEventListener('pageshow', event => {
   }catch(e){}
  }
  if(event.persisted && state?.status === 'confirmed' && token && !legacy) beginCompletion(true);
- if(event.persisted && watchingSearchClosure()&&!busy){clearTimeout(poll);checkStatus();}
+ if(event.persisted&&(active||watchingSearchClosure())&&!busy){clearTimeout(poll);checkStatus();}
 });
 document.addEventListener('visibilitychange', () => {
  if(document.visibilityState === 'visible' && state?.status === 'confirmed' && token && !legacy) beginCompletion(true);
- if(document.visibilityState==='visible' && watchingSearchClosure()&&!busy){clearTimeout(poll);checkStatus();}
+ if(document.visibilityState==='visible'&&(active||watchingSearchClosure())&&!busy){clearTimeout(poll);checkStatus();}
 });
 
 // Explicit new-request navigation never discards a pending or in-progress
@@ -632,6 +658,7 @@ async function restoreOrStart(){
  // Only an explicit guest entry starts a fresh form. A plain reload still
  // resumes the current request, including the collection and selection phase.
  if(newIntent && !accountMode){
+  clearCheckoutIntent();
   archiveCurrentRequests();
  }else if(!newIntent){
   restorePushAccess();
@@ -927,19 +954,11 @@ function offerCard(o,actions=false){
    () => chooseOffer(o.id)
   );
 
-  choose.disabled = !c;
+  choose.disabled = !c || !withinSearchWindow();
 
-  bar.append(
-
-   choose,
-
-   btn(
-    'Ablehnen',
-    'outline',
-    () => rejectOffer(o.id)
-   )
-
-  );
+  const reject=btn('Ablehnen','outline',()=>rejectOffer(o.id));
+  reject.disabled=!withinSearchWindow();
+  bar.append(choose,reject);
 
   card.append(bar);
 
@@ -1022,9 +1041,9 @@ function renderOffers(){
 
      ? 'Wir warten auf eine Auftragsannahme.'
 
-     : state?.phase === 'choosing'
+     : !withinSearchWindow()
 
-      ? 'Keine verfügbaren Angebote mehr.'
+      ? 'Suchzeit beendet. Der Serverstatus wird geprüft.'
 
       : 'Noch keine Angebote eingegangen. Wir suchen weiter.',
 
@@ -1045,74 +1064,52 @@ function renderOffers(){
 }
 
 
-// COUNTDOWN
-
+// COUNTDOWN: gemeinsame serverseitige Frist für Angebot und Auswahl.
+// Die Browseruhr dient nur der Anzeige und der vorsorglichen Sperre.
+// Nur ein bestätigter Serverstatus beendet die Anfrage.
+function searchDeadline(data=state){
+ return Date.parse(data?.deadline);
+}
+function withinSearchWindow(){
+ if(legacy)return true;
+ const end=searchDeadline();
+ return state?.status==='pending'&&Number.isFinite(end)&&end>Date.now()+offset;
+}
 function updateClock(){
  if(cancelRunning)return;
-
- const end = Date.parse(
-
-  state?.phase === 'choosing'
-
-   ? state.decision_deadline
-
-   : state?.deadline
-
- );
-
- const sec = Number.isFinite(end)
-
-  ? Math.max(
-     0,
-     Math.ceil(
-      (end-Date.now()-offset)/1000
-     )
-    )
-
+ const end=searchDeadline();
+ const sec=Number.isFinite(end)
+  ? Math.max(0,Math.ceil((end-Date.now()-offset)/1000))
   : null;
-
- $('timer').textContent =
-
-  sec === null
-
-  ? '--:--'
-
-  : String(Math.floor(sec/60))
-     .padStart(2,'0')
-
-    + ':' +
-
-    String(sec%60)
-     .padStart(2,'0');
-
- $('confirmTime').textContent =
-
-  legacy || sec === null
-
-  ? ''
-
-  : (
-
-   state?.phase === 'choosing'
-
-   ? 'Verbleibende Auswahlzeit: '
-
-   : 'Verbleibende Sammelzeit: '
-
-  ) + $('timer').textContent;
-
- $('timerLabel').textContent =
-
-  sec === 0
-
-   ? 'Status wird geprüft …'
-
-   : state?.phase === 'choosing'
-
-    ? 'Verbleibende Auswahlzeit'
-
-    : 'Verbleibende Sammelzeit';
-
+ $('timer').textContent=sec===null?'--:--':
+  String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+ $('confirmTime').textContent=legacy||sec===null?'':sec===0
+  ? 'Suchzeit abgelaufen. Abschluss wird geprüft …'
+  : 'Verbleibende Suchzeit: '+$('timer').textContent;
+ $('timerLabel').textContent=sec===0
+  ? 'Suchzeit abgelaufen · Abschluss wird geprüft …'
+  : 'Verbleibende Suchzeit';
+ if(!legacy&&state?.status==='pending'&&sec===0){
+  $('offerList').querySelectorAll('button').forEach(button=>{button.disabled=true;});
+  // Einmalige sofortige Statusprüfung am Fristende. Bei Verbindungsfehlern
+  // übernimmt anschließend die vorhandene Wiederholungslogik.
+  if(!expiryCheckRequested&&!busy&&active&&token){
+   expiryCheckRequested=true;
+   clearTimeout(poll);
+   checkStatus();
+  }
+ }else if(sec!==null&&sec>0){
+  expiryCheckRequested=false;
+ }
+ renderCheckoutControls();
+}
+function requireOpenSearch(){
+ if(legacy||withinSearchWindow())return true;
+ if(active&&state?.status==='pending'){
+  message('Die Suchzeit ist abgelaufen oder wird noch geprüft. Bitte warten Sie auf den bestätigten Status.');
+  updateClock();
+ }
+ return false;
 }
 
 
@@ -1127,8 +1124,6 @@ function display(data){
  }
 
  state = data;
- renderCustomerPush();
- renderSearchDecision(data);
 
  const server = Date.parse(data.server_now);
 
@@ -1137,7 +1132,8 @@ function display(data){
   offset = server - Date.now();
 
  }
-
+ renderCustomerPush();
+ renderSearchDecision(data);
 
  // BESTÄTIGT ODER ABGELAUFEN
 
@@ -1151,6 +1147,7 @@ function display(data){
   stop();
 
   const ok = data.status === 'confirmed';
+  clearCheckoutIntent();
 
   $('doneTitle').textContent =
 
@@ -1158,7 +1155,7 @@ function display(data){
 
     ? 'Demo-Auftrag erfolgreich bestätigt'
 
-    : data.can_extend===true ? 'Kein Angebot bestätigt' : 'Suche beendet';
+    : (!legacy&&data.search_closed!==true) ? 'Suche wird beendet' : 'Suche beendet';
 
   $('doneTitle').className =
 
@@ -1170,7 +1167,9 @@ function display(data){
 
     ? 'Der Demo-Auftrag wurde bestätigt. Es ist kein echter Vertrag entstanden und es wurde kein Geld abgebucht.'
 
-    : 'Es wurde kein Angebot bestätigt. Es wird keine Vermittlungsgebühr berechnet.';
+    : (!legacy&&data.search_closed!==true)
+      ? 'Die Suchzeit ist abgelaufen. Der endgültige Abschluss wird vom Server geprüft.'
+      : 'Es wurde kein Angebot bestätigt. Es wird keine Vermittlungsgebühr berechnet.';
 
   $('donePartner').replaceChildren();
 
@@ -1247,11 +1246,10 @@ function display(data){
 
   );
 
-  $('consentText').textContent =
-
-   'Ich akzeptiere die simulierte Vermittlungsgebühr dieser älteren Anfrage.';
 
   $('back').hidden = true;
+  clearCheckoutIntent();
+  renderCheckoutControls();
 
   $('confirmTime').textContent = '';
 
@@ -1277,27 +1275,12 @@ function display(data){
 
  $('searchTitle').textContent =
 
-  legacy
-
-   ? 'Wir suchen einen passenden Partner'
-
-   : data.phase === 'choosing'
-
-    ? 'Jetzt Angebot auswählen'
-
-    : 'Wir sammeln Angebote';
+  legacy ? 'Wir suchen einen passenden Partner' : 'Wir sammeln Angebote';
 
  $('searchText').textContent =
 
-  legacy
-
-   ? 'Ältere Anfrage wird weitergeführt.'
-
-   : data.phase === 'choosing'
-
-    ? 'Die Sammelzeit ist beendet. Sie haben jetzt noch Zeit für Ihre Auswahl.'
-
-    : 'Vergleichen Sie eintreffende Angebote und wählen Sie Ihren Handwerker.';
+  legacy ? 'Ältere Anfrage wird weitergeführt.'
+   : 'Vergleichen Sie eintreffende Angebote und wählen Sie innerhalb der 30-minütigen Suchzeit Ihren Handwerker. Danach endet die Suche automatisch.';
 
  renderOffers();
 
@@ -1315,8 +1298,7 @@ function display(data){
  ){
 
   selected = null;
-
-  $('consent').checked = false;
+  clearCheckoutIntent();
 
   show('waiting');
 
@@ -1364,8 +1346,8 @@ function schedule(){
   poll = setTimeout(checkStatus,2500);
 
  }else if(watchingSearchClosure()){
-  // Suchrunde ist abgelaufen, der Kunde darf noch verlängern. Keine permanenten
-  // 2,5-Sekunden-Abfragen. Nur zur serverseitigen Abschlussfrist erneut fragen.
+  // Kompatibilität: Ein noch nicht endgültig geschlossener Altstatus
+  // wird weiter geprüft, ohne eine Verlängerung anzubieten.
   const remaining=Date.parse(state.close_deadline)-(Date.now()+offset);
   poll=setTimeout(checkStatus,remaining>0?Math.max(1000,remaining):5000);
  }
@@ -1883,7 +1865,7 @@ async function submitRequest(e){
 // ANGEBOT AUSWÄHLEN
 
 function chooseOffer(id){
- if(cancelRunning)return;
+ if(cancelRunning||!requireOpenSearch())return;
 
  if(!active){
 
@@ -1894,12 +1876,13 @@ function chooseOffer(id){
  const o = currentOffers()
   .find(x => x.id === id);
 
- if(!o || !calc(o)){
+ if(!o || o.status!=='offered' || !calc(o)){
 
   return;
 
  }
 
+ clearCheckoutIntent();
  selected = id;
 
  updateClock();
@@ -1908,21 +1891,14 @@ function chooseOffer(id){
   offerCard(o)
  );
 
- $('consent').checked = false;
-
- $('consentText').textContent =
-
-  'Ich akzeptiere die angezeigten Konditionen und die simulierte Vermittlungsgebühr von ' +
-
-  money.format(calc(o).fee) +
-
-  '.';
-
  $('back').hidden = false;
 
  message();
 
  show('found');
+ renderCheckoutControls();
+ // Direct transition; only show the review fallback if navigation fails.
+ goCheckoutAccount();
 
 }
 
@@ -1945,7 +1921,6 @@ async function action(name,args){
 
  clearTimeout(poll);
 
- $('confirm').disabled = true;
 
  message();
 
@@ -1970,8 +1945,6 @@ async function action(name,args){
   busy = false;
   renderSearchDecision(state);
 
-  $('confirm').disabled = false;
-
   schedule();
 
  }
@@ -1982,7 +1955,7 @@ async function action(name,args){
 // ANGEBOT ABLEHNEN
 
 function rejectOffer(id){
- if(cancelRunning)return;
+ if(cancelRunning||!requireOpenSearch())return;
 
  if(
 
@@ -2029,76 +2002,6 @@ function rejectOffer(id){
 }
 
 
-// AUFTRAG BESTÄTIGEN UND DEMO-ZAHLUNG
-
-function confirmJob(){
- if(cancelRunning)return;
-
- if(!active || !$('consent').checked){
-
-  message(
-
-   'Bitte akzeptieren Sie zuerst die Konditionen und die Demo-Zahlung.'
-
-  );
-
-  return;
-
- }
-
- if(legacy && state?.status === 'accepted'){
-
-  action(
-
-   'nd24_confirm_customer_job',
-
-   {
-    p_token:token
-   }
-
-  );
-
-  return;
-
- }
-
- if(
-
-  !selected ||
-
-  !currentOffers().some(o => o.id === selected)
-
- ){
-
-  message(
-
-   'Bitte wählen Sie ein verfügbares Angebot aus.'
-
-  );
-
-  return;
-
- }
-
- action(
-
-  'nd24_confirm_customer_offer',
-
-  {
-
-   p_token:token,
-
-   p_offer_id:selected,
-
-   p_demo_payment_confirmed:true
-
-  }
-
- );
-
-}
-
-
 // NEUE ANFRAGE STARTEN
 
 function newRequest(){
@@ -2133,11 +2036,13 @@ function newRequest(){
  completionLinked = null;
  $('completionCard').hidden = true;
 
+ clearCheckoutIntent();
  token = null;
  legacy = false;
  state = null;
  selected = null;
  offset = 0;
+ expiryCheckRequested=false;
  customerPushMessage = "";
  customerPushChecked = null;
  customerPushEnabled = null;
@@ -2152,7 +2057,6 @@ function newRequest(){
  $('agbAccepted').checked = false;
  $('privacyAcknowledged').checked = false;
 
- $('consent').checked = false;
 
  message();
 
@@ -2166,6 +2070,7 @@ function newRequest(){
 
 try{
 
+ try{window.localStorage.removeItem('nd24-customer-auth-v1')}catch{}
  if(!window.supabase){
 
   throw new Error(
@@ -2230,13 +2135,7 @@ try{
 
  );
 
- $('confirm').addEventListener(
-
-  'click',
-
-  confirmJob
-
- );
+ $('checkoutConnect').addEventListener('click',goCheckoutAccount);
 
  $('back').addEventListener(
 
@@ -2244,10 +2143,9 @@ try{
 
   () => {
 
+   if(cancelRunning)return;
    selected = null;
-
-   $('consent').checked = false;
-
+   clearCheckoutIntent();
    show('waiting');
 
   }
@@ -2265,9 +2163,7 @@ try{
 
  $('customerPushEnable').addEventListener('click',enableCustomerPush);
  $('customerPushDisable').addEventListener('click',disableCustomerPush);
- $('extendSearch').addEventListener('click',()=>changeSearch(true));
  for(const id of ['cancelList','cancelReview'])$(id).addEventListener('click',()=>cancelOpenRequest(id));
- $('endSearch').addEventListener('click',()=>changeSearch(false));
 
  // Bestehende Anfrage wiederherstellen oder explizit neu starten.
  restoreOrStart().catch(e=>{

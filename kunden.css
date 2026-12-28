@@ -346,7 +346,7 @@ html.legal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.service-van,.van-wheel,.scene-road::after,.scene-speed{animation:none!important}}
 
 
-/* Freiwillige, anfragebezogene Benachrichtigungen und Suchentscheidung. */
+/* Freiwillige, anfragebezogene Benachrichtigungen. */
 .customer-push-panel{margin:0 0 16px;padding:20px;border:1px solid #dfe5ec;border-radius:16px;background:#fff;box-shadow:0 6px 18px #17212b08}
 .customer-push-panel .push-header{display:flex;align-items:flex-start;gap:14px}
 .customer-push-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:13px;background:#fcebed;color:var(--red);font-size:23px}
@@ -355,12 +355,7 @@ html.legal-open{overflow:hidden}
 .customer-push-panel .push-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 0}
 .customer-push-panel .push-actions button{width:auto;min-height:44px}
 .customer-push-panel .push-note{font-size:12px;color:var(--muted);line-height:1.5}
-.search-decision{border:1px solid #e1e6ec;border-radius:16px;padding:22px;margin:18px 0;background:#f8fafc;text-align:center}
-.search-decision h2{margin:8px 0}
-.search-decision .search-clock{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff1cf;color:#8b6206;font-size:26px;margin:0 auto}
-.search-decision .btn{width:100%;margin-top:8px}
-.search-decision p{font-size:15px}
-@media(max-width:600px){.customer-push-panel{padding:16px}.customer-push-panel .push-actions button{width:100%}.search-decision{padding:16px}}
+@media(max-width:600px){.customer-push-panel{padding:16px}.customer-push-panel .push-actions button{width:100%}}
 
 /* Gemeinsame Gestaltung mit index.html: Navigation und Dashboard-Karten. */
 header{display:block;padding:0;font-size:inherit;font-weight:700}
@@ -421,7 +416,7 @@ h1{font-size:clamp(28px,4vw,36px);letter-spacing:-.55px;line-height:1.16}
 .sort-choice:focus-within{outline:2px solid #2859ac;outline-offset:2px}
 .sort-choice input{width:16px;height:16px;margin:0}
 .customer-push-panel{border-color:#d5dce5;box-shadow:0 3px 14px #17212b08}
-.completion-card,.search-decision{border-radius:12px;border-color:#d5dce5}
+.completion-card{border-radius:12px;border-color:#d5dce5}
 footer .footer-inner{max-width:1024px}
 @media(max-width:850px){
  main.wrap{margin:24px auto;padding:0 20px}
@@ -484,3 +479,9 @@ footer .footer-inner{max-width:1024px}
  /* Verhindert iOS-Autozoom an Eingabefeldern mit kleiner Schrift. */
  #requestForm .field input,#requestForm .field textarea{font-size:16px}
 }
+
+/* Verbindliche Demo-Bestätigung erst nach serverseitiger Kontozuordnung. */
+.checkout-gate{border:1px solid #d5dee8;background:#f5f7fa;border-radius:12px;padding:18px;margin:18px 0}
+.checkout-gate h2{font-size:19px;margin:0 0 8px}
+.checkout-gate p{margin:8px 0;overflow-wrap:anywhere}
+.checkout-gate .actions{margin:14px 0}

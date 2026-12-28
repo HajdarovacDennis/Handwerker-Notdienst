@@ -5,7 +5,7 @@ const ICON = new URL("nd24-icon-192.png", BASE).href;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KIND = {
   customer_first_offer: ["Ein Angebot liegt vor", "Öffnen Sie Notdienst 24, um Ihr Angebot anzusehen."],
-  customer_search_timeout: ["Suchzeit abgelaufen", "Es wurde kein Angebot bestätigt. Öffnen Sie Notdienst 24 für Ihre Optionen."]
+  customer_search_timeout: ["Suchzeit abgelaufen", "Die Suche ist beendet. Es wurde kein Angebot bestätigt."]
 };
 function target(value) {
   const safe = new URL(CUSTOMER.href);

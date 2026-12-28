@@ -8,12 +8,16 @@
 <meta name="theme-color" content="#17212b">
 <title>Mein Kundenkonto | Notdienst 24 – Demo</title>
 <link rel="stylesheet" href="./global.css">
-<link rel="stylesheet" href="./kundenkonto.css?v=ck2">
+<link rel="stylesheet" href="./kundenkonto.css?v=20261228-release1">
 </head>
 <body>
 <header><div class="bar"><a class="logo" href="./index.html">NOTDIENST <span>24</span></a><nav class="nav" aria-label="Navigation"><a href="./index.html">Zur Startseite</a><a href="./Kunden.html?neu=1">Notdienst anfragen</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></nav></div></header>
 <div class="banner">Konzeptdemo · Nur mit eigenen Test-E-Mail-Adressen und fiktiven Auftragsdaten testen.</div>
 <main>
+<section id="checkoutLoginHint" class="card auth" hidden aria-labelledby="checkoutLoginTitle">
+<h2 id="checkoutLoginTitle">Dein ausgewähltes Angebot</h2>
+<p>Bitte mit der E-Mail-Adresse deiner Anfrage anmelden. Anschließend öffnet sich die Bestellung direkt im Kundenkonto. Die Suchzeit läuft weiter.</p>
+</section>
 <section id="loading" class="card auth" aria-live="polite">Kundenkonto wird geladen …</section>
 <section class="card auth" id="login" hidden>
 <h1>Mein Kundenkonto</h1>
@@ -36,15 +40,30 @@
 <div class="actions"><button type="button" id="resend" class="plain">Code erneut senden</button><button type="button" id="changeEmail" class="plain">E-Mail ändern</button></div>
 </form>
 <details><summary>Datenschutzhinweis zum Kundenkonto (Demo)</summary>
-<p>Bei der Anmeldung mit E-Mail-Code verarbeiten Supabase und der Maildienst Brevo deine E-Mail-Adresse und den Anmeldecode. Dein Browser speichert die Anmeldesitzung lokal, bis du dich abmeldest oder die Sitzung endet.</p>
+<p>Bei der Anmeldung mit E-Mail-Code verarbeiten Supabase und der Maildienst Brevo deine E-Mail-Adresse und den Anmeldecode. Dein Browser speichert die Anmeldesitzung in diesem Tab (sessionStorage), damit sie beim Wechsel zwischen Kundenkonto und Anfrage erhalten bleibt. Sie wird beim Abmelden entfernt.</p>
 <p>Bei Passkeys speichert Supabase den öffentlichen Schlüssel und die Registrierungsdaten. Die biometrische Prüfung erfolgt auf deinem Gerät.</p>
 <p>Nach Anmeldung kannst du freiwillig ein Profil anlegen und Anfragen mit passendem Auftragstoken und derselben E-Mail-Adresse hinzufügen. Gespeichert werden die Profildaten, zugeordnete Anfragen und deine Bewertungen. Du entscheidest, ob du deine Bewertung der Vermittlung durch Notdienst24 privat übermittelst oder ohne Kontonamen öffentlich auf der Demo-Startseite anzeigen lässt. Die Freigabe für Sterne, Problemlösung und Kommentar kannst du jederzeit in deinem Kundenkonto zurücknehmen. Frühere Handwerkerbewertungen zählen nicht zur öffentlichen Bewertung von Notdienst24. Veröffentliche keine persönlichen oder vertraulichen Angaben. Bereits von Dritten kopierte Inhalte können nicht zurückgeholt werden.</p>
 <p>Eine Löschfunktion für das Kundenkonto und die endgültigen Datenschutzregelungen folgen vor dem Produktivbetrieb. Nutze die Demo nur mit Testdaten. Weitere Hinweise: <a href="./Rechtliches.html#datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz (Demo)</a>.</p></details>
 <p class="muted section">Du brauchst sofort Hilfe? <a href="./Kunden.html?neu=1">Ohne Kundenkonto anfragen</a>.</p>
 </section>
 <section id="account" hidden>
-<div class="heading"><div><h1>Mein Kundenkonto</h1><p class="muted" id="accountEmail"></p></div><button id="refresh" class="secondary" type="button">Aktualisieren</button></div>
+<div class="heading"><div><h1>Mein Kundenkonto</h1><p class="muted" id="accountEmail"></p></div><button id="refresh" class="dashboard-refresh" type="button">↻ Aufträge aktualisieren</button></div>
 <div class="info" id="accountMsg" role="status" hidden></div>
+<section class="card account-settings" aria-labelledby="settingsHeading">
+<h2 id="settingsHeading">Kontoeinstellungen</h2>
+<details class="settings-block" id="contactSettings">
+<summary>Meine Kontaktdaten</summary>
+<div class="settings-content">
+<p class="muted">Für zukünftige Anfragen. Die Einsatzadresse darf jedes Mal abweichen.</p>
+<form id="profileForm">
+<div class="field"><label for="name">Vor- und Nachname</label><input id="name" required maxlength="120" autocomplete="name"></div>
+<div class="field"><label for="phone">Telefonnummer</label><input id="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="z. B. 089 99998 000"><p class="muted small">Mit Vorwahl oder Ländercode. SMS-Bestätigung ist in der Demo noch nicht aktiv.</p></div>
+<div class="field"><label for="address">Straße und Hausnummer (optional)</label><input id="address" maxlength="250" autocomplete="street-address" placeholder="z. B. Musterstraße 12a"></div>
+<div class="field"><label for="plz">PLZ (optional)</label><input id="plz" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code"></div>
+<button id="saveProfile" type="submit" class="full">Profil speichern</button>
+</form>
+</div>
+</details>
 <p id="ckFallback" class="info" role="status">Die Passkey-Verwaltung wurde nicht geladen. Bitte lade die Seite erneut.</p>
 <details class="ck-panel" id="ckPanel" hidden>
 <summary>Passkeys und Sitzungen verwalten</summary>
@@ -63,27 +82,48 @@
 <button type="button" id="ckOthers" class="secondary">Alle anderen Sitzungen abmelden</button>
 </div>
 </details>
-<div class="layout">
-<div class="card">
-<h2>Meine Kontaktdaten</h2><p class="muted">Für zukünftige Anfragen. Die Einsatzadresse darf jedes Mal abweichen.</p>
-<form id="profileForm">
-<div class="field"><label for="name">Vor- und Nachname</label><input id="name" required maxlength="120" autocomplete="name"></div>
-<div class="field"><label for="phone">Telefonnummer</label><input id="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="z. B. 089 99998 000"><p class="muted small">Mit Vorwahl oder Ländercode. SMS-Bestätigung ist in der Demo noch nicht aktiv.</p></div>
-<div class="field"><label for="address">Straße und Hausnummer (optional)</label><input id="address" maxlength="250" autocomplete="street-address" placeholder="z. B. Musterstraße 12a"></div>
-<div class="field"><label for="plz">PLZ (optional)</label><input id="plz" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code"></div>
-<button id="saveProfile" type="submit" class="full">Profil speichern</button>
-</form>
-<div id="claimPanel" class="info" hidden><h3>Gastanfrage hinzufügen</h3><p class="small">In diesem Browser-Tab gibt es eine Anfrage. Die verifizierte E-Mail-Adresse muss mit der Anfrage übereinstimmen.</p><button id="claim" type="button" class="secondary full" disabled>Auftrag zu meinem Konto hinzufügen</button></div>
-<div class="section"><a class="btn full" id="accountRequest" style="display:block" href="./Kunden.html?konto=1&amp;neu=1" hidden>Neue Notdienstanfrage</a>
-<p class="small muted" id="accountRequestHint">Speichere zuerst dein Kundenprofil, um mit deinen Kontaktdaten eine Anfrage zu starten.</p></div>
+<div class="account-actions">
+<a class="btn full" id="accountRequest" style="display:block" href="./Kunden.html?konto=1&amp;neu=1" hidden>Neue Notdienstanfrage</a>
+<p class="small muted" id="accountRequestHint">Speichere zuerst dein Kundenprofil, um mit deinen Kontaktdaten eine Anfrage zu starten.</p>
 <a class="btn secondary full" style="display:block" href="./Kunden.html?neu=1">Als Gast anfragen</a>
 </div>
-<div class="card"><h2>Meine Auftragshistorie</h2><p class="muted">Bewerte die Vermittlung durch Notdienst24, sobald der Betrieb den Auftrag als abgeschlossen gemeldet hat.</p><div id="jobs" class="jobs"></div></div>
-</div>
+</section>
+<section class="dashboard-orders" aria-labelledby="activeJobsHeading">
+<h2 id="activeJobsHeading">Meine laufenden Aufträge</h2>
+<div id="historyStatus" class="info" role="status" hidden></div>
+<div id="checkoutFinished" class="info ok" role="status" hidden>Dein Auftrag wurde abgeschlossen. <a href="#pastJobsHeading">Zur Auftragshistorie</a></div>
+<section id="checkoutPanel" class="card order-panel" aria-labelledby="checkoutHeading" hidden>
+ <div class="order-head"><h2 id="checkoutHeading">Dein ausgewähltes Angebot</h2><span class="order-clock" id="checkoutClock" hidden></span></div>
+ <p id="checkoutMessage" role="status"></p>
+ <div id="checkoutAlternatives" class="field" hidden><label for="checkoutOfferChoice">Verfügbare Angebote</label><select id="checkoutOfferChoice"></select></div>
+ <div id="checkoutDetails"></div>
+ <div id="checkoutProgress" class="order-progress" hidden>
+  <h3>Dein Auftragsstatus</h3>
+  <ol class="order-steps"><li id="orderConfirmed">Bestätigt</li><li id="orderWorking">In Bearbeitung</li><li id="orderComplete">Abgeschlossen</li></ol>
+  <p id="checkoutProgressText" role="status"></p>
+ </div>
+ <div id="checkoutOrder" hidden>
+  <p class="order-demo">Demo-Bestellung: Es entsteht kein echter Vertrag und kein Geld wird abgebucht.</p>
+  <label class="order-consent"><input type="checkbox" id="checkoutConsent" disabled><span>Ich akzeptiere die angezeigten Konditionen für eine Arbeitsstunde und bestätige die simulierte Beauftragung.</span></label>
+  <button type="button" class="full" id="checkoutConfirm" disabled>Kostenpflichtig bestellen (Demo)</button>
+ </div>
+ <div class="actions order-actions">
+  <button type="button" class="secondary" id="checkoutRetry" hidden>Erneut prüfen</button>
+  <button type="button" class="secondary" id="checkoutCancel" hidden disabled>Anfrage abbrechen</button>
+ </div>
+</section>
+<div id="claimPanel" class="info" hidden><h3>Gastanfrage hinzufügen</h3><p class="small">In diesem Browser-Tab gibt es eine Anfrage. Die verifizierte E-Mail-Adresse muss mit der Anfrage übereinstimmen.</p><button id="claim" type="button" class="secondary full" disabled>Auftrag zu meinem Konto hinzufügen</button></div>
+<div id="jobs" class="jobs"></div>
+</section>
+<section class="dashboard-orders" aria-labelledby="pastJobsHeading">
+<h2 id="pastJobsHeading">Meine Auftragshistorie</h2>
+<p class="muted">Abgeschlossene und beendete Anfragen. Nach Abschluss kannst du die Vermittlung bewerten.</p>
+<div id="pastJobs" class="jobs"></div>
+</section>
 </section>
 </main>
 <footer><a href="./Rechtliches.html#datenschutz">Datenschutz</a> · <a href="./Rechtliches.html">Rechtliches</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./kundenkonto.js?v=ck2"></script>
+<script src="./kundenkonto.js?v=20261228-release1"></script>
 </body>
 </html>

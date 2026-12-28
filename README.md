@@ -1,7 +1,7 @@
 
 # NOTDIENST 24 – TECHNISCHE ARCHITEKTUR UND VERÖFFENTLICHUNG
 
-**Stand: 24. Dezember 2026 – funktionsfähiger Demoprototyp**
+**Stand: 28. Dezember 2026 – Release-Demoprototyp**
 
 ## 1. Projektziel
 
@@ -18,7 +18,8 @@ Alle folgenden Webdateien müssen direkt im Hauptverzeichnis (Root) des Reposito
 | Datei | Funktion |
 |---|---|
 | index.html | Startseite mit Leistungsübersicht und FAQ |
-| Kunden.html | Kundenanfrage, Angebotssammlung und Bestätigung |
+| Kunden.html | Gast- und Kontoanfrage, Angebotssammlung und Auswahl |
+| Kundenkonto.html | Anmeldung, Demo-Bestellung, Auftragsverfolgung und Historie |
 | Partner.html | Partner-Cockpit, Einsatzgebiete und Auftragshistorie |
 | Verwaltung.html | Verwaltung und Partnerfreischaltung |
 | Rechtliches.html | Impressum, Datenschutz, AGB, Widerruf und Kontakt |
@@ -69,7 +70,7 @@ https://hajdarovacdennis.github.io/Handwerker-Notdienst/
 7. Beide Pflichtbestätigungen setzen und Anfrage absenden.
 8. Prüfen, ob der passende Partner die Anfrage und Push-Nachricht erhält.
 9. Angebot erstellen, im Kundenbereich vergleichen und auswählen.
-10. Demo-Zahlung bestätigen und Zuordnung zum Partner prüfen.
+10. Mit dem Kundenkonto der Anfrage anmelden, Konditionen prüfen, Demo-Bestellung bestätigen und Zuordnung zum Partner prüfen.
 11. Auftrag bearbeiten, abschließen und in der Auftragshistorie prüfen.
 
 ## 6. Aktueller Demostand
@@ -79,10 +80,10 @@ Bereits umgesetzt:
 - Zentrale, geräteübergreifende Anfrage- und Angebotsverwaltung
 - Partneranmeldung und Freischaltung
 - Verfügbarkeit und mehrere Einsatz-PLZ
-- Zehnminütige Angebotssammlung
+- Ein gemeinsames 30-Minuten-Zeitfenster für Angebote und Demo-Bestätigung, ohne Verlängerung
 - Angebotsauswahl durch den Kunden
 - Push-Benachrichtigungen an Partner über eine Versandwarteschlange
-- Serverseitige Angebotsbestätigung und Auftragszuordnung
+- Serverseitige Angebotsbestätigung nur mit zugeordnetem, verifiziertem Kundenkonto und Auftragszuordnung
 - AGB- und Datenschutznachweise
 - Muster-Rechtstexte und vorbereitete SEO-Struktur
 - Auftragshistorie und Verwaltungsfunktionen
