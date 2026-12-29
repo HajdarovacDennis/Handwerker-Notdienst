@@ -145,3 +145,12 @@ details p{margin:10px 0}a{color:#1e426d}footer{font-size:13px;color:var(--muted)
  .dashboard-orders .job h3{font-size:19px}
  .settings-block,.account-settings .ck-panel{padding:10px 12px}
 }
+
+/* Der Auftragsfortschritt ist auch ohne das ursprüngliche Checkout-Fenster sichtbar. */
+.job .job-progress{margin:14px 0 0;padding:14px;min-width:0}
+.job .job-progress h3{font-size:15px;margin:0 0 8px}
+.job .job-progress .order-steps{margin:8px 0 9px}
+.job .job-progress .job-progress-text{font-size:13px;margin:0;color:#475467}
+.job .job-progress .order-steps li{overflow-wrap:normal;min-width:0}
+@media(max-width:480px){.job .job-progress{padding:10px}.job .job-progress .order-steps li{font-size:11px;padding:8px 3px}}
+@media(max-width:340px){.job .job-progress .order-steps{grid-template-columns:1fr}}

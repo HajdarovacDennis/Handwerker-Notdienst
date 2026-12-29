@@ -114,8 +114,41 @@ async function updateClaimPanel(run=epoch){
 }
 const el=(tag,text,className)=>{const a=document.createElement(tag);if(text!=null)a.textContent=String(text);if(className)a.className=className;return a};
 function date(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'}).format(d)}
+// Ein einheitlicher, serverbasierter Auftragsstatus für den ausgewählten
+// Demo-Auftrag sowie sämtliche zugeordneten Aufträge im Kundenkonto.
+const WORK_STAGES=[
+ {value:'not_started',label:'Bestätigt',pill:'confirmed',text:'Der Demo-Auftrag wurde dem Partner zugeordnet.'},
+ {value:'in_progress',label:'In Bearbeitung',pill:'working',text:'Der Partner hat mit der Bearbeitung begonnen.'},
+ {value:'completed',label:'Abgeschlossen',pill:'complete',text:'Der Partner hat den Auftrag abgeschlossen.'}
+];
+function workStage(j){
+ return j?.status==='confirmed'?WORK_STAGES.findIndex(s=>s.value===j.bearbeitungsstatus):-1;
+}
+function applyWorkSteps(steps,stage){
+ for(const [i,n] of steps.entries()){
+  n.className=stage>=0?(i<stage?'done':i===stage?'current':''):'';
+  if(i===stage)n.setAttribute('aria-current','step');else n.removeAttribute('aria-current');
+ }
+}
+function jobProgress(j){
+ const stage=workStage(j),box=el('section',null,'order-progress job-progress');
+ box.append(el('h3','Dein Auftragsstatus'));
+ const list=el('ol',null,'order-steps');
+ list.setAttribute('aria-label','Auftragsfortschritt');
+ const steps=WORK_STAGES.map(s=>el('li',s.label));
+ applyWorkSteps(steps,stage);list.append(...steps);box.append(list);
+ const msg=stage>=0?WORK_STAGES[stage].text+' '+(stage===2?'Die Bewertung findest du unten.':''):
+ 'Der Auftrag ist bestätigt. Der Bearbeitungsstatus ist derzeit nicht verfügbar.';
+ box.append(el('p',msg,'job-progress-text'));
+ return box;
+}
 function jobStatus(j){
-  if(j.status==='confirmed'){if(j.bearbeitungsstatus==='completed')return ['Abgeschlossen','complete'];if(j.bearbeitungsstatus==='in_progress')return ['In Bearbeitung','working'];return ['Vom Kunden bestätigt','confirmed']}
+  if(j.status==='confirmed'){
+   const stage=workStage(j);
+   if(stage===0)return ['Vom Kunden bestätigt','confirmed'];
+   if(stage>=0)return [WORK_STAGES[stage].label,WORK_STAGES[stage].pill];
+   return ['Bearbeitungsstatus prüfen','waiting'];
+  }
   return [{pending:'Anfrage läuft',accepted:'Angenommen',timeout:'Keine Beauftragung',cancelled:'Storniert',canceled:'Storniert',rejected:'Abgelehnt'}[j.status]||'Anfragestatus',['pending','accepted'].includes(j.status)?'waiting':''];
 }
 function reviewForm(j){
@@ -256,6 +289,7 @@ function renderJobs(rows,publicationRows){
    line(card,'Einsatzadresse:',[j.adresse,j.plz].filter(Boolean).join(', '));
    line(card,'Partner:',j.partner_name);
    if(j.abgeschlossen_am)line(card,'Abgeschlossen:',date(j.abgeschlossen_am));
+   if(j.status==='confirmed')card.append(jobProgress(j));
    if(Number.isInteger(j.bewertung))card.append(el('p','Frühere Handwerkerbewertung: '+j.bewertung+' von 5 Sternen (privat)','muted'));
    let reviewRenderOK=true;
    // A rating failure must never remove the underlying completed job.
@@ -610,13 +644,11 @@ function updateCheckoutProgress(){
  $('checkoutPanel').hidden=false;
  $('checkoutProgress').hidden=false;
  const row=lastJobs.find(j=>j.id===checkoutData.id);
- const stage=row?.bearbeitungsstatus==='completed'?2:row?.bearbeitungsstatus==='in_progress'?1:0;
- for(const [i,id] of ['orderConfirmed','orderWorking','orderComplete'].entries()){
-  const node=$(id);node.className=i<stage?'done':i===stage?'current':'';
-  if(i===stage)node.setAttribute('aria-current','step');else node.removeAttribute('aria-current');
- }
+ const stage=workStage(row);
+ applyWorkSteps(['orderConfirmed','orderWorking','orderComplete'].map($),stage);
  orderText('checkoutProgressText',stage===2?'Der Partner hat den Auftrag abgeschlossen. Die Bewertung ist in deiner Auftragshistorie verfügbar.':
-  stage===1?'Der Partner hat mit der Bearbeitung begonnen.':'Der Auftrag wurde dem Partner zugeordnet. Die geplante Ankunft findest du oben.');
+  stage===1?WORK_STAGES[1].text:stage===0?'Der Demo-Auftrag wurde dem Partner zugeordnet. Die geplante Ankunft findest du oben.':
+  'Der Auftrag ist bestätigt. Der Bearbeitungsstatus wird geprüft.');
 }
 function updateOrderControls(){
  const ctx=checkoutContext(),bound=checkoutIsBound(),o=currentCheckoutOffer(),
